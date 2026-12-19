@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=33';
-import { tournamentId, recoveryHash } from './config.js?v=33';
-import * as E from './engine.js?v=33';
-import { t, lang, setLang, LANGS } from './i18n.js?v=33';
-import qrcode from './qrcode.mjs?v=33';
+import { openStore, INDEX_ID } from './store.js?v=34';
+import { tournamentId, recoveryHash } from './config.js?v=34';
+import * as E from './engine.js?v=34';
+import { t, lang, setLang, LANGS } from './i18n.js?v=34';
+import qrcode from './qrcode.mjs?v=34';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -95,11 +95,12 @@ const groupOf = (m) => (m.group ? S.groups.find((g) => g.id === m.group) : null)
 const tagGroup = (m) => (m.group ? ` <span class="tag">${esc(t('groupTag'))}</span>` : '');
 
 const tableCount = () => Math.max(S.tables, ...S.matches.filter((m) => m.status === 'playing').map((m) => m.table), 0);
-function tablesHTML(screen, from = 1, to = Infinity) {
+function tablesHTML(screen, from = 1, to = Infinity, only = null) {
   const playing = S.matches.filter((m) => m.status === 'playing');
   const max = Math.min(tableCount(), to);
   let out = '';
-  for (let n = from; n <= max; n++) {
+  const nums = only ?? Array.from({ length: Math.max(0, max - from + 1) }, (_, i) => from + i);
+  for (const n of nums) {
     const m = playing.find((x) => x.table === n);
     const label = esc(t('table', { n })) + (n > S.tables ? ' ' + esc(t('tableClosing')) : '');
     if (!m) { out += `<div class="tbl"><div class="no">${label}</div><div class="vs mute">${esc(t('free'))}</div></div>`; continue; }
@@ -265,8 +266,10 @@ function buildSlides() {
   if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML(), champ: true });
   if (S.status === 'running') {
     const tRows = Math.max(1, Math.floor((H - 420) / zoom / 215) - Math.floor(fit / 2));
-    const per = tRows * cols, n = tableCount();
-    for (let i = 1; i <= n; i += per) out.push({ title: t('tables'), html: progressHTML() + tablesHTML(true, i, i + per - 1), page: n > per ? `${Math.ceil(i / per)}/${Math.ceil(n / per)}` : '' });
+    // Kun borde med en kamp i gang vises, så der bliver færre slides.
+    const per = tRows * cols, busy = S.matches.filter((m) => m.status === 'playing').map((m) => m.table).sort((a, b) => a - b);
+    if (!busy.length) out.push({ title: t('tables'), html: progressHTML() });
+    for (let i = 0; i < busy.length; i += per) out.push({ title: t('tables'), html: progressHTML() + tablesHTML(true, 1, Infinity, busy.slice(i, i + per)), page: busy.length > per ? `${i / per + 1}/${Math.ceil(busy.length / per)}` : '' });
     const q = S.matches.filter((m) => m.status === 'waiting');
     if (q.length) add(t('nextMatches'), (part) => `<ol class="slist">${part.map((m) => `<li><span>${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>`, pages(q, rows));
   }
