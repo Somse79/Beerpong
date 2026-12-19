@@ -4,6 +4,7 @@
 export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['au', 'Strayan 🦘'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
 
 const da = {
+  savedBtn: 'Gemt',
   testTitle: 'Test', testHelp: 'Lav en testturnering med automatiske holdnavne. Alle nuværende hold og kampe erstattes.', testTeams: 'Antal hold', testBtn: 'Test', testBad: 'Vælg 2–200 hold og 1–50 borde.', testQ: 'Lav testturnering?', testTxt: 'Alle nuværende hold og kampe slettes og erstattes af {n} testhold på {tables} borde.', testDone: '{n} testhold er oprettet på {tables} borde. Klik Start turneringen.', testAdj: 'Røde,Hurtige,Vilde,Glade,Seje,Flyvende,Gyldne,Lune,Sure,Skøre', testNoun: 'Kopper,Bolde,Ørne,Pirater,Vikinger,Hajer,Ulve,Drager,Tigre,Raketter',
   scanQr: 'Scan og tilmeld jer',
   forgot: 'Glemt koden?', forgotHelp: 'Med gendannelseskoden kan du vælge en ny arrangørkode til alle arrangementer.', rcCode: 'Gendannelseskode', rcWrong: 'Forkert gendannelseskode.',
@@ -79,6 +80,7 @@ const da = {
 };
 
 const en = {
+  savedBtn: 'Saved',
   testTitle: 'Test', testHelp: 'Create a test tournament with automatic team names. All current teams and games are replaced.', testTeams: 'Number of teams', testBtn: 'Test', testBad: 'Choose 2–200 teams and 1–50 tables.', testQ: 'Create a test tournament?', testTxt: 'All current teams and games are deleted and replaced by {n} test teams on {tables} tables.', testDone: '{n} test teams were created on {tables} tables. Click Start the tournament.', testAdj: 'Red,Fast,Wild,Happy,Cool,Flying,Golden,Lucky,Grumpy,Crazy', testNoun: 'Cups,Balls,Eagles,Pirates,Vikings,Sharks,Wolves,Dragons,Tigers,Rockets',
   scanQr: 'Scan to register',
   forgot: 'Forgot the code?', forgotHelp: 'With the recovery code you can choose a new organizer code for all events.', rcCode: 'Recovery code', rcWrong: 'Wrong recovery code.',
@@ -154,6 +156,7 @@ const en = {
 };
 
 const de = {
+  savedBtn: 'Gespeichert',
   testTitle: 'Test', testHelp: 'Erstelle ein Testturnier mit automatischen Teamnamen. Alle aktuellen Teams und Spiele werden ersetzt.', testTeams: 'Anzahl Teams', testBtn: 'Test', testBad: 'Wähle 2–200 Teams und 1–50 Tische.', testQ: 'Testturnier erstellen?', testTxt: 'Alle aktuellen Teams und Spiele werden gelöscht und durch {n} Testteams auf {tables} Tischen ersetzt.', testDone: '{n} Testteams auf {tables} Tischen erstellt. Klicke auf Turnier starten.', testAdj: 'Rote,Schnelle,Wilde,Fröhliche,Coole,Fliegende,Goldene,Glückliche,Mürrische,Verrückte', testNoun: 'Becher,Bälle,Adler,Piraten,Wikinger,Haie,Wölfe,Drachen,Tiger,Raketen',
   scanQr: 'Scannen und anmelden',
   forgot: 'Code vergessen?', forgotHelp: 'Mit dem Wiederherstellungscode kannst du einen neuen Veranstalter-Code für alle Veranstaltungen wählen.', rcCode: 'Wiederherstellungscode', rcWrong: 'Falscher Wiederherstellungscode.',
@@ -229,6 +232,7 @@ const de = {
 };
 
 const fr = {
+  savedBtn: 'Enregistré',
   testTitle: 'Test', testHelp: 'Créez un tournoi de test avec des noms d’équipe automatiques. Toutes les équipes et parties actuelles sont remplacées.', testTeams: 'Nombre d’équipes', testBtn: 'Test', testBad: 'Choisissez 2 à 200 équipes et 1 à 50 tables.', testQ: 'Créer un tournoi de test ?', testTxt: 'Toutes les équipes et parties actuelles sont supprimées et remplacées par {n} équipes de test sur {tables} tables.', testDone: '{n} équipes de test créées sur {tables} tables. Cliquez sur Lancer le tournoi.', testAdj: 'Rouges,Rapides,Sauvages,Joyeux,Cool,Volants,Dorés,Chanceux,Grincheux,Fous', testNoun: 'Gobelets,Balles,Aigles,Pirates,Vikings,Requins,Loups,Dragons,Tigres,Fusées',
   scanQr: 'Scannez pour vous inscrire',
   forgot: 'Code oublié ?', forgotHelp: 'Avec le code de récupération, vous pouvez choisir un nouveau code organisateur pour tous les événements.', rcCode: 'Code de récupération', rcWrong: 'Code de récupération incorrect.',
@@ -304,6 +308,7 @@ const fr = {
 };
 
 const es = {
+  savedBtn: 'Guardado',
   testTitle: 'Prueba', testHelp: 'Crea un torneo de prueba con nombres de equipo automáticos. Se sustituyen todos los equipos y partidas actuales.', testTeams: 'Número de equipos', testBtn: 'Prueba', testBad: 'Elige 2–200 equipos y 1–50 mesas.', testQ: '¿Crear torneo de prueba?', testTxt: 'Se borran todos los equipos y partidas actuales y se sustituyen por {n} equipos de prueba en {tables} mesas.', testDone: 'Se crearon {n} equipos de prueba en {tables} mesas. Pulsa Empezar el torneo.', testAdj: 'Rojos,Rápidos,Salvajes,Felices,Guays,Voladores,Dorados,Afortunados,Gruñones,Locos', testNoun: 'Vasos,Bolas,Águilas,Piratas,Vikingos,Tiburones,Lobos,Dragones,Tigres,Cohetes',
   scanQr: 'Escanea para inscribirte',
   forgot: '¿Olvidaste el código?', forgotHelp: 'Con el código de recuperación puedes elegir un nuevo código de organizador para todos los eventos.', rcCode: 'Código de recuperación', rcWrong: 'Código de recuperación incorrecto.',
@@ -379,6 +384,7 @@ const es = {
 };
 
 const ja = {
+  savedBtn: '保存しました',
   testTitle: 'テスト', testHelp: 'チーム名を自動で作ってテスト用トーナメントを作成します。現在のチームと試合はすべて置き換えられます。', testTeams: 'チーム数', testBtn: 'テスト', testBad: 'チームは2〜200、テーブルは1〜50で選んでください。', testQ: 'テスト用トーナメントを作成しますか？', testTxt: '現在のチームと試合はすべて削除され、{tables}台のテーブルで{n}チームのテスト用トーナメントに置き換えられます。', testDone: '{tables}台のテーブルで{n}チームを作成しました。「トーナメント開始」を押してください。', testAdj: '赤い,速い,ワイルド,陽気な,クール,空飛ぶ,金色の,ラッキー,不機嫌な,クレイジー', testNoun: 'カップ,ボール,イーグルス,パイレーツ,バイキングス,シャークス,ウルブズ,ドラゴンズ,タイガース,ロケッツ',
   scanQr: 'スキャンして登録',
   forgot: 'コードを忘れた場合', forgotHelp: '復元コードを使うと、すべてのイベントの新しい主催者コードを設定できます。', rcCode: '復元コード', rcWrong: '復元コードが違います。',
@@ -456,6 +462,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  savedBtn: 'Sorted!',
   testHelp: 'Chuck together a pretend comp with made-up team names. Fair warning: every current team and game gets turfed.', testTeams: 'How many teams, mate', testBad: 'Fair suck of the sav, pick 2–200 teams and 1–50 tables.', testQ: 'Whip up a test comp?', testTxt: 'Every team and game gets binned and swapped for {n} test teams on {tables} tables. No wukkas?', testDone: '{n} test teams rocked up on {tables} tables. Smash Start the tournament.',
   testAdj: 'Fair Dinkum,Flamin,Ripper,Stoked,Cranky,Bonza,Dodgy,Chockers,Crook,Sunburnt', testNoun: 'Galahs,Drop Bears,Wombats,Roos,Bogans,Stubbies,Snags,Thongs,Utes,Dingoes',
   scanQr: 'Scan it and get amongst it', qrOne: 'One rego per team, ya cheeky bugger',

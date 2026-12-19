@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=23';
-import { tournamentId, recoveryHash } from './config.js?v=23';
-import * as E from './engine.js?v=23';
-import { t, lang, setLang, LANGS } from './i18n.js?v=23';
-import qrcode from './qrcode.mjs?v=23';
+import { openStore, INDEX_ID } from './store.js?v=24';
+import { tournamentId, recoveryHash } from './config.js?v=24';
+import * as E from './engine.js?v=24';
+import { t, lang, setLang, LANGS } from './i18n.js?v=24';
+import qrcode from './qrcode.mjs?v=24';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -486,8 +486,10 @@ function idxUpdate(fn) {
   return store.update(INDEX_ID, (x) => { x.list ??= []; if (!x.list.length) x.list = structuredClone(cur); x.active ??= TID; fn(x); return x; }, () => ({ list: [], active: TID }));
 }
 
+let holdUntil = 0; // arrangørsiden venter med at tegne, mens en knap viser "Gemt"
 function render() {
   const v = view();
+  if (v === 'admin' && Date.now() < holdUntil) { clearTimeout(render.t); render.t = setTimeout(render, holdUntil - Date.now() + 20); return; }
   chrome();
   document.querySelectorAll('nav a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (!loaded) { app.innerHTML = `<p class="wrap" style="padding:30px 16px">${esc(t('loading'))}</p>`; return; }
@@ -616,7 +618,16 @@ app.addEventListener('click', async (e) => {
   } else if (a === 'tbl') await act((s) => E.setTables(s, s.tables + Number(b.dataset.d)));
   else if (a === 'copy') {
     try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#hold'); flash = { text: t('copied') }; } catch { flash = { text: t('copyFail'), err: true }; }
-  } else if (a === 'setw') await act((s, r) => E.adminSetWinner(s, b.dataset.m, b.dataset.w, r), t('setWinner', { x: E.teamName(S, b.dataset.w) }));
+  } else if (a === 'setw') {
+    // Vis "Gemt" på knappen i 1 sekund, før kampen forsvinder fra listen.
+    b.closest('li')?.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    b.classList.remove('busy'); b.classList.add('ok', 'saved'); b.textContent = '✓ ' + t('savedBtn');
+    holdUntil = Date.now() + 1000;
+    await act((s, r) => E.adminSetWinner(s, b.dataset.m, b.dataset.w, r), t('setWinner', { x: E.teamName(S, b.dataset.w) }));
+    const wait = holdUntil - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    holdUntil = 0;
+  }
   else if (a === 'gw') await act((s, r) => E.setGroupWinner(s, b.dataset.g, b.dataset.w || null, r), b.dataset.w ? t('setAdv', { x: E.teamName(S, b.dataset.w) }) : t('lotsDrawn'));
   else if (a === 'rm') {
     if (await ask(t('removeQ'), t('removeTxt', { x: E.teamName(S, b.dataset.t) }), t('remove'))) await act((s) => E.removeTeam(s, b.dataset.t));

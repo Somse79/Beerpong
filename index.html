@@ -20,6 +20,7 @@ button.pri{background:var(--red);border-color:var(--red);color:#fff}
 button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 button.busy{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 button:disabled{opacity:.45;cursor:default}
+button.saved,button.saved:disabled{opacity:1;background:var(--ok);border-color:var(--ok);color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input,select{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 label{display:block;font-weight:500;margin-bottom:6px}
@@ -143,6 +144,6 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=23"></script>
+<script type="module" src="app.js?v=24"></script>
 </body>
 </html>
