@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=30';
-import { tournamentId, recoveryHash } from './config.js?v=30';
-import * as E from './engine.js?v=30';
-import { t, lang, setLang, LANGS } from './i18n.js?v=30';
-import qrcode from './qrcode.mjs?v=30';
+import { openStore, INDEX_ID } from './store.js?v=31';
+import { tournamentId, recoveryHash } from './config.js?v=31';
+import * as E from './engine.js?v=31';
+import { t, lang, setLang, LANGS } from './i18n.js?v=31';
+import qrcode from './qrcode.mjs?v=31';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');

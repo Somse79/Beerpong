@@ -1,7 +1,7 @@
 // Oversættelser. Hver person vælger selv sprog; valget huskes i browseren.
 // {x} erstattes med værdier. Mangler en tekst på et sprog, bruges engelsk.
 
-export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['au', 'Strayan 🦘'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
+export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
   theme: 'Tema (gælder alle skærme)', themeSaved: 'Temaet er skiftet.', 'th.classic': 'Klassisk rød', 'th.neon': 'Neon nat', 'th.gold': 'Sort og guld', 'th.unicorn': 'The Unicycling Unicorn 🦄',
