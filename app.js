@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=21';
-import { tournamentId, recoveryHash } from './config.js?v=21';
-import * as E from './engine.js?v=21';
-import { t, lang, setLang, LANGS } from './i18n.js?v=21';
-import qrcode from './qrcode.mjs?v=21';
+import { openStore, INDEX_ID } from './store.js?v=22';
+import { tournamentId, recoveryHash } from './config.js?v=22';
+import * as E from './engine.js?v=22';
+import { t, lang, setLang, LANGS } from './i18n.js?v=22';
+import qrcode from './qrcode.mjs?v=22';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -237,6 +237,7 @@ function qrSVG(text) {
 }
 
 // Storskærmen kører som diasshow: hvert dias passer til skærmen, og lange lister deles op.
+let onChamp = false; // vinder-sliden vises lige nu (giver konfetti)
 let slide = 0, paused = false, lastTick = Date.now(), fit = 0; // fit: hvor meget listerne skal krympes for at passe
 const SLIDE_MS = 10000;
 let seenDone = null, announce = [], annUntil = 0;
@@ -259,7 +260,7 @@ function buildSlides() {
     else out.push({ title: t('registered', { n: 0 }), html: `<p class="big">${esc(t(S.status === 'open' ? 'noTeams' : 'startsSoon'))}</p>` });
     return out;
   }
-  if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML() });
+  if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML(), champ: true });
   if (S.status === 'running') {
     const tRows = Math.max(1, Math.floor((H - 420) / 215) - Math.floor(fit / 2));
     const per = tRows * cols, n = tableCount();
@@ -283,6 +284,7 @@ function screenView() {
   const slides = buildSlides();
   slide = ((slide % slides.length) + slides.length) % slides.length;
   const sl = slides[slide];
+  onChamp = !!sl?.champ;
   const ann = Date.now() < annUntil && announce[0];
   return `<div class="show${S.status === 'open' ? ' hasqr' : ''}">
     <div class="sbody wrap"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div>
@@ -356,6 +358,7 @@ setInterval(() => {
   if (view() !== 'skaerm' || !loaded || !S?.pinHash) return;
   if (announce.length && Date.now() >= annUntil) { announce.shift(); if (announce.length) startAnn(); render(); lastTick = Date.now(); return; }
   if (Date.now() < annUntil) return;
+  if (onChamp) confetti(1200);
   if (!paused && Date.now() - lastTick >= SLIDE_MS) { slide++; lastTick = Date.now(); render(); }
 }, 500);
 addEventListener('keydown', (e) => {
