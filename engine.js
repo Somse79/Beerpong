@@ -374,6 +374,21 @@ export function teamStatus(s, teamId) {
 }
 
 // Navn på runden ud fra hvor mange hold der går ind i den.
+// Hele turneringens forløb: kendte runder og de forventede runder frem til finalen.
+export function roundPlan(s) {
+  const out = [];
+  let M = s.teams.length;
+  for (let r = 1; M > 1 && r < 40; r++) {
+    if (r <= s.round) M = entering(s, r);
+    const b = byesFor(s, r, M);
+    const games = (M - b) / 2;
+    const ms = s.matches.filter((m) => m.round === r && !m.bye);
+    out.push({ r, teams: M, games, byes: b, done: ms.filter((m) => m.status === 'done').length, key: (games + b) === 1 ? 'final' : (games + b) === 2 ? 'semi' : (games + b) === 4 ? 'quarter' : 'round' });
+    M = games + b;
+  }
+  return out;
+}
+
 export function roundKey(s, r) {
   const u = expectedUnits(s, r);
   if (u === 1) return 'final';

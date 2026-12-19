@@ -226,13 +226,26 @@ function screenView() {
     : S.status === 'done' ? champHTML()
     : `<div class="card">${tablesHTML(true)}</div>`;
   const rest = S.status === 'running'
-    ? `<section><div class="wrap cols"><div><h2>${esc(t('plan'))}</h2>${bracketHTML()}</div><div><h2>${esc(t('nextMatches'))}</h2>${queueHTML(12)}</div></div></section>`
+    ? `<section><div class="wrap">${progressHTML()}</div></section><section><div class="wrap cols"><div><h2>${esc(t('plan'))}</h2>${bracketHTML()}</div><div><h2>${esc(t('nextMatches'))}</h2>${queueHTML(12)}</div></div></section>`
     : S.status === 'done' ? `<section><div class="wrap"><h2>${esc(t('plan'))}</h2>${bracketHTML()}</div></section>`
     : overviewHTML();
   return `<div class="hero"><div class="wrap">${head}</div></div>${rest}`;
 }
 
 /* ---------- Arrangør ---------- */
+
+// Viser hvor turneringen er: hver runde med antal færdige kampe.
+function progressHTML() {
+  if (S.status !== 'running' && S.status !== 'done') return '';
+  const plan = E.roundPlan(S);
+  const cur = plan.find((p) => p.done < p.games)?.r;
+  const name = (p) => (p.key === 'round' ? t('rn.round', { n: p.r }) : t('rn.' + p.key));
+  return `<ol class="steps">${plan.map((p) => {
+    const st = p.done >= p.games && p.r <= S.round ? 'done' : p.r === cur ? 'now' : 'later';
+    return `<li class="${st}"><b>${st === 'done' ? '✓ ' : ''}${esc(name(p))}</b><span>${esc(t('progress', { done: p.done, total: p.games }))}${p.byes ? ' · ' + esc(t('byesN', { n: p.byes })) : ''}</span>${st === 'now' ? `<span class="tag live">${esc(t('now'))}</span>` : ''}</li>`;
+  }).join('')}</ol>`;
+}
+
 
 function adminView() {
   if (!S || !S.pinHash) {
@@ -251,7 +264,7 @@ function adminView() {
   const statusTxt = S.status === 'running' ? t('s.running', { r: rn(S.round) }) : t('s.' + S.status);
   const live = S.matches.filter((m) => m.status !== 'done').sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing') ? -1 : 1));
   const doneAll = S.status !== 'open' && S.status !== 'closed' ? S.matches.filter((m) => m.status === 'done' && !m.bye).reverse() : [];
-  const mrow = (m, fixed) => `<li><span class="grow">${m.status === 'playing' ? esc(t('table', { n: m.table })) + ': ' : m.status === 'waiting' ? esc(t('queued')) + ': ' : ''}${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}${tagGroup(m)}
+  const mrow = (m, fixed) => `<li><span class="grow">${m.status === 'playing' ? esc(t('table', { n: m.table })) + ': ' : m.status === 'waiting' ? esc(t('queued')) + ': ' : ''}${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}${tagGroup(m)}${fixed ? '' : ` <span class="tag">${esc(rn(m.round))}</span>`}
       ${m.disputed ? ` <span class="tag red">${esc(t('disputedShort'))}</span>` : ''}</span>
       ${[m.a, m.b].map((id) => { const sel = m.winner === id || (!fixed && m.conf[m.a] === id && m.conf[m.b] === id); return `<button data-a="setw" data-m="${esc(m.id)}" data-w="${esc(id)}"${sel ? ' class="ok" aria-pressed="true"' : ''}>${sel ? '✓ ' : ''}${t('xWon', { x: tn(id) })}</button>`; }).join('')}</li>`;
   const groupsDone = S.groups.filter((g) => S.matches.filter((m) => m.group === g.id).every((m) => m.status === 'done'));
@@ -264,6 +277,7 @@ function adminView() {
       ${S.status === 'closed' ? `<button data-a="open">${esc(t('openReg'))}</button>` : ''}
       ${pre ? `<button class="pri" data-a="start" ${S.teams.length < 2 ? 'disabled' : ''}>${esc(t('start'))}</button>` : ''}</div>
     ${flashHTML()}
+    ${progressHTML()}
     <div class="row" style="margin-top:18px;align-items:end">
       <div><label>${esc(t('nTables'))}</label><div class="stepper"><button data-a="tbl" data-d="-1" aria-label="−">−</button><output>${S.tables}</output><button data-a="tbl" data-d="1" aria-label="+">+</button></div></div>
       <form id="nameF" class="row grow" style="align-items:end"><div class="grow"><label for="aName">${esc(t('name'))}</label><input id="aName" value="${esc(S.name)}" maxlength="60"></div><button>${esc(t('saveName'))}</button></form>
@@ -274,7 +288,8 @@ function adminView() {
   ${S.status === 'running' ? `<section><div class="wrap"><h2>${esc(t('matches'))}</h2><p class="mute">${esc(t('matchesHelp'))}</p>
     <ul class="teams">${live.map((m) => mrow(m)).join('') || `<li class="mute">${esc(t('noQueue'))}</li>`}</ul></div></section>` : ''}
   ${groupsDone.length ? `<section><div class="wrap"><h2>${esc(t('groups'))}</h2><ul class="teams">${groupsDone.map(grow).join('')}</ul></div></section>` : ''}
-  ${doneAll.length ? `<section><div class="wrap"><h2>${esc(t('decided'))}</h2><p class="mute">${esc(t('decidedHelp'))}</p><ul class="teams">${doneAll.map((m) => mrow(m, true)).join('')}</ul></div></section>` : ''}
+  ${doneAll.length ? `<section><div class="wrap"><h2>${esc(t('decided'))}</h2><p class="mute">${esc(t('decidedHelp'))}</p>
+    ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</div></section>` : ''}
   <section><div class="wrap"><h2>${esc(t('teamsN', { n: S.teams.length }))}</h2>
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
     <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${esc(x.name)}</span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>
