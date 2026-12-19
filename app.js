@@ -425,6 +425,11 @@ function adminView() {
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
     <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${esc(x.name)}</span><span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>
   ${S.matches.length ? `<section><div class="wrap"><h2>${esc(t('plan'))}</h2>${champHTML()}${bracketHTML()}</div></section>` : ''}
+  <section><div class="wrap"><h2>${esc(t('testTitle'))}</h2><p class="mute">${esc(t('testHelp'))}</p>
+    <form id="testF" class="row" style="align-items:end">
+      <div style="flex:0 1 160px"><label for="tTeams">${esc(t('testTeams'))}</label><input id="tTeams" type="number" min="2" max="200" value="20" inputmode="numeric"></div>
+      <div style="flex:0 1 160px"><label for="tTables">${esc(t('nTables'))}</label><input id="tTables" type="number" min="1" max="50" value="${S.tables}" inputmode="numeric"></div>
+      <button class="pri">${esc(t('testBtn'))}</button></form></div></section>
   <section><div class="wrap"><h2>${esc(t('reset'))}</h2><div class="row">
     <button data-a="restart" ${S.matches.length ? '' : 'disabled'}>${esc(t('restart'))}</button>
     <button data-a="wipe">${esc(t('wipe'))}</button>
@@ -495,6 +500,21 @@ app.addEventListener('submit', async (e) => {
   } else if (f === 'nameF') {
     const name = $('aName').value.trim();
     if (name) await act((s) => { s.name = name; return s; }, t('nameSaved'));
+  } else if (f === 'testF') {
+    const n = Math.floor(Number($('tTeams').value)), tb = Math.floor(Number($('tTables').value));
+    if (!(n >= 2 && n <= 200) || !(tb >= 1 && tb <= 50)) { flash = { text: t('testBad'), err: true }; return render(); }
+    if (!(await ask(t('testQ'), t('testTxt', { n, tables: tb }), t('testBtn')))) return render();
+    const adj = t('testAdj').split(','), noun = t('testNoun').split(',');
+    const used = new Set(), teams = [];
+    for (let i = 0; i < n; i++) {
+      let name = `${adj[i % adj.length]} ${noun[Math.floor(i / adj.length) % noun.length]}`;
+      if (used.has(name)) name += ' ' + (i + 1);
+      used.add(name);
+      const code = makeCode();
+      teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i });
+    }
+    await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
+    me = null; ls.del(ME_KEY);
   } else if (f === 'addF') {
     const name = $('addName').value, id = uid(), code = makeCode(), codeHash = await hash(code);
     const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }, true));
