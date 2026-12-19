@@ -94,8 +94,11 @@ export function setEarly(s, on, rng = Math.random, now = Date.now()) {
 // Hvor mange hold går ind i runde r (runde 1: alle hold).
 export function entering(s, r) {
   if (r === 1) return s.teams.length;
-  return units(s, r - 1).length;
+  // Et hold der har vundet, men trukket sig før det kom med i næste runde, tæller ikke med.
+  const next = teamsIn(s, r);
+  return units(s, r - 1).filter((u) => !(u.winner && isOut(s, u.winner) && !next.has(u.winner))).length;
 }
+const isOut = (s, id) => !!s.teams.find((t) => t.id === id)?.withdrawn;
 // Skal runden med M hold have en 3-holdsgruppe i stedet for en bye? (kun lige før/i finalen)
 // Alle hold spiller i hver runde; ved ulige antal sidder ét hold over.
 // (3-holdsgrupper bruges ikke længere, men koden kan stadig vise gamle turneringer, der har dem.)
@@ -105,7 +108,14 @@ const isPow2 = (n) => n >= 1 && (n & (n - 1)) === 0;
 // med 5–7 (kun hvis turneringen starter så lille) bliver der 4 til semifinalen.
 export const isPlayoff = (M) => !isPow2(M) && M >= 3 && M <= 15;
 const byesFor = (s, r, M) => (isPow2(M) ? 0 : M >= 9 && M <= 15 ? 16 - M : M >= 5 && M <= 8 ? 8 - M : M === 3 ? 1 : M % 2);
-const expectedUnits = (s, r) => { const M = entering(s, r); const b = byesFor(s, r, M); return b + (M - b) / 2; };
+// Antal enheder (kampe + byes) runden ender med. Normalt efter reglerne ovenfor, men hvis et hold har
+// trukket sig, efter at nogle kampe allerede er sat, holdes tallet inden for hvad der stadig kan nås.
+const expectedUnits = (s, r) => {
+  const M = entering(s, r); const b = byesFor(s, r, M); const U = b + (M - b) / 2;
+  if (r > s.round) return U;
+  const placed = teamsIn(s, r).size, R = Math.max(0, M - placed), have = units(s, r).length;
+  return Math.min(Math.max(U, have + Math.ceil(R / 2)), have + R);
+};
 export const isFinal = (s, r) => expectedUnits(s, r) === 1;
 
 // Alle enheder i en runde: kampe uden for grupper + grupper.
@@ -145,8 +155,10 @@ function fill(s, r, pending, allDone, rng, now) {
   const group = needsGroup(M);
   let placed = teamsIn(s, r).size;
   pending = pending.slice();
-  const byesTotal = byesFor(s, r, M);
-  let byesLeft = byesTotal - s.matches.filter((m) => m.round === r && m.bye).length;
+  // Hvor mange kampe der mangler, og hvor mange byes, når alle hold er kendt.
+  const target = expectedUnits(s, r) - units(s, r).length;
+  let gamesLeft = (M - placed) - target;
+  let byesLeft = (M - placed) - 2 * gamesLeft;
   // Når alle hold til runden er kendt, trækkes de resterende byes tilfældigt.
   if (allDone && pending.length === M - placed) {
     for (; byesLeft > 0 && pending.length; byesLeft--) {
@@ -174,9 +186,9 @@ function fill(s, r, pending, allDone, rng, now) {
       placed += 3;
       break;
     }
-    if (pending.length >= 2 && remaining - byesLeft >= 2) {
+    if (pending.length >= 2 && gamesLeft > 0 && remaining - byesLeft >= 2) {
       newMatch(s, r, pending.shift(), pending.shift());
-      placed += 2;
+      placed += 2; gamesLeft--;
       continue;
     }
     break;
@@ -197,7 +209,12 @@ function advance(s, rng, now) {
     if (!allPlaced) continue; // runden er ikke fyldt endnu
     if (!s.early && !allDone) continue;
     const next = teamsIn(s, r + 1);
-    let pending = us.filter((u) => u.winner && !next.has(u.winner)).sort((a, b) => (a.endedAt ?? 0) - (b.endedAt ?? 0)).map((u) => u.winner);
+    if (allDone && entering(s, r + 1) === 1 && !next.size) {
+      // Kun ét hold tilbage, fordi de andre har trukket sig: det har vundet turneringen.
+      s.champion = us.find((u) => u.winner && !isOut(s, u.winner)).winner; s.status = 'done';
+      return;
+    }
+    let pending = us.filter((u) => u.winner && !next.has(u.winner) && !isOut(s, u.winner)).sort((a, b) => (a.endedAt ?? 0) - (b.endedAt ?? 0)).map((u) => u.winner);
     if (!pending.length) continue;
     if (!s.early) pending = shuffle(pending, rng);
     fill(s, r + 1, pending, allDone, rng, now);
@@ -223,6 +240,32 @@ export function assignTables(s, now = Date.now()) {
       m.startedAt = now;
       busyTeams.add(m.a); busyTeams.add(m.b);
     }
+  }
+  return s;
+}
+
+/* ---------- Hold der trækker sig ---------- */
+
+// Et hold trækker sig midt i turneringen. Har det en kamp i gang eller i kø, vinder modstanderen uden kamp.
+// Har det vundet og venter på næste runde, tages det ud, og næste runde regnes om.
+export function withdraw(s, id, rng = Math.random, now = Date.now()) {
+  fix(s);
+  const t = s.teams.find((x) => x.id === id) || err('noTeam');
+  if (s.status !== 'running') err('notRunning');
+  const st = teamStatus(s, id);
+  if (t.withdrawn || st.kind === 'out' || st.kind === 'champion') err('notIn');
+  t.withdrawn = true;
+  t.withdrawnAt = now;
+  const m = s.matches.find((x) => !x.bye && x.status !== 'done' && (x.a === id || x.b === id));
+  if (m) {
+    const opp = m.a === id ? m.b : m.a;
+    m.walkover = true;
+    m.table = m.status === 'waiting' ? null : m.table;
+    m.conf = { [m.a]: opp, [m.b]: opp };
+    finish(s, m, opp, rng, now);
+  } else {
+    advance(s, rng, now);
+    assignTables(s, now);
   }
   return s;
 }
@@ -355,6 +398,7 @@ function finish(s, m, winner, rng, now) {
 export function teamStatus(s, teamId) {
   fix(s);
   if (s.champion === teamId) return { kind: 'champion' };
+  if (s.teams.find((t) => t.id === teamId)?.withdrawn) return { kind: 'withdrawn' };
   if (s.status !== 'running' && s.status !== 'done') return { kind: 'registered' };
   // Seneste runde holdet er med i
   let r = 0;
