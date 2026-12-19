@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=32';
-import { tournamentId, recoveryHash } from './config.js?v=32';
-import * as E from './engine.js?v=32';
-import { t, lang, setLang, LANGS } from './i18n.js?v=32';
-import qrcode from './qrcode.mjs?v=32';
+import { openStore, INDEX_ID } from './store.js?v=33';
+import { tournamentId, recoveryHash } from './config.js?v=33';
+import * as E from './engine.js?v=33';
+import { t, lang, setLang, LANGS } from './i18n.js?v=33';
+import qrcode from './qrcode.mjs?v=33';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -293,7 +293,7 @@ function screenView() {
     <div class="sbar wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><span class="zoomc"><button data-a="zOut" aria-label="${esc(t('smaller'))}" title="${esc(t('smaller'))}" ${zoom <= 0.5 ? 'disabled' : ''}>A−</button><span class="mute">${Math.round(zoom * 100)}%</span><button data-a="zIn" aria-label="${esc(t('bigger'))}" title="${esc(t('bigger'))}" ${zoom >= 1.5 ? 'disabled' : ''}>A+</button></span><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
     ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
-    ${ann && Date.now() - annStart < annIntro ? introHTML(Date.now() - annStart) : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
+    ${ann && Date.now() - annStart < annIntro ? introHTML() : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
 }
 
@@ -317,16 +317,88 @@ function startAnn() {
   annStart = Date.now();
   annUntil = annStart + annIntro + ANN_MS;
   clearTimeout(annT);
-  if (annIntro) annT = setTimeout(() => { confetti(ANN_MS); render(); }, annIntro);
+  if (annIntro) { playShot(annIntro); annT = setTimeout(() => { confetti(ANN_MS); render(); }, annIntro); }
   else confetti(ANN_MS);
 }
-const cupSVG = '<svg viewBox="0 0 100 112" aria-hidden="true"><path d="M6 10 H94 L80 108 H20 Z" fill="#e3262f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M11 30 H89 M14 50 H86" stroke="#fff" stroke-width="2.5" opacity=".45"/><ellipse cx="50" cy="10" rx="44" ry="8" fill="#f4c542" stroke="#fff" stroke-width="4"/></svg>';
-function introHTML(el) {
-  return `<div class="ann intro" aria-hidden="true"><div class="shot" style="--d:-${el}ms">
-    <div class="bx"><div class="by"><div class="ball"></div></div></div>
-    <div class="cup">${cupSVG}</div>
-    ${[0, 1, 2, 3, 4, 5].map((i) => `<i class="sp" style="--a:${-70 + i * 28}deg"></i>`).join('')}
-  </div></div>`;
+// Kastet tegnes på et lærred uden for siden, så det kører glat, selv om siden tegnes om.
+function introHTML() { return '<div class="ann intro" aria-hidden="true"></div>'; }
+function playShot(ms) {
+  let cv = document.getElementById('shotcv');
+  if (!cv) { cv = document.createElement('canvas'); cv.id = 'shotcv'; document.body.appendChild(cv); }
+  const ctx = cv.getContext('2d'), t0 = performance.now();
+  const ease = (x) => 1 - (1 - x) * (1 - x);
+  const drops = Array.from({ length: 14 }, (_, i) => ({ a: -Math.PI / 2 + (i / 13 - 0.5) * 2.2 + (Math.random() - 0.5) * 0.3, v: 0.6 + Math.random() * 0.7, r: 0.5 + Math.random() * 0.6 }));
+  // Rød plastikkop med hvid kant. (x, y) er midten af kanten, w er kantens bredde.
+  function cupBody(x, y, w, jig = 0) {
+    const h = w * 1.18, bw = w * 0.66, k = w * 0.035;
+    ctx.save(); ctx.translate(x, y + h); ctx.rotate(jig); ctx.translate(-x, -(y + h));
+    ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x - bw / 2, y + h); ctx.ellipse(x, y + h, bw / 2, bw * 0.12, 0, Math.PI, 0, true); ctx.lineTo(x + w / 2, y); ctx.ellipse(x, y, w / 2, w * 0.14, 0, 0, Math.PI, false); ctx.closePath();
+    const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+    g.addColorStop(0, '#6d070c'); g.addColorStop(0.18, '#b3121b'); g.addColorStop(0.36, '#ff5a5f'); g.addColorStop(0.46, '#e3202b'); g.addColorStop(0.8, '#a10e17'); g.addColorStop(1, '#5c060a');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = k * 0.6;
+    for (const f of [0.22, 0.42, 0.62]) { const yy = y + h * f, ww = w - (w - bw) * f; ctx.beginPath(); ctx.ellipse(x, yy, ww / 2, ww * 0.14, 0, 0.05, Math.PI - 0.05); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(x, y, w / 2, w * 0.14, 0, 0, Math.PI); ctx.lineWidth = k * 1.6; ctx.strokeStyle = '#f7f7f5'; ctx.stroke();
+    ctx.restore();
+  }
+  function cupTop(x, y, w) {
+    const k = w * 0.035;
+    ctx.beginPath(); ctx.ellipse(x, y, w / 2, w * 0.14, 0, 0, Math.PI * 2); ctx.fillStyle = '#4a0408'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, y + w * 0.05, w * 0.42, w * 0.105, 0, 0, Math.PI * 2);
+    const b = ctx.createLinearGradient(0, y - w * 0.05, 0, y + w * 0.15); b.addColorStop(0, '#ffd36a'); b.addColorStop(1, '#c98a12'); ctx.fillStyle = b; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, y, w / 2, w * 0.14, 0, Math.PI, Math.PI * 2); ctx.lineWidth = k * 1.6; ctx.strokeStyle = '#fbfbf8'; ctx.stroke();
+  }
+  function ball(x, y, r) {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#f1eee8'); g.addColorStop(1, '#bdb6aa');
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+  }
+  function frame(now) {
+    const t = (now - t0) / 1000, dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const u = Math.min(W, H * 1.5) / 1000, cx = W / 2, top = H * 0.42;
+    // Bord i perspektiv
+    ctx.beginPath(); ctx.moveTo(cx - 380 * u, top); ctx.lineTo(cx + 380 * u, top); ctx.lineTo(cx + W, H); ctx.lineTo(cx - W, H); ctx.closePath();
+    const tg = ctx.createLinearGradient(0, top, 0, H); tg.addColorStop(0, 'rgba(0,0,0,.42)'); tg.addColorStop(1, 'rgba(0,0,0,.18)'); ctx.fillStyle = tg; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.moveTo(cx, top); ctx.lineTo(cx, H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 380 * u, top); ctx.lineTo(cx + 380 * u, top); ctx.stroke();
+    // Kopper i trekant (3-2-1). Bolden rammer den forreste.
+    const w0 = 140 * u, rows = [[-1, 0, 1], [-0.5, 0.5], [0]], cups = [];
+    rows.forEach((row, ri) => row.forEach((c) => { const sc = 0.86 + ri * 0.07, w = w0 * sc; cups.push({ x: cx + c * w * 1.04, y: top - 20 * u + ri * w * 0.42, w }); }));
+    const target = cups[cups.length - 1];
+    const hit = 1.05, fly = Math.min(1, t / hit);
+    const jig = t > hit && t < hit + 0.5 ? Math.sin((t - hit) * 28) * 0.05 * (1 - (t - hit) / 0.5) : 0;
+    for (const c of cups) {
+      ctx.beginPath(); ctx.ellipse(c.x, c.y + c.w * 1.18, c.w * 0.4, c.w * 0.07, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill();
+      cupTop(c.x, c.y, c.w); if (c !== target) cupBody(c.x, c.y, c.w);
+    }
+    // Bolden: fra kameraet i en bue ned i koppen; den bliver mindre, jo længere væk den er.
+    const rb = target.w * 0.19, e = ease(fly), r = 46 * u + (rb - 46 * u) * e;
+    const bx = cx + 260 * u * (1 - e), floorY = H * 1.02 + (target.y + target.w * 0.05 - H * 1.02) * e;
+    let by = floorY - Math.sin(Math.PI * fly) * H * 0.42;
+    if (t <= hit) {
+      const sy = H * 0.98 + (target.y + target.w * 1.1 - H * 0.98) * e, sw = r * (0.9 + 0.6 * (1 - Math.sin(Math.PI * fly)));
+      ctx.beginPath(); ctx.ellipse(bx, sy, sw, sw * 0.25, 0, 0, Math.PI * 2); ctx.fillStyle = `rgba(0,0,0,${0.12 + 0.2 * e})`; ctx.fill();
+    }
+    if (t > hit) by = target.y + target.w * 0.05 + Math.min(1, (t - hit) / 0.25) * rb * 1.6;
+    ctx.save();
+    if (t > hit - 0.05) { ctx.beginPath(); ctx.rect(0, 0, W, target.y + target.w * 0.06); ctx.ellipse(target.x, target.y, target.w / 2, target.w * 0.14, 0, 0, Math.PI); ctx.clip(); }
+    if (t < hit + 0.3) ball(t > hit ? target.x : bx, by, t > hit ? rb : r);
+    ctx.restore();
+    cupBody(target.x, target.y, target.w, jig);
+    // Øl der sprøjter op
+    if (t > hit && t < hit + 0.8) {
+      const d = t - hit;
+      for (const p of drops) {
+        const vx = Math.cos(p.a) * p.v * target.w * 1.6, vy = Math.sin(p.a) * p.v * target.w * 2.6;
+        const x = target.x + vx * d, y = target.y + target.w * 0.04 + vy * d + 0.5 * target.w * 9 * d * d;
+        ctx.beginPath(); ctx.arc(x, y, target.w * 0.055 * p.r * (1 - d / 0.8 * 0.4), 0, Math.PI * 2); ctx.fillStyle = `rgba(255,214,110,${1 - d / 0.8})`; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(255,255,255,${0.8 * (1 - d / 0.8)})`; ctx.stroke();
+      }
+    }
+    if (t * 1000 < ms) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+  }
+  requestAnimationFrame(frame);
 }
 
 // Konfetti over resultatet. Ligger uden for siden, så den ikke nulstilles, når siden tegnes igen.
