@@ -4,6 +4,7 @@
 export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
 
 const da = {
+  inPlayAt: 'I gang · bord {n}',
   progress: '{done} af {total} kampe færdige', byesN: '{n} sidder over', now: 'Nu',
   'nav.hold': 'Mit hold', 'nav.skaerm': 'Storskærm', 'nav.admin': 'Arrangør', language: 'Sprog',
   demo: 'Demo-tilstand: alt gemmes kun i denne browser. Udfyld config.js for at gå live (se vejledningen).',
@@ -70,6 +71,7 @@ const da = {
 };
 
 const en = {
+  inPlayAt: 'Playing · table {n}',
   progress: '{done} of {total} games finished', byesN: '{n} sit out', now: 'Now',
   'nav.hold': 'My team', 'nav.skaerm': 'Big screen', 'nav.admin': 'Organizer', language: 'Language',
   demo: 'Demo mode: everything is saved in this browser only. Fill in config.js to go live (see the guide).',
@@ -136,6 +138,7 @@ const en = {
 };
 
 const de = {
+  inPlayAt: 'Läuft · Tisch {n}',
   progress: '{done} von {total} Spielen fertig', byesN: '{n} setzen aus', now: 'Jetzt',
   'nav.hold': 'Mein Team', 'nav.skaerm': 'Großbildschirm', 'nav.admin': 'Veranstalter', language: 'Sprache',
   demo: 'Demo-Modus: Alles wird nur in diesem Browser gespeichert. Fülle config.js aus, um live zu gehen (siehe Anleitung).',
@@ -202,6 +205,7 @@ const de = {
 };
 
 const fr = {
+  inPlayAt: 'En cours · table {n}',
   progress: '{done} sur {total} parties terminées', byesN: '{n} exemptées', now: 'En cours',
   'nav.hold': 'Mon équipe', 'nav.skaerm': 'Grand écran', 'nav.admin': 'Organisateur', language: 'Langue',
   demo: 'Mode démo : tout est enregistré uniquement dans ce navigateur. Remplissez config.js pour passer en direct (voir le guide).',
@@ -268,6 +272,7 @@ const fr = {
 };
 
 const es = {
+  inPlayAt: 'En juego · mesa {n}',
   progress: '{done} de {total} partidas terminadas', byesN: '{n} no juegan', now: 'Ahora',
   'nav.hold': 'Mi equipo', 'nav.skaerm': 'Pantalla grande', 'nav.admin': 'Organizador', language: 'Idioma',
   demo: 'Modo demo: todo se guarda solo en este navegador. Completa config.js para publicarlo (ver la guía).',
@@ -334,6 +339,7 @@ const es = {
 };
 
 const ja = {
+  inPlayAt: '試合中 · テーブル {n}',
   progress: '{total}試合中{done}試合終了', byesN: 'シード{n}チーム', now: '進行中',
   'nav.hold': 'マイチーム', 'nav.skaerm': '大画面', 'nav.admin': '主催者', language: '言語',
   demo: 'デモモード：データはこのブラウザにのみ保存されます。公開するには config.js を設定してください（ガイド参照）。',

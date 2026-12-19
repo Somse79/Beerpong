@@ -102,7 +102,7 @@ function tablesHTML(screen) {
     const st = m.disputed ? `<span class="tag red">${esc(t('disputed'))}</span>`
       : Object.keys(m.conf).length ? `<span class="tag">${esc(t('awaitConfirm'))}</span>`
       : `<span class="tag live">${esc(t('inPlay', { n: mins(m.startedAt) }))}</span>`;
-    out += `<div class="tbl on${m.disputed ? ' disp' : ''}"><div class="no">${label}${tagGroup(m)}</div>
+    out += `<div class="tbl on${m.disputed ? ' disp' : ''}"><div class="no">${label} · ${esc(rn(m.round))}${tagGroup(m)}</div>
       <div class="vs"><b${cls(m.a)}>${tn(m.a)}</b><span>${esc(t('vs'))}</span><b${cls(m.b)}>${tn(m.b)}</b></div><div>${st}</div></div>`;
   }
   return `<div class="tables${screen ? ' screen' : ''}">${out}</div>`;
@@ -111,7 +111,7 @@ function tablesHTML(screen) {
 function queueHTML(limit = 99) {
   const w = S.matches.filter((m) => m.status === 'waiting');
   if (!w.length) return `<p class="mute">${esc(t('noQueue'))}</p>`;
-  const items = w.slice(0, limit).map((m) => `<li>${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}${tagGroup(m)}</li>`).join('');
+  const items = w.slice(0, limit).map((m) => `<li>${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))} <span class="tag">${esc(rn(m.round))}</span>${tagGroup(m)}</li>`).join('');
   return `<ol class="queue">${items}</ol>${w.length > limit ? `<p class="mute">${esc(t('moreQueue', { n: w.length - limit }))}</p>` : ''}`;
 }
 
@@ -264,7 +264,7 @@ function adminView() {
   const statusTxt = S.status === 'running' ? t('s.running', { r: rn(S.round) }) : t('s.' + S.status);
   const live = S.matches.filter((m) => m.status !== 'done').sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing') ? -1 : 1));
   const doneAll = S.status !== 'open' && S.status !== 'closed' ? S.matches.filter((m) => m.status === 'done' && !m.bye).reverse() : [];
-  const mrow = (m, fixed) => `<li><span class="grow">${m.status === 'playing' ? esc(t('table', { n: m.table })) + ': ' : m.status === 'waiting' ? esc(t('queued')) + ': ' : ''}${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}${tagGroup(m)}${fixed ? '' : ` <span class="tag">${esc(rn(m.round))}</span>`}
+  const mrow = (m, fixed) => `<li><span class="grow">${m.status === 'playing' ? `<span class="tag live">${esc(t('inPlayAt', { n: m.table }))}</span> ` : m.status === 'waiting' ? `<span class="tag">${esc(t('queued'))}</span> ` : ''}${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}${tagGroup(m)}
       ${m.disputed ? ` <span class="tag red">${esc(t('disputedShort'))}</span>` : ''}</span>
       ${[m.a, m.b].map((id) => { const sel = m.winner === id || (!fixed && m.conf[m.a] === id && m.conf[m.b] === id); return `<button data-a="setw" data-m="${esc(m.id)}" data-w="${esc(id)}"${sel ? ' class="ok" aria-pressed="true"' : ''}>${sel ? '✓ ' : ''}${t('xWon', { x: tn(id) })}</button>`; }).join('')}</li>`;
   const groupsDone = S.groups.filter((g) => S.matches.filter((m) => m.group === g.id).every((m) => m.status === 'done'));
@@ -286,7 +286,7 @@ function adminView() {
     <div class="row" style="margin-top:14px"><span class="grow">${esc(t('regLink'))} <b style="overflow-wrap:anywhere">${esc(link)}</b></span><button data-a="copy">${esc(t('copyLink'))}</button></div>
   </div></div></div>
   ${S.status === 'running' ? `<section><div class="wrap"><h2>${esc(t('matches'))}</h2><p class="mute">${esc(t('matchesHelp'))}</p>
-    <ul class="teams">${live.map((m) => mrow(m)).join('') || `<li class="mute">${esc(t('noQueue'))}</li>`}</ul></div></section>` : ''}
+    ${[...new Set(live.map((m) => m.round))].sort((a, b) => a - b).map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${live.filter((m) => m.round === r).sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing' ? 0 : 1) - (b.status === 'playing' ? 0 : 1)) || ((a.table ?? 99) - (b.table ?? 99))).map((m) => mrow(m)).join('')}</ul>`).join('') || `<p class="mute">${esc(t('noQueue'))}</p>`}</div></section>` : ''}
   ${groupsDone.length ? `<section><div class="wrap"><h2>${esc(t('groups'))}</h2><ul class="teams">${groupsDone.map(grow).join('')}</ul></div></section>` : ''}
   ${doneAll.length ? `<section><div class="wrap"><h2>${esc(t('decided'))}</h2><p class="mute">${esc(t('decidedHelp'))}</p>
     ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</div></section>` : ''}
