@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=29';
-import { tournamentId, recoveryHash } from './config.js?v=29';
-import * as E from './engine.js?v=29';
-import { t, lang, setLang, LANGS } from './i18n.js?v=29';
-import qrcode from './qrcode.mjs?v=29';
+import { openStore, INDEX_ID } from './store.js?v=30';
+import { tournamentId, recoveryHash } from './config.js?v=30';
+import * as E from './engine.js?v=30';
+import { t, lang, setLang, LANGS } from './i18n.js?v=30';
+import qrcode from './qrcode.mjs?v=30';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -476,7 +476,17 @@ function chrome() {
   const sel = $('lang');
   if (!sel.options.length) sel.innerHTML = LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
   sel.value = lang();
+  // Temavalg vises under sproget, kun for en arrangør, der er logget ind.
+  const sk = $('skin'), on = view() === 'admin' && !!isAdmin();
+  $('skinW').hidden = !on;
+  $('skinL').textContent = t('theme');
+  if (on) {
+    if (sk.dataset.l !== lang()) { sk.dataset.l = lang(); sk.innerHTML = ['classic', 'neon', 'gold', 'unicorn'].map((k) => `<option value="${k}">${esc(t('theme').split(' (')[0])}: ${esc(t('th.' + k))}</option>`).join(''); }
+    sk.value = S.theme || 'classic';
+    sk.title = t('theme');
+  }
 }
+$('skin').addEventListener('change', async (e) => { const v = e.target.value; await act((s) => { s.theme = v; return s; }, t('themeSaved')); render(); });
 
 let testOpen = false;
 const testVals = { n: 20, tb: null };
@@ -509,6 +519,7 @@ function render() {
   document.querySelectorAll('nav a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (!loaded) { app.innerHTML = `<p class="wrap" style="padding:30px 16px">${esc(t('loading'))}</p>`; return; }
   if (S) { S.groups ??= []; S.early ??= false; }
+  document.documentElement.dataset.skin = S?.theme || 'classic';
   $('title').textContent = S?.name || 'Beerpong';
   document.title = S?.name || 'Beerpong';
   // Bevar hvad der er skrevet i felter, når siden tegnes igen.

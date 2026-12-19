@@ -8,8 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#151515,#f3f3f3);--soft:light-dark(#f2f0ee,#1d1d1d);--line:light-dark(#dedad6,#2e2e2e);--mute:light-dark(#5c5853,#a9a49e);--red:#d7262e;--red2:light-dark(#a8181f,#ff5b62);--blue:light-dark(#1f4fd1,#7d9cff);--ok:light-dark(#0b7a4b,#46c98b)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#151515,#f3f3f3);--soft:light-dark(#f2f0ee,#1d1d1d);--line:light-dark(#dedad6,#2e2e2e);--mute:light-dark(#5c5853,#a9a49e);--red:#d7262e;--red2:light-dark(#a8181f,#ff5b62);--blue:light-dark(#1f4fd1,#7d9cff);--ok:light-dark(#0b7a4b,#46c98b);--hdr:var(--red);--onhdr:#fff;--ann:rgb(215 38 46/.96);--navon:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Temaer, som arrangøren vælger. */
+:root[data-skin=neon]{color-scheme:dark;--bg:#0b0b16;--ink:#f4f2ff;--soft:#17172b;--line:#2c2c4a;--mute:#a7a5c6;--red:#ff2d95;--red2:#ff6ab8;--blue:#59d2ff;--ok:#1fd99a;--hdr:linear-gradient(100deg,#1a0033,#3d0a6b 55%,#0a2a5c);--onhdr:#fff;--ann:linear-gradient(135deg,rgb(61 10 107/.97),rgb(255 45 149/.95));--navon:#ff2d95}
+:root[data-skin=neon] nav a[aria-current=page]{color:#fff}
+:root[data-skin=gold]{color-scheme:light;--bg:#fbf8f1;--ink:#1b1915;--soft:#f1ebdd;--line:#e0d6bf;--mute:#665e4d;--red:#a87b12;--red2:#8a640c;--blue:#1f4fd1;--ok:#0b7a4b;--hdr:linear-gradient(135deg,#111,#2b2418);--onhdr:#f3d27a;--ann:linear-gradient(135deg,rgb(17 17 17/.97),rgb(60 48 22/.97));--navon:#f3d27a}
+:root[data-skin=gold] nav a[aria-current=page]{color:#111}:root[data-skin=gold] .ann{color:#f3d27a}
+:root[data-skin=unicorn]{color-scheme:light;--bg:#fff;--ink:#2b1d4a;--soft:#f6f1ff;--line:#e6dbfa;--mute:#6b5f86;--red:#8a3ffc;--red2:#7429e0;--blue:#2f80ed;--ok:#14a06b;--hdr:linear-gradient(100deg,#ff8fb1,#ffc38a 20%,#fff09a 38%,#9df2c4 56%,#8fd3ff 74%,#c3a6ff);--onhdr:#2b1d4a;--ann:linear-gradient(135deg,rgb(138 63 252/.96),rgb(255 95 162/.96));--navon:rgb(255 255 255/.85)}
+:root[data-skin=unicorn] .bar h1::before{content:'🦄 '}
+:root[data-skin=unicorn] .champ::before{content:'🦄🌈';display:block;font-size:44px;margin-bottom:6px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.05;margin:0}
@@ -25,13 +33,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 input,select{min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 label{display:block;font-weight:500;margin-bottom:6px}
 a{color:inherit}
-header{background:var(--red);color:#fff}
+header{background:var(--hdr);color:var(--onhdr)}
 .bar{max-width:1240px;margin:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
 .bar h1{font-size:clamp(24px,4vw,36px);font-weight:800;flex:1 1 260px}
 nav{display:flex;gap:6px;flex-wrap:wrap}
-nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700}
-nav a[aria-current=page]{background:#fff;color:var(--red)}
-.hero{background:var(--red);color:#fff;padding:6px 0 34px}
+nav a{color:var(--onhdr);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700}
+nav a[aria-current=page]{background:var(--navon);color:var(--red)}
+.hero{background:var(--hdr);color:var(--onhdr);padding:6px 0 34px}
 .hero .wrap{display:grid;gap:18px}
 .wrap{max-width:1240px;margin:auto;padding:0 16px}
 main section{padding:28px 0}
@@ -70,8 +78,9 @@ ol.queue{margin:0;padding-left:1.6em;display:grid;gap:6px}
 .tag.live{background:var(--ok);color:#fff}
 .tag.red{background:var(--red);color:#fff}
 .teams li .tag.warn{background:#ffd43b;border-color:#ffd43b;color:#151515;display:inline-block;margin-top:6px;white-space:normal}
-.langw{margin:0}.langw select{background:transparent;color:#fff;border-color:rgb(255 255 255/.6);width:auto;min-height:40px}
+.langw{margin:0}.langw select{background:transparent;color:var(--onhdr);border-color:color-mix(in srgb,var(--onhdr) 60%,transparent);width:auto;min-height:40px}
 .langw option{color:#151515}
+.selw{display:grid;gap:6px}.selw select{width:100%}
 html:fullscreen header nav,html:fullscreen header .langw{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .check{display:flex;gap:12px;align-items:flex-start;font-weight:500;cursor:pointer}
@@ -103,7 +112,7 @@ html:fullscreen header nav,html:fullscreen header .langw{display:none}
 .dots{flex:1;display:flex;gap:6px;flex-wrap:wrap}
 .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--red)}
-.ann{position:fixed;inset:0;display:grid;place-items:center;background:rgb(215 38 46/.96);color:#fff;text-align:center;z-index:5;padding:24px}
+.ann{position:fixed;inset:0;display:grid;place-items:center;background:var(--ann);color:#fff;text-align:center;z-index:5;padding:24px}
 .ann .big{font-size:clamp(48px,9vw,120px);margin:10px 0}
 .ann .mute{color:#fff;font-size:clamp(18px,2vw,28px)}
 .ann>div>div:last-child{font-size:clamp(20px,2.4vw,34px)}
@@ -113,7 +122,7 @@ html:fullscreen header nav,html:fullscreen header .langw{display:none}
 .show.hasqr .sbody{padding-right:calc(clamp(130px,22vh,260px) + 56px)}
 .qr small{font-size:13px;font-weight:500;text-align:center;max-width:clamp(130px,22vh,260px)}
 .qr svg{width:clamp(130px,22vh,260px);height:auto;display:block}
-.champ{background:var(--red);color:#fff;border-radius:18px;padding:26px;text-align:center}
+.champ{background:var(--hdr);color:var(--onhdr);color:#fff;border-radius:18px;padding:26px;text-align:center}
 .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
 .teams{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -137,7 +146,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       <a href="#skaerm" data-v="skaerm">Storskærm</a>
       <a href="#admin" data-v="admin">Arrangør</a>
     </nav>
-    <label class="langw"><span id="langL" class="sr">Sprog</span><select id="lang"></select></label>
+    <div class="selw"><label class="langw"><span id="langL" class="sr">Sprog</span><select id="lang"></select></label>
+    <label class="langw" id="skinW" hidden><span id="skinL" class="sr">Tema</span><select id="skin"></select></label></div>
   </div>
 </header>
 <div id="demo" class="demo" hidden>Demo-tilstand: alt gemmes kun i denne browser. Udfyld config.js for at gå live (se vejledningen).</div>
@@ -153,6 +163,6 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=29"></script>
+<script type="module" src="app.js?v=30"></script>
 </body>
 </html>
