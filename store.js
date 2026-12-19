@@ -1,8 +1,8 @@
 // Lager: Firebase Firestore når config.js er udfyldt, ellers demo-tilstand i denne browser.
 // Hvert arrangement er ét dokument i turneringer/{id}. Listen over arrangementer og hvilket der er aktivt
 // ligger i turneringer/_index.
-import { firebaseConfig } from './config.js?v=20';
-import { newState } from './engine.js?v=20';
+import { firebaseConfig } from './config.js?v=21';
+import { newState } from './engine.js?v=21';
 
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 export const INDEX_ID = '_index';

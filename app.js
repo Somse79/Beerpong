@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=20';
-import { tournamentId, recoveryHash } from './config.js?v=20';
-import * as E from './engine.js?v=20';
-import { t, lang, setLang, LANGS } from './i18n.js?v=20';
-import qrcode from './qrcode.mjs?v=20';
+import { openStore, INDEX_ID } from './store.js?v=21';
+import { tournamentId, recoveryHash } from './config.js?v=21';
+import * as E from './engine.js?v=21';
+import { t, lang, setLang, LANGS } from './i18n.js?v=21';
+import qrcode from './qrcode.mjs?v=21';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -269,7 +269,7 @@ function buildSlides() {
   }
   const res = S.matches.filter((m) => m.status === 'done' && !m.bye).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
   if (res.length) out.push({ title: t('latest'), html: `<ol class="slist">${res.slice(0, rows).map((m) => `<li><span>${t('beat', { w: B(tn(m.winner)), l: tn(m.winner === m.a ? m.b : m.a) })}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>` });
-  for (let r = S.round; r >= 1; r--) {
+  for (let r = 1; r <= S.round; r++) {
     const us = E.units(S, r).filter((u) => u.kind !== 'bye');
     const byes = E.units(S, r).filter((u) => u.kind === 'bye');
     if (!us.length) continue;
