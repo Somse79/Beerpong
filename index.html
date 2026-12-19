@@ -96,6 +96,7 @@ html:fullscreen header nav,html:fullscreen header .langw{display:none}
 .sgrid li.m{background:none}
 .sbar{width:100%;display:flex;gap:8px;align-items:center;padding-bottom:14px}
 .sbar button{min-height:40px;padding:0 14px}
+.sbar button,.zoomc{transition:opacity .6s}html.idle .sbar button,html.idle .zoomc{opacity:0;pointer-events:none}html.idle,html.idle *{cursor:none}
 .zoomc{display:inline-flex;align-items:center;gap:6px;margin-left:8px}.zoomc .mute{min-width:44px;text-align:center;font-weight:700}
 .zin{display:grid;gap:18px;align-content:start}
 .dots{flex:1;display:flex;gap:6px;flex-wrap:wrap}
@@ -151,6 +152,6 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=27"></script>
+<script type="module" src="app.js?v=28"></script>
 </body>
 </html>

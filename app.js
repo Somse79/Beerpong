@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=27';
-import { tournamentId, recoveryHash } from './config.js?v=27';
-import * as E from './engine.js?v=27';
-import { t, lang, setLang, LANGS } from './i18n.js?v=27';
-import qrcode from './qrcode.mjs?v=27';
+import { openStore, INDEX_ID } from './store.js?v=28';
+import { tournamentId, recoveryHash } from './config.js?v=28';
+import * as E from './engine.js?v=28';
+import { t, lang, setLang, LANGS } from './i18n.js?v=28';
+import qrcode from './qrcode.mjs?v=28';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -369,6 +369,15 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowLeft') { slide--; lastTick = Date.now(); render(); }
   else if (e.key === ' ') { e.preventDefault(); paused = !paused; render(); }
 });
+// I fuld skærm fader knapperne nederst væk og kommer frem, når musen bevæges.
+let idleT = 0;
+function wake() {
+  document.documentElement.classList.remove('idle');
+  clearTimeout(idleT);
+  if (document.fullscreenElement) idleT = setTimeout(() => document.documentElement.classList.add('idle'), 2500);
+}
+['mousemove', 'pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, wake, { passive: true }));
+document.addEventListener('fullscreenchange', wake);
 addEventListener('resize', () => { fit = 0; if (view() === 'skaerm') render(); });
 
 /* ---------- Arrangør ---------- */
