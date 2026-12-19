@@ -90,11 +90,12 @@ function ask(title, body, yes = 'OK', value = null) {
 const groupOf = (m) => (m.group ? S.groups.find((g) => g.id === m.group) : null);
 const tagGroup = (m) => (m.group ? ` <span class="tag">${esc(t('groupTag'))}</span>` : '');
 
-function tablesHTML(screen) {
+const tableCount = () => Math.max(S.tables, ...S.matches.filter((m) => m.status === 'playing').map((m) => m.table), 0);
+function tablesHTML(screen, from = 1, to = Infinity) {
   const playing = S.matches.filter((m) => m.status === 'playing');
-  const max = Math.max(S.tables, ...playing.map((m) => m.table), 0);
+  const max = Math.min(tableCount(), to);
   let out = '';
-  for (let n = 1; n <= max; n++) {
+  for (let n = from; n <= max; n++) {
     const m = playing.find((x) => x.table === n);
     const label = esc(t('table', { n })) + (n > S.tables ? ' ' + esc(t('tableClosing')) : '');
     if (!m) { out += `<div class="tbl"><div class="no">${label}</div><div class="vs mute">${esc(t('free'))}</div></div>`; continue; }
@@ -219,18 +220,99 @@ function holdView() {
 
 /* ---------- Storskærm ---------- */
 
-function screenView() {
-  const link = location.href.split('#')[0] + '#hold';
-  const head = S.status === 'open' || S.status === 'closed'
-    ? `<div class="card"><p class="big" style="margin-top:0">${esc(t('nRegistered', { n: S.teams.length }))}</p><p>${S.status === 'open' ? `${esc(t('signUpAt'))} <b style="overflow-wrap:anywhere">${esc(link)}</b>` : esc(t('startsSoon'))}</p></div>`
-    : S.status === 'done' ? champHTML()
-    : `<div class="card">${tablesHTML(true)}</div>`;
-  const rest = S.status === 'running'
-    ? `<section><div class="wrap">${progressHTML()}</div></section><section><div class="wrap cols"><div><h2>${esc(t('plan'))}</h2>${bracketHTML()}</div><div><h2>${esc(t('nextMatches'))}</h2>${queueHTML(12)}</div></div></section>`
-    : S.status === 'done' ? `<section><div class="wrap"><h2>${esc(t('plan'))}</h2>${bracketHTML()}</div></section>`
-    : overviewHTML();
-  return `<div class="hero"><div class="wrap">${head}</div></div>${rest}`;
+// Storskærmen kører som diasshow: hvert dias passer til skærmen, og lange lister deles op.
+let slide = 0, paused = false, lastTick = Date.now(), fit = 0; // fit: hvor meget listerne skal krympes for at passe
+const SLIDE_MS = 10000;
+let seenDone = null, announce = [], annUntil = 0;
+
+function pages(list, per) {
+  const out = [];
+  for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per));
+  return out.length ? out : [[]];
 }
+
+function buildSlides() {
+  const W = innerWidth, H = innerHeight;
+  const rows = Math.max(2, Math.floor((H - 300) / 64) - fit); // rækker pr. liste
+  const cols = Math.max(1, Math.floor((Math.min(W, 1240) - 32) / 300));
+  const out = [];
+  const link = location.href.split('#')[0] + '#hold';
+  const add = (title, html, list) => list.forEach((part, i) => out.push({ title, html: html(part), page: list.length > 1 ? `${i + 1}/${list.length}` : '' }));
+  if (S.status === 'open' || S.status === 'closed') {
+    out.push({ title: t('nRegistered', { n: S.teams.length }), html: `<p class="big">${S.status === 'open' ? esc(t('signUpAt')) : esc(t('startsSoon'))}</p>${S.status === 'open' ? `<p class="slink">${esc(link)}</p>` : ''}` });
+    if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid">${part.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>`, pages(S.teams, rows * Math.max(2, cols)));
+    return out;
+  }
+  if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML() });
+  if (S.status === 'running') {
+    const tRows = Math.max(1, Math.floor((H - 420) / 215) - Math.floor(fit / 2));
+    const per = tRows * cols, n = tableCount();
+    for (let i = 1; i <= n; i += per) out.push({ title: t('tables'), html: progressHTML() + tablesHTML(true, i, i + per - 1), page: n > per ? `${Math.ceil(i / per)}/${Math.ceil(n / per)}` : '' });
+    const q = S.matches.filter((m) => m.status === 'waiting');
+    if (q.length) add(t('nextMatches'), (part) => `<ol class="slist">${part.map((m) => `<li><span>${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>`, pages(q, rows));
+  }
+  const res = S.matches.filter((m) => m.status === 'done' && !m.bye).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
+  if (res.length) out.push({ title: t('latest'), html: `<ol class="slist">${res.slice(0, rows).map((m) => `<li><span>${t('beat', { w: B(tn(m.winner)), l: tn(m.winner === m.a ? m.b : m.a) })}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>` });
+  for (let r = S.round; r >= 1; r--) {
+    const us = E.units(S, r).filter((u) => u.kind !== 'bye');
+    const byes = E.units(S, r).filter((u) => u.kind === 'bye');
+    if (!us.length) continue;
+    add(`${t('plan')} · ${rn(r)}`, (part) => `<ul class="sgrid">${part.map((u) => { const m = u.ref; const c = (id) => (m.status !== 'done' ? '' : m.winner === id ? 'w' : 'l');
+      return `<li class="m"><div><span class="${c(m.a)}">${tn(m.a)}</span>${m.status === 'playing' ? `<span class="tag live">${esc(t('table', { n: m.table }))}</span>` : m.status === 'waiting' ? `<span class="tag">${esc(t('queued'))}</span>` : ''}</div><div><span class="${c(m.b)}">${tn(m.b)}</span></div></li>`; }).join('')}${byes.length && part[part.length - 1] === us[us.length - 1] ? `<li class="m mute">${esc(t('byesN', { n: byes.length }))}: ${byes.map((u) => tn(u.teams[0])).join(', ')}</li>` : ''}</ul>`, pages(us, Math.max(1, Math.floor((H - 300) / 90) - fit) * Math.max(2, cols)));
+  }
+  return out;
+}
+
+function screenView() {
+  const slides = buildSlides();
+  slide = ((slide % slides.length) + slides.length) % slides.length;
+  const sl = slides[slide];
+  const ann = Date.now() < annUntil && announce[0];
+  return `<div class="show">
+    <div class="sbody wrap"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div>
+    <div class="sbar wrap"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
+      <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
+    ${ann ? `<div class="ann" role="status"><div><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
+  </div>`;
+}
+
+// Hold tilmeldt før holdkoder blev gemt: telefonen, der kender koden, gemmer den, så arrangøren kan se den.
+let backfilled = false;
+async function backfillCode() {
+  const tm = myTeam();
+  if (backfilled || !tm || tm.code || !me?.code) return;
+  backfilled = true;
+  if (tm.codeHash !== await hash(me.code)) return;
+  const code = me.code, id = tm.id;
+  try { await store.update((s) => { const x = s.teams.find((y) => y.id === id); if (x && !x.code) x.code = code; return s; }); } catch {}
+}
+
+// Finder nyligt afgjorte kampe, så storskærmen kan vise resultatet.
+function checkResults() {
+  if (!S) return;
+  const done = S.matches.filter((m) => m.status === 'done' && !m.bye);
+  if (seenDone && view() === 'skaerm') {
+    for (const m of done) if (!seenDone.has(m.id)) announce.push({ w: E.teamName(S, m.winner), l: E.teamName(S, m.winner === m.a ? m.b : m.a), round: rn(m.round), table: m.table });
+    if (S.status === 'done' && seenDone.size && !seenDone.has('champ')) announce.push({ w: E.teamName(S, S.champion), l: '', round: t('st.champion'), champ: true });
+  }
+  seenDone = new Set(done.map((m) => m.id));
+  if (S.status === 'done') seenDone.add('champ');
+  if (announce.length && Date.now() >= annUntil) annUntil = Date.now() + 7000;
+}
+
+setInterval(() => {
+  if (view() !== 'skaerm' || !loaded || !S?.pinHash) return;
+  if (announce.length && Date.now() >= annUntil) { announce.shift(); if (announce.length) annUntil = Date.now() + 7000; render(); lastTick = Date.now(); return; }
+  if (Date.now() < annUntil) return;
+  if (!paused && Date.now() - lastTick >= SLIDE_MS) { slide++; lastTick = Date.now(); render(); }
+}, 500);
+addEventListener('keydown', (e) => {
+  if (view() !== 'skaerm' || e.target.matches?.('input,select,textarea')) return;
+  if (e.key === 'ArrowRight') { slide++; lastTick = Date.now(); render(); }
+  else if (e.key === 'ArrowLeft') { slide--; lastTick = Date.now(); render(); }
+  else if (e.key === ' ') { e.preventDefault(); paused = !paused; render(); }
+});
+addEventListener('resize', () => { fit = 0; if (view() === 'skaerm') render(); });
 
 /* ---------- Arrangør ---------- */
 
@@ -292,7 +374,7 @@ function adminView() {
     ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</div></section>` : ''}
   <section><div class="wrap"><h2>${esc(t('teamsN', { n: S.teams.length }))}</h2>
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
-    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${esc(x.name)}</span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>
+    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${esc(x.name)}</span><span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>
   ${S.matches.length ? `<section><div class="wrap"><h2>${esc(t('plan'))}</h2>${champHTML()}${bracketHTML()}</div></section>` : ''}
   <section><div class="wrap"><h2>${esc(t('reset'))}</h2><div class="row">
     <button data-a="restart" ${S.matches.length ? '' : 'disabled'}>${esc(t('restart'))}</button>
@@ -326,6 +408,12 @@ function render() {
   if (v === 'admin') app.innerHTML = adminView();
   else if (!S || !S.pinHash) app.innerHTML = `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('notCreated'))}</p><p>${t('notCreatedTxt')}</p></div></div></div>`;
   else app.innerHTML = v === 'skaerm' ? screenView() : holdView();
+  const show = app.querySelector('.show');
+  if (show) {
+    show.style.minHeight = Math.max(300, innerHeight - (app.getBoundingClientRect().top + scrollY)) + 'px';
+    // Passer diaset ikke på skærmen, deles listerne i mindre bidder.
+    if (document.documentElement.scrollHeight > innerHeight + 2 && fit < 12) { fit++; return render(); }
+  }
   for (const [id, val] of Object.entries(keep)) { const e = $(id); if (e && e.type !== 'password') e.value = val; }
   if (foc && $(foc) && app.contains($(foc))) $(foc).focus();
 }
@@ -339,7 +427,7 @@ app.addEventListener('submit', async (e) => {
   if (f === 'reg') {
     const name = $('rName').value;
     const id = uid(), code = makeCode(), codeHash = await hash(code);
-    const ok = await act((s) => E.addTeam(s, { id, name, codeHash }));
+    const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }));
     if (ok) { me = { id, code }; ls.set(ME_KEY, me); $('rName').value = ''; flash = { text: t('welcome', { code }) }; }
   } else if (f === 'join') {
     const id = $('jTeam').value, code = $('jCode').value.trim().toUpperCase();
@@ -360,7 +448,7 @@ app.addEventListener('submit', async (e) => {
     if (name) await act((s) => { s.name = name; return s; }, t('nameSaved'));
   } else if (f === 'addF') {
     const name = $('addName').value, id = uid(), code = makeCode(), codeHash = await hash(code);
-    const ok = await act((s) => E.addTeam(s, { id, name, codeHash }, true));
+    const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }, true));
     if (ok) { $('addName').value = ''; flash = { text: t('added', { name: name.trim(), code }) }; }
   }
   render();
@@ -374,6 +462,9 @@ app.addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-a]');
   if (!b) return;
   const a = b.dataset.a;
+  if (a === 'sPrev' || a === 'sNext') { slide += a === 'sNext' ? 1 : -1; lastTick = Date.now(); return render(); }
+  if (a === 'sPause') { paused = !paused; lastTick = Date.now(); return render(); }
+  if (a === 'sFull') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {} return; }
   flash = null;
   b.classList.add('busy');
   if (a === 'win') {
@@ -399,7 +490,7 @@ app.addEventListener('click', async (e) => {
     if (v) await act((s) => E.renameTeam(s, id, v), t('renamed'));
   } else if (a === 'newcode') {
     const code = makeCode(), h = await hash(code), id = b.dataset.t;
-    if (await act((s) => { const x = s.teams.find((y) => y.id === id); if (x) x.codeHash = h; return s; })) flash = { text: t('newCodeMsg', { x: E.teamName(S, id), code }) };
+    if (await act((s) => { const x = s.teams.find((y) => y.id === id); if (x) { x.codeHash = h; x.code = code; } return s; })) flash = { text: t('newCodeMsg', { x: E.teamName(S, id), code }) };
   } else if (a === 'restart') {
     if (await ask(t('restartQ'), t('restartTxt'), t('restart'))) await act((s) => { s.matches = []; s.groups = []; s.round = 0; s.champion = null; s.status = 'closed'; return s; }, t('restarted'));
   } else if (a === 'wipe') {
@@ -417,7 +508,7 @@ setInterval(() => { if (view() !== 'admin' && !document.activeElement?.matches('
   try {
     store = await openStore();
     $('demo').hidden = store.mode !== 'demo';
-    store.subscribe((s) => { S = s; loaded = true; render(); }, (e) => { app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`; });
+    store.subscribe((s) => { S = s; loaded = true; checkResults(); render(); backfillCode(); }, (e) => { app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`; });
   } catch (e) {
     app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`;
   }

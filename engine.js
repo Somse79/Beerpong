@@ -41,14 +41,14 @@ export function teamName(s, id) {
 
 /* ---------- Hold og indstillinger ---------- */
 
-export function addTeam(s, { id, name, codeHash, now = Date.now() }, force = false) {
+export function addTeam(s, { id, name, codeHash, code = null, now = Date.now() }, force = false) {
   fix(s);
   name = norm(name);
   if (s.status !== 'open' && !(force && s.status === 'closed')) err('closed');
   if (!name) err('noName');
   if (name.length > 40) err('longName');
   if (s.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) err('nameTaken');
-  s.teams.push({ id, name, codeHash, createdAt: now });
+  s.teams.push({ id, name, codeHash, code, createdAt: now });
   return s;
 }
 

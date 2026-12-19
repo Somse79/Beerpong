@@ -4,6 +4,7 @@
 export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
 
 const da = {
+  latest: 'Seneste resultater', beat: '{w} slog {l}', beatShort: 'slog {l}', result: 'Resultat', pause: 'Pause', play: 'Afspil', prev: 'Forrige', next: 'Næste', fullscreen: 'Fuld skærm',
   'rn.playoff': 'Playoff',
   inPlayAt: 'I gang · bord {n}',
   progress: '{done} af {total} kampe færdige', byesN: '{n} sidder over', now: 'Nu',
@@ -72,6 +73,7 @@ const da = {
 };
 
 const en = {
+  latest: 'Latest results', beat: '{w} beat {l}', beatShort: 'beat {l}', result: 'Result', pause: 'Pause', play: 'Play', prev: 'Previous', next: 'Next', fullscreen: 'Full screen',
   'rn.playoff': 'Playoff',
   inPlayAt: 'Playing · table {n}',
   progress: '{done} of {total} games finished', byesN: '{n} sit out', now: 'Now',
@@ -140,6 +142,7 @@ const en = {
 };
 
 const de = {
+  latest: 'Neueste Ergebnisse', beat: '{w} schlägt {l}', beatShort: 'schlägt {l}', result: 'Ergebnis', pause: 'Pause', play: 'Abspielen', prev: 'Zurück', next: 'Weiter', fullscreen: 'Vollbild',
   'rn.playoff': 'Playoff',
   inPlayAt: 'Läuft · Tisch {n}',
   progress: '{done} von {total} Spielen fertig', byesN: '{n} setzen aus', now: 'Jetzt',
@@ -208,6 +211,7 @@ const de = {
 };
 
 const fr = {
+  latest: 'Derniers résultats', beat: '{w} bat {l}', beatShort: 'bat {l}', result: 'Résultat', pause: 'Pause', play: 'Lecture', prev: 'Précédent', next: 'Suivant', fullscreen: 'Plein écran',
   'rn.playoff': 'Barrages',
   inPlayAt: 'En cours · table {n}',
   progress: '{done} sur {total} parties terminées', byesN: '{n} exemptées', now: 'En cours',
@@ -276,6 +280,7 @@ const fr = {
 };
 
 const es = {
+  latest: 'Últimos resultados', beat: '{w} venció a {l}', beatShort: 'venció a {l}', result: 'Resultado', pause: 'Pausa', play: 'Reproducir', prev: 'Anterior', next: 'Siguiente', fullscreen: 'Pantalla completa',
   'rn.playoff': 'Repesca',
   inPlayAt: 'En juego · mesa {n}',
   progress: '{done} de {total} partidas terminadas', byesN: '{n} no juegan', now: 'Ahora',
@@ -344,6 +349,7 @@ const es = {
 };
 
 const ja = {
+  latest: '最新の結果', beat: '{w} が {l} に勝利', beatShort: '{l} に勝利', result: '結果', pause: '一時停止', play: '再生', prev: '前へ', next: '次へ', fullscreen: '全画面',
   'rn.playoff': 'プレーオフ',
   inPlayAt: '試合中 · テーブル {n}',
   progress: '{total}試合中{done}試合終了', byesN: 'シード{n}チーム', now: '進行中',

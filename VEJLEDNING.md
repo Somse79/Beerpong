@@ -3,7 +3,7 @@
 Siden består af tre visninger:
 
 - **Mit hold** (`#hold`): det link du sender ud. Hold tilmelder sig med et holdnavn, får en holdkode og kan se deres kamp, bord og plads i køen. Når en kamp er slut, trykker begge hold hvem der vandt. Er de enige, er kampen afgjort, bordet bliver frit og næste kamp i køen får bordet.
-- **Storskærm** (`#skaerm`): til et tv. Viser borde, kø og turneringsplan og opdaterer af sig selv.
+- **Storskærm** (`#skaerm`): til et tv. Kører som diasshow (et nyt dias hvert 10. sekund) med borde, næste kampe, seneste resultater og turneringsplanen, delt op så det passer til skærmen. Når en kamp er afgjort, vises resultatet stort i nogle sekunder. Knapperne nederst kan sætte på pause, skifte dias og vise fuld skærm; piletasterne og mellemrum virker også.
 - **Arrangør** (`#admin`): beskyttet med en kode, du selv vælger første gang. Her vælger du antal borde, lukker tilmeldingen, starter turneringen, omdøber og fjerner hold, laver nye holdkoder, afgør uenigheder og retter resultater.
 
 Turneringen er ren knockout, og alle hold spiller i hver runde. Er der et ulige antal hold, sidder ét tilfældigt hold over (helst et, der ikke har siddet over før). Når der er 9 til 15 hold tilbage, spilles en playoff-runde med præcis så mange kampe, at der bliver 8 hold til kvartfinalen. Starter turneringen med færre end 9 hold, bliver det i stedet 4 hold til semifinalen. Fra kvartfinalen og frem sidder ingen over. Fx 20 hold: 10 kampe, så playoff med 2 kampe (6 hold venter), og så kvartfinale, semifinale og finale.
@@ -68,7 +68,7 @@ Vil du prøve siden før Firebase er sat op, kan du uploade `config.js` uændret
 
 ## Godt at vide
 
-- Et hold, der skifter telefon, kan følge holdet igen med holdkoden. Har de glemt den, laver du en ny under Arrangør → Hold → **Ny kode**.
+- Et hold, der skifter telefon, kan følge holdet igen med holdkoden. Du kan se alle holdkoder under Arrangør → Hold. Hold, der tilmeldte sig før holdkoderne blev vist, får deres kode vist, så snart de åbner siden på deres telefon, ellers kan du lave en ny med **Ny kode**.
 - Er holdene uenige om vinderen, vises kampen med rødt hos dig, og du afgør den.
 - Et resultat kan rettes, så længe vinderen ikke er gået i gang med sin næste kamp.
 - Sikkerhed: arrangør-koden holder gæster væk fra arrangørsiden, men databasen er åben for alle med linket. Det passer til en fest, ikke til noget med penge eller præmier af værdi.

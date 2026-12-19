@@ -74,6 +74,27 @@ ol.queue{margin:0;padding-left:1.6em;display:grid;gap:6px}
 .steps li.now{border-color:var(--ok);background:light-dark(#e7f4ec,#10261b)}
 .rh{font-size:18px;margin:18px 0 8px}
 .teams li .tag:not(.live):not(.red){background:var(--bg);border:1px solid var(--line)}
+.show{min-height:calc(100dvh - 72px);display:grid;grid-template-rows:1fr auto;position:relative}
+.sbody,.sbar{margin:0 auto}
+.sbody{width:100%;padding-top:24px;padding-bottom:12px;display:grid;align-content:start;gap:18px}
+.sbody h2{font-size:clamp(28px,4vw,48px)}
+.scontent{font-size:clamp(18px,1.6vw,24px)}
+.slink{font-size:clamp(24px,3.4vw,44px);font-weight:800;color:var(--red2);overflow-wrap:anywhere}
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.slist li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-radius:12px;background:var(--soft)}
+.sgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.sgrid li{padding:12px 16px;border-radius:12px;background:var(--soft);font-weight:500}
+.sgrid li.m{background:none}
+.sbar{width:100%;display:flex;gap:8px;align-items:center;padding-bottom:14px}
+.sbar button{min-height:40px;padding:0 14px}
+.dots{flex:1;display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red)}
+.ann{position:fixed;inset:0;display:grid;place-items:center;background:rgb(215 38 46/.96);color:#fff;text-align:center;z-index:5;padding:24px}
+.ann .big{font-size:clamp(48px,9vw,120px);margin:10px 0}
+.ann .mute{color:#fff;font-size:clamp(18px,2vw,28px)}
+.ann>div>div:last-child{font-size:clamp(20px,2.4vw,34px)}
+@media(prefers-reduced-motion:no-preference){.ann{animation:pop .4s ease-out}@keyframes pop{from{opacity:0;transform:scale(1.04)}}}
 .champ{background:var(--red);color:#fff;border-radius:18px;padding:26px;text-align:center}
 .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
