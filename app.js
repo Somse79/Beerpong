@@ -1,5 +1,5 @@
 import { openStore, INDEX_ID } from './store.js';
-import { tournamentId } from './config.js';
+import { tournamentId, recoveryHash } from './config.js';
 import * as E from './engine.js';
 import { t, lang, setLang, LANGS } from './i18n.js';
 import qrcode from './qrcode.mjs';
@@ -391,7 +391,11 @@ function adminView() {
   }
   if (!isAdmin()) {
     return `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('nav.admin'))}</p>
-      <form id="login" class="row" style="align-items:end"><div class="grow"><label for="lPin">${esc(t('pin'))}</label><input id="lPin" type="password" autocomplete="current-password" required></div><button class="pri">${esc(t('unlock'))}</button></form>${flashHTML()}</div></div></div>`;
+      <form id="login" class="row" style="align-items:end"><div class="grow"><label for="lPin">${esc(t('pin'))}</label><input id="lPin" type="password" autocomplete="current-password" required></div><button class="pri">${esc(t('unlock'))}</button></form>${flashHTML()}
+      ${recoveryHash ? `<details style="margin-top:16px"><summary>${esc(t('forgot'))}</summary><p class="mute">${esc(t('forgotHelp'))}</p>
+        <form id="recF" class="row" style="align-items:end"><div class="grow"><label for="rcCode">${esc(t('rcCode'))}</label><input id="rcCode" autocomplete="off" autocapitalize="characters" required></div>
+        <div class="grow"><label for="rcNew">${esc(t('pinNew'))}</label><input id="rcNew" type="password" minlength="4" required autocomplete="new-password"></div>
+        <button>${esc(t('pinChange'))}</button></form></details>` : ''}</div></div></div>`;
   }
   const link = location.href.split('#')[0] + '#hold';
   const pre = S.status === 'open' || S.status === 'closed';
@@ -528,6 +532,20 @@ app.addEventListener('submit', async (e) => {
   } else if (f === 'login') {
     const ph = await hash('admin:' + $('lPin').value, BASE);
     if (ph === S.pinHash) ss.set(ADMIN_KEY, ph); else flash = { text: t('wrongPin'), err: true };
+  } else if (f === 'recF') {
+    const rc = $('rcCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), pin = $('rcNew').value;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('recovery:' + rc));
+    const rh = [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    if (!recoveryHash || rh !== recoveryHash) flash = { text: t('rcWrong'), err: true };
+    else if (pin.length < 4) flash = { text: t('pinShort'), err: true };
+    else {
+      const ph = await hash('admin:' + pin, BASE);
+      try {
+        for (const e of events()) if (e.id !== TID) await store.update(e.id, (x) => { x.pinHash = ph; return x; });
+        ss.set(ADMIN_KEY, ph);
+        if (await act((x) => { x.pinHash = ph; return x; })) flash = { text: t('pinChanged') };
+      } catch (er) { flash = { text: errText(er), err: true }; }
+    }
   } else if (f === 'pinF') {
     const oldH = await hash('admin:' + $('pOld').value, BASE), pin = $('pNew').value;
     if (oldH !== S.pinHash) flash = { text: t('wrongPin'), err: true };
