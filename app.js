@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=31';
-import { tournamentId, recoveryHash } from './config.js?v=31';
-import * as E from './engine.js?v=31';
-import { t, lang, setLang, LANGS } from './i18n.js?v=31';
-import qrcode from './qrcode.mjs?v=31';
+import { openStore, INDEX_ID } from './store.js?v=32';
+import { tournamentId, recoveryHash } from './config.js?v=32';
+import * as E from './engine.js?v=32';
+import { t, lang, setLang, LANGS } from './i18n.js?v=32';
+import qrcode from './qrcode.mjs?v=32';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -293,7 +293,7 @@ function screenView() {
     <div class="sbar wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><span class="zoomc"><button data-a="zOut" aria-label="${esc(t('smaller'))}" title="${esc(t('smaller'))}" ${zoom <= 0.5 ? 'disabled' : ''}>A−</button><span class="mute">${Math.round(zoom * 100)}%</span><button data-a="zIn" aria-label="${esc(t('bigger'))}" title="${esc(t('bigger'))}" ${zoom >= 1.5 ? 'disabled' : ''}>A+</button></span><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
     ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
-    ${ann ? `<div class="ann" role="status"><div><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
+    ${ann && Date.now() - annStart < annIntro ? introHTML(Date.now() - annStart) : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
 }
 
@@ -309,7 +309,25 @@ async function backfillCode() {
 }
 
 const ANN_MS = 10000;
-function startAnn() { annUntil = Date.now() + ANN_MS; confetti(ANN_MS); }
+// Først en bold der rammer koppen, derefter vinderen og konfetti.
+const INTRO_MS = 1900;
+let annStart = 0, annIntro = 0, annT = 0;
+function startAnn() {
+  annIntro = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : INTRO_MS;
+  annStart = Date.now();
+  annUntil = annStart + annIntro + ANN_MS;
+  clearTimeout(annT);
+  if (annIntro) annT = setTimeout(() => { confetti(ANN_MS); render(); }, annIntro);
+  else confetti(ANN_MS);
+}
+const cupSVG = '<svg viewBox="0 0 100 112" aria-hidden="true"><path d="M6 10 H94 L80 108 H20 Z" fill="#e3262f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M11 30 H89 M14 50 H86" stroke="#fff" stroke-width="2.5" opacity=".45"/><ellipse cx="50" cy="10" rx="44" ry="8" fill="#f4c542" stroke="#fff" stroke-width="4"/></svg>';
+function introHTML(el) {
+  return `<div class="ann intro" aria-hidden="true"><div class="shot" style="--d:-${el}ms">
+    <div class="bx"><div class="by"><div class="ball"></div></div></div>
+    <div class="cup">${cupSVG}</div>
+    ${[0, 1, 2, 3, 4, 5].map((i) => `<i class="sp" style="--a:${-70 + i * 28}deg"></i>`).join('')}
+  </div></div>`;
+}
 
 // Konfetti over resultatet. Ligger uden for siden, så den ikke nulstilles, når siden tegnes igen.
 let confettiEnd = 0;
