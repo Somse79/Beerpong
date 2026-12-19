@@ -6,7 +6,7 @@ Siden består af tre visninger:
 - **Storskærm** (`#skaerm`): til et tv. Viser borde, kø og turneringsplan og opdaterer af sig selv.
 - **Arrangør** (`#admin`): beskyttet med en kode, du selv vælger første gang. Her vælger du antal borde, lukker tilmeldingen, starter turneringen, omdøber og fjerner hold, laver nye holdkoder, afgør uenigheder og retter resultater.
 
-Turneringen er ren knockout. Går antallet af hold ikke op i 2, 4, 8, 16 osv., sidder nogle tilfældigt valgte hold over i første runde og går direkte videre. Fx: 20 hold giver 12 hold der sidder over og 4 kampe i første runde, så der er 16 hold tilbage. Derefter er alle runder almindelige kampe, 1 mod 1, helt til finalen.
+Turneringen er ren knockout, og så mange hold som muligt spiller i første runde. Går antallet af hold ikke op, sidder så få hold som muligt over i første eller anden runde, valgt ved lodtrækning, så der efter anden runde er 2, 4, 8, 16 osv. hold tilbage. Fra tredje runde sidder ingen over. Fx: 20 hold giver 10 kampe i første runde, og i anden runde spiller 4 af de 10 vindere, mens 6 sidder over. Så er der 8 hold tilbage.
 
 Arrangøren kan slå til, at næste runde må starte, før den forrige er færdig. Så sættes to vindere sammen i en ny kamp, så snart de begge har vundet. Kampen får dog først et bord, når alle kampe i runden før har fået et bord.
 
