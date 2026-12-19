@@ -36,10 +36,22 @@ const myTeam = () => (me && S?.teams.find((t) => t.id === me.id)) || null;
 const mins = (t) => (t ? Math.max(0, Math.floor((Date.now() - t) / 60000)) : 0);
 const tn = (id) => esc(E.teamName(S, id));
 
+// Fast tilfældighed pr. handling, så den viste og den gemte lodtrækning bliver ens.
+function rngFrom(seed) {
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
 async function act(fn, okMsg) {
+  const seed = (Math.random() * 2 ** 32) >>> 0;
+  const run = (s) => fn(s, rngFrom(seed));
+  // Vis ændringen med det samme, mens den gemmes i baggrunden.
+  if (S) {
+    try { S = run(structuredClone(S)) ?? S; flash = { text: 'Gemmer…' }; render(); }
+    catch (e) { if (e.user) { flash = { text: e.message, err: true }; render(); return null; } }
+  }
   try {
-    const out = await store.update(fn);
-    if (okMsg) flash = { text: okMsg };
+    const out = await store.update(run);
+    flash = okMsg ? { text: okMsg } : null;
     return out;
   } catch (e) {
     flash = { text: e.user ? e.message : 'Noget gik galt: ' + (e.message || e), err: true };
@@ -218,7 +230,7 @@ function adminView() {
   const doneCur = S.status === 'running' ? S.matches.filter((m) => m.status === 'done' && !m.bye).reverse() : [];
   const mrow = (m, fix) => `<li><span class="grow">${m.status === 'playing' ? `Bord ${m.table}: ` : m.status === 'waiting' ? 'I kø: ' : ''}<b>${tn(m.a)}</b> mod <b>${tn(m.b)}</b>
       ${m.disputed ? '<span class="tag red">Uenige</span>' : ''}${fix ? ` <span class="tag">Vinder: ${tn(m.winner)}</span>` : ''}</span>
-      <button data-a="setw" data-m="${esc(m.id)}" data-w="${esc(m.a)}">${tn(m.a)} vandt</button><button data-a="setw" data-m="${esc(m.id)}" data-w="${esc(m.b)}">${tn(m.b)} vandt</button></li>`;
+      ${[m.a, m.b].map((id) => { const sel = m.winner === id || (!fix && m.conf[m.a] === id && m.conf[m.b] === id); return `<button data-a="setw" data-m="${esc(m.id)}" data-w="${esc(id)}"${sel ? ' class="ok" aria-pressed="true"' : ''}>${sel ? '✓ ' : ''}${tn(id)} vandt</button>`; }).join('')}</li>`;
   return `<div class="hero"><div class="wrap"><div class="card">
     <div class="row"><p class="big grow" style="margin:0">${esc(statusTxt)}</p>
       ${S.status === 'open' ? '<button data-a="close">Luk tilmelding</button>' : ''}
@@ -303,21 +315,22 @@ app.addEventListener('click', async (e) => {
   if (!b) return;
   const a = b.dataset.a;
   flash = null;
+  b.classList.add('busy');
   if (a === 'win') {
     const t = myTeam(); if (!t) return;
     if (t.codeHash !== await hash(me.code)) { flash = { text: 'Holdkoden passer ikke længere. Bed arrangøren om en ny.', err: true }; return render(); }
     const m = E.teamStatus(S, t.id).match;
-    await act((s) => E.confirm(s, m.id, t.id, b.dataset.w));
+    await act((s, r) => E.confirm(s, m.id, t.id, b.dataset.w, r));
   } else if (a === 'logout') {
     if (await ask('Skift hold?', `Husk holdkoden ${me.code}, hvis I vil tilbage til holdet.`, 'Skift')) { me = null; ls.del(ME_KEY); }
   } else if (a === 'close') await act((s) => E.setOpen(s, false), 'Tilmeldingen er lukket.');
   else if (a === 'open') await act((s) => E.setOpen(s, true), 'Tilmeldingen er åben igen.');
   else if (a === 'start') {
-    if (await ask('Start turneringen?', `${S.teams.length} hold trækkes tilfældigt mod hinanden på ${S.tables} borde. Tilmeldingen lukkes.`, 'Start')) await act((s) => E.start(s), 'Turneringen er i gang!');
+    if (await ask('Start turneringen?', `${S.teams.length} hold trækkes tilfældigt mod hinanden på ${S.tables} borde. Tilmeldingen lukkes.`, 'Start')) await act((s, r) => E.start(s, r), 'Turneringen er i gang!');
   } else if (a === 'tbl') await act((s) => E.setTables(s, s.tables + Number(b.dataset.d)));
   else if (a === 'copy') {
     try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#hold'); flash = { text: 'Linket er kopieret.' }; } catch { flash = { text: 'Kunne ikke kopiere. Markér linket og kopiér det selv.', err: true }; }
-  } else if (a === 'setw') await act((s) => E.adminSetWinner(s, b.dataset.m, b.dataset.w), `${E.teamName(S, b.dataset.w)} er sat som vinder.`);
+  } else if (a === 'setw') await act((s, r) => E.adminSetWinner(s, b.dataset.m, b.dataset.w, r), `${E.teamName(S, b.dataset.w)} er sat som vinder.`);
   else if (a === 'rm') {
     if (await ask('Fjern hold?', `${E.teamName(S, b.dataset.t)} fjernes fra turneringen.`, 'Fjern')) await act((s) => E.removeTeam(s, b.dataset.t));
   } else if (a === 'ren') {
