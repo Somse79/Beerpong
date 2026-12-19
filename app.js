@@ -437,6 +437,11 @@ function adminView() {
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
     <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${esc(x.name)}</span><span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>
   ${S.matches.length ? `<section><div class="wrap"><h2>${esc(t('plan'))}</h2>${champHTML()}${bracketHTML()}</div></section>` : ''}
+  <section><div class="wrap"><h2>${esc(t('pinTitle'))}</h2><p class="mute">${esc(t('pinHelp'))}</p>
+    <form id="pinF" class="row" style="align-items:end">
+      <div class="grow"><label for="pOld">${esc(t('pinOld'))}</label><input id="pOld" type="password" required autocomplete="current-password"></div>
+      <div class="grow"><label for="pNew">${esc(t('pinNew'))}</label><input id="pNew" type="password" minlength="4" required autocomplete="new-password"></div>
+      <button>${esc(t('pinChange'))}</button></form></div></section>
   <section><div class="wrap"><h2>${esc(t('reset'))}</h2><div class="row">
     <button data-a="restart" ${S.matches.length ? '' : 'disabled'}>${esc(t('restart'))}</button>
     <button data-a="wipe">${esc(t('wipe'))}</button>
@@ -523,6 +528,20 @@ app.addEventListener('submit', async (e) => {
   } else if (f === 'login') {
     const ph = await hash('admin:' + $('lPin').value, BASE);
     if (ph === S.pinHash) ss.set(ADMIN_KEY, ph); else flash = { text: t('wrongPin'), err: true };
+  } else if (f === 'pinF') {
+    const oldH = await hash('admin:' + $('pOld').value, BASE), pin = $('pNew').value;
+    if (oldH !== S.pinHash) flash = { text: t('wrongPin'), err: true };
+    else if (pin.length < 4) flash = { text: t('pinShort'), err: true };
+    else {
+      const ph = await hash('admin:' + pin, BASE);
+      try {
+        // Koden gælder for alle arrangementer.
+        for (const e of events()) if (e.id !== TID) await store.update(e.id, (x) => { if (x.pinHash === oldH) x.pinHash = ph; return x; });
+        ss.set(ADMIN_KEY, ph);
+        if (await act((x) => { x.pinHash = ph; return x; })) { flash = { text: t('pinChanged') }; if ($('pOld')) $('pOld').value = $('pNew').value = ''; }
+        else ss.set(ADMIN_KEY, oldH);
+      } catch (er) { flash = { text: errText(er), err: true }; }
+    }
   } else if (f === 'nameF') {
     const name = $('aName').value.trim();
     if (name && await act((s) => { s.name = name; return s; }, t('nameSaved'))) await idxUpdate((x) => { const e = x.list.find((y) => y.id === TID); if (e) e.name = name; });
