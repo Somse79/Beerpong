@@ -1,8 +1,11 @@
 // Lager: Firebase Firestore når config.js er udfyldt, ellers demo-tilstand i denne browser.
-import { firebaseConfig, tournamentId } from './config.js';
+// Hvert arrangement er ét dokument i turneringer/{id}. Listen over arrangementer og hvilket der er aktivt
+// ligger i turneringer/_index.
+import { firebaseConfig } from './config.js';
 import { newState } from './engine.js';
 
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
+export const INDEX_ID = '_index';
 
 export async function openStore() {
   if (firebaseConfig && firebaseConfig.projectId) return firebaseStore();
@@ -14,39 +17,42 @@ async function firebaseStore() {
   const fs = await import(FB + 'firebase-firestore.js');
   const app = initializeApp(firebaseConfig);
   const db = fs.getFirestore(app);
-  const ref = fs.doc(db, 'turneringer', tournamentId || 'main');
+  const ref = (id) => fs.doc(db, 'turneringer', id);
   return {
     mode: 'live',
-    subscribe(cb, onErr) {
-      return fs.onSnapshot(ref, (snap) => cb(snap.exists() ? snap.data().state : null), onErr);
+    subscribe(id, cb, onErr) {
+      return fs.onSnapshot(ref(id), (snap) => cb(snap.exists() ? snap.data().state : null), onErr);
     },
     // fn får en kopi af tilstanden og ændrer den. Køres som transaktion, så samtidige klik ikke overskriver hinanden.
-    async update(fn) {
+    async update(id, fn, init = newState) {
       return fs.runTransaction(db, async (tx) => {
-        const snap = await tx.get(ref);
-        const s = snap.exists() ? structuredClone(snap.data().state) : newState();
+        const snap = await tx.get(ref(id));
+        const s = snap.exists() ? structuredClone(snap.data().state) : init();
         const out = fn(s) ?? s;
-        tx.set(ref, { state: out, updatedAt: Date.now() });
+        tx.set(ref(id), { state: out, updatedAt: Date.now() });
         return out;
       });
     },
+    async remove(id) { await fs.deleteDoc(ref(id)); },
   };
 }
 
 function localStore() {
-  const KEY = 'beerpong-demo-' + (tournamentId || 'main');
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-  const subs = new Set();
-  addEventListener('storage', (e) => { if (e.key === KEY) subs.forEach((cb) => cb(read())); });
+  const KEY = (id) => 'beerpong-demo-' + id;
+  const read = (id) => { try { return JSON.parse(localStorage.getItem(KEY(id))); } catch { return null; } };
+  const subs = new Set(); // {id, cb}
+  const emit = (id) => subs.forEach((x) => { if (x.id === id) x.cb(read(id)); });
+  addEventListener('storage', (e) => subs.forEach((x) => { if (e.key === KEY(x.id)) x.cb(read(x.id)); }));
   return {
     mode: 'demo',
-    subscribe(cb) { subs.add(cb); setTimeout(() => cb(read())); return () => subs.delete(cb); },
-    async update(fn) {
-      const s = read() ?? newState();
+    subscribe(id, cb) { const x = { id, cb }; subs.add(x); setTimeout(() => cb(read(id))); return () => subs.delete(x); },
+    async update(id, fn, init = newState) {
+      const s = read(id) ?? init();
       const out = fn(s) ?? s;
-      try { localStorage.setItem(KEY, JSON.stringify(out)); } catch {}
-      subs.forEach((cb) => cb(structuredClone(out)));
+      try { localStorage.setItem(KEY(id), JSON.stringify(out)); } catch {}
+      emit(id);
       return out;
     },
+    async remove(id) { try { localStorage.removeItem(KEY(id)); } catch {} emit(id); },
   };
 }

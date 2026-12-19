@@ -1,4 +1,4 @@
-import { openStore } from './store.js';
+import { openStore, INDEX_ID } from './store.js';
 import { tournamentId } from './config.js';
 import * as E from './engine.js';
 import { t, lang, setLang, LANGS } from './i18n.js';
@@ -16,14 +16,17 @@ const ss = {
   get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
 };
-const ME_KEY = 'beerpong-mitholdt-' + (tournamentId || 'main');
-const ADMIN_KEY = 'beerpong-admin-' + (tournamentId || 'main');
+const BASE = tournamentId || 'main'; // det første arrangement; arrangørkoden hashes altid med dette navn
+let TID = BASE; // det viste (aktive) arrangement
+let IDX = null; // {list:[{id,name,createdAt}], active}
+const meKey = () => 'beerpong-mitholdt-' + TID;
+const ADMIN_KEY = 'beerpong-admin-' + BASE;
 
 let store, S = null, loaded = false, flash = null;
-let me = ls.get(ME_KEY); // {id, code}
+let me = ls.get(meKey()); // {id, code}
 
-async function hash(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode((tournamentId || 'main') + ':' + text));
+async function hash(text, salt = TID) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 function makeCode() {
@@ -56,7 +59,7 @@ async function act(fn, okMsg) {
     catch (e) { if (e.user) { flash = { text: errText(e), err: true }; render(); return null; } }
   }
   try {
-    const out = await store.update(run);
+    const out = await store.update(TID, run);
     flash = okMsg ? { text: okMsg } : null;
     return out;
   } catch (e) {
@@ -68,9 +71,9 @@ async function act(fn, okMsg) {
 }
 
 // Bekræftelsesdialog bygget ind i siden.
-function ask(title, body, yes = 'OK', value = null) {
+function ask(title, body, yes = 'OK', value = null, label = t('teamName')) {
   $('dlgNo').textContent = t('cancel');
-  $('dlgL').textContent = t('teamName');
+  $('dlgL').textContent = label;
   const d = $('dlg');
   $('dlgIn').hidden = value === null;
   $('dlgV').value = value ?? '';
@@ -298,7 +301,7 @@ async function backfillCode() {
   backfilled = true;
   if (tm.codeHash !== await hash(me.code)) return;
   const code = me.code, id = tm.id;
-  try { await store.update((s) => { const x = s.teams.find((y) => y.id === id); if (x && !x.code) x.code = code; return s; }); } catch {}
+  try { await store.update(TID, (s) => { const x = s.teams.find((y) => y.id === id); if (x && !x.code) x.code = code; return s; }); } catch {}
 }
 
 const ANN_MS = 10000;
@@ -422,6 +425,9 @@ function adminView() {
     <label class="check" style="margin-top:16px"><input type="checkbox" id="early" ${S.early ? 'checked' : ''}> <span>${esc(t('earlyLabel'))}<br><span class="mute" style="font-weight:400">${esc(t('earlyHelp'))}</span></span></label>
     <div class="row" style="margin-top:14px"><span class="grow">${esc(t('regLink'))} <b style="overflow-wrap:anywhere">${esc(link)}</b></span><button data-a="copy">${esc(t('copyLink'))}</button></div>
   </div></div></div>
+  <section><div class="wrap"><h2>${esc(t('events'))}</h2><p class="mute">${esc(t('eventsHelp'))}</p>
+    <ul class="teams">${events().map((e) => `<li><span class="grow">${e.id === TID ? `<b>${esc(S.name)}</b> <span class="tag live">${esc(t('evActive'))}</span>` : esc(e.name)}</span>${e.id === TID ? '' : `<button data-a="evGo" data-e="${esc(e.id)}">${esc(t('evSwitch'))}</button><button data-a="evDel" data-e="${esc(e.id)}">${esc(t('remove'))}</button>`}</li>`).join('')}</ul>
+    <button data-a="evNew" style="margin-top:12px">${esc(t('evNew'))}</button></div></section>
   ${S.status === 'running' ? `<section><div class="wrap"><h2>${esc(t('matches'))}</h2><p class="mute">${esc(t('matchesHelp'))}</p>
     ${[...new Set(live.map((m) => m.round))].sort((a, b) => a - b).map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${live.filter((m) => m.round === r).sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing' ? 0 : 1) - (b.status === 'playing' ? 0 : 1)) || ((a.table ?? 99) - (b.table ?? 99))).map((m) => mrow(m)).join('')}</ul>`).join('') || `<p class="mute">${esc(t('noQueue'))}</p>`}</div></section>` : ''}
   ${groupsDone.length ? `<section><div class="wrap"><h2>${esc(t('groups'))}</h2><ul class="teams">${groupsDone.map(grow).join('')}</ul></div></section>` : ''}
@@ -453,6 +459,20 @@ let testOpen = false;
 const testVals = { n: 20, tb: null };
 app.addEventListener('toggle', (e) => { if (e.target.id === 'testDD') testOpen = e.target.open; }, true);
 app.addEventListener('input', (e) => { if (e.target.id === 'tTeams') testVals.n = e.target.value; if (e.target.id === 'tTables') testVals.tb = e.target.value; });
+
+let unsubDoc = null;
+const loadErr = (e) => { app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`; };
+function openEvent(id) {
+  unsubDoc?.();
+  if (id !== TID) { TID = id; S = null; loaded = false; seenDone = null; announce.length = 0; backfilled = false; me = ls.get(meKey()); flash = null; render(); }
+  unsubDoc = store.subscribe(TID, (s) => { S = s; loaded = true; checkResults(); render(); backfillCode(); }, loadErr);
+}
+// Listen over arrangementer. Findes den ikke endnu, er det kun det oprindelige arrangement.
+const events = () => (IDX?.list?.length ? IDX.list : [{ id: BASE, name: S?.name || 'Beerpong', createdAt: 0 }]);
+function idxUpdate(fn) {
+  const cur = events();
+  return store.update(INDEX_ID, (x) => { x.list ??= []; if (!x.list.length) x.list = structuredClone(cur); x.active ??= TID; fn(x); return x; }, () => ({ list: [], active: TID }));
+}
 
 function render() {
   const v = view();
@@ -488,24 +508,24 @@ app.addEventListener('submit', async (e) => {
     const name = $('rName').value;
     const id = uid(), code = makeCode(), codeHash = await hash(code);
     const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }));
-    if (ok) { me = { id, code }; ls.set(ME_KEY, me); $('rName').value = ''; flash = { text: t('welcome', { code }) }; }
+    if (ok) { me = { id, code }; ls.set(meKey(), me); $('rName').value = ''; flash = { text: t('welcome', { code }) }; }
   } else if (f === 'join') {
     const id = $('jTeam').value, code = $('jCode').value.trim().toUpperCase();
     const tm = S.teams.find((x) => x.id === id);
-    if (tm && tm.codeHash === await hash(code)) { me = { id, code }; ls.set(ME_KEY, me); flash = null; }
+    if (tm && tm.codeHash === await hash(code)) { me = { id, code }; ls.set(meKey(), me); flash = null; }
     else flash = { text: t('wrongCode'), err: true };
   } else if (f === 'setup') {
     const pin = $('sPin').value, name = $('sName').value.trim() || 'Beerpong';
     if (pin.length < 4) { flash = { text: t('pinShort'), err: true }; return render(); }
-    const ph = await hash('admin:' + pin);
+    const ph = await hash('admin:' + pin, BASE);
     const ok = await act((s) => { if (s.pinHash) { const er = new Error('exists'); er.user = true; er.code = 'exists'; throw er; } s.name = name; s.pinHash = ph; return s; });
     if (ok) ss.set(ADMIN_KEY, ph);
   } else if (f === 'login') {
-    const ph = await hash('admin:' + $('lPin').value);
+    const ph = await hash('admin:' + $('lPin').value, BASE);
     if (ph === S.pinHash) ss.set(ADMIN_KEY, ph); else flash = { text: t('wrongPin'), err: true };
   } else if (f === 'nameF') {
     const name = $('aName').value.trim();
-    if (name) await act((s) => { s.name = name; return s; }, t('nameSaved'));
+    if (name && await act((s) => { s.name = name; return s; }, t('nameSaved'))) await idxUpdate((x) => { const e = x.list.find((y) => y.id === TID); if (e) e.name = name; });
   } else if (f === 'testF') {
     const n = Math.floor(Number($('tTeams').value)), tb = Math.floor(Number($('tTables').value));
     if (!(n >= 2 && n <= 200) || !(tb >= 1 && tb <= 50)) { flash = { text: t('testBad'), err: true }; return render(); }
@@ -520,7 +540,7 @@ app.addEventListener('submit', async (e) => {
       teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i });
     }
     await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
-    me = null; ls.del(ME_KEY); testOpen = false;
+    me = null; ls.del(meKey()); testOpen = false;
   } else if (f === 'addF') {
     const name = $('addName').value, id = uid(), code = makeCode(), codeHash = await hash(code);
     const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }, true));
@@ -548,7 +568,7 @@ app.addEventListener('click', async (e) => {
     const m = E.teamStatus(S, tm.id).match;
     await act((s, r) => E.confirm(s, m.id, tm.id, b.dataset.w, r));
   } else if (a === 'logout') {
-    if (await ask(t('switchQ'), t('switchTxt', { code: me.code }), t('switchTeam'))) { me = null; ls.del(ME_KEY); }
+    if (await ask(t('switchQ'), t('switchTxt', { code: me.code }), t('switchTeam'))) { me = null; ls.del(meKey()); }
   } else if (a === 'close') await act((s) => E.setOpen(s, false), t('regClosedMsg'));
   else if (a === 'open') await act((s) => E.setOpen(s, true), t('regOpenMsg'));
   else if (a === 'start') {
@@ -571,6 +591,27 @@ app.addEventListener('click', async (e) => {
   } else if (a === 'wipe') {
     if (await ask(t('wipeQ'), t('wipeTxt'), t('wipe'))) await act((s) => { const n = E.newState(s.name); n.pinHash = s.pinHash; n.tables = s.tables; n.early = !!s.early; return n; }, t('wiped'));
   } else if (a === 'lock') { ss.set(ADMIN_KEY, ''); }
+  else if (a === 'evNew') {
+    const v = await ask(t('evNewQ'), t('evNewTxt'), t('evCreate'), '', t('name')), name = typeof v === 'string' ? v.trim() : '';
+    if (name) {
+      const id = 'e' + Date.now().toString(36), base = S;
+      try {
+        await store.update(id, () => { const n = E.newState(name.slice(0, 60)); n.pinHash = base.pinHash; n.tables = base.tables; n.early = !!base.early; return n; });
+        await idxUpdate((x) => { x.list.push({ id, name: name.slice(0, 60), createdAt: Date.now() }); x.active = id; });
+        flash = { text: t('evCreated', { x: name }) };
+      } catch (e) { flash = { text: errText(e), err: true }; }
+    }
+  } else if (a === 'evGo') {
+    const e = events().find((x) => x.id === b.dataset.e);
+    if (e && await ask(t('evSwitchQ', { x: e.name }), t('evSwitchTxt'), t('evSwitch'))) {
+      try { await idxUpdate((x) => { x.active = e.id; }); flash = { text: t('evSwitched', { x: e.name }) }; } catch (er) { flash = { text: errText(er), err: true }; }
+    }
+  } else if (a === 'evDel') {
+    const e = events().find((x) => x.id === b.dataset.e);
+    if (e && e.id !== TID && await ask(t('evDelQ', { x: e.name }), t('evDelTxt'), t('remove'))) {
+      try { await idxUpdate((x) => { x.list = x.list.filter((y) => y.id !== e.id); }); await store.remove(e.id); flash = { text: t('evDeleted', { x: e.name }) }; } catch (er) { flash = { text: errText(er), err: true }; }
+    }
+  }
   render();
 });
 
@@ -583,7 +624,7 @@ setInterval(() => { if (view() !== 'admin' && !document.activeElement?.matches('
   try {
     store = await openStore();
     $('demo').hidden = store.mode !== 'demo';
-    store.subscribe((s) => { S = s; loaded = true; checkResults(); render(); backfillCode(); }, (e) => { app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`; });
+    store.subscribe(INDEX_ID, (x) => { IDX = x; const a = x?.active || BASE; if (a !== TID || !unsubDoc) openEvent(a); else render(); }, loadErr);
   } catch (e) {
     app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`;
   }
