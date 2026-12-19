@@ -6,6 +6,7 @@ export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['de', 'Deutsch'], ['f
 const da = {
   testTitle: 'Test', testHelp: 'Lav en testturnering med automatiske holdnavne. Alle nuværende hold og kampe erstattes.', testTeams: 'Antal hold', testBtn: 'Test', testBad: 'Vælg 2–200 hold og 1–50 borde.', testQ: 'Lav testturnering?', testTxt: 'Alle nuværende hold og kampe slettes og erstattes af {n} testhold på {tables} borde.', testDone: '{n} testhold er oprettet på {tables} borde. Klik Start turneringen.', testAdj: 'Røde,Hurtige,Vilde,Glade,Seje,Flyvende,Gyldne,Lune,Sure,Skøre', testNoun: 'Kopper,Bolde,Ørne,Pirater,Vikinger,Hajer,Ulve,Drager,Tigre,Raketter',
   scanQr: 'Scan og tilmeld jer',
+  qrOne: 'Kun én tilmelding pr. hold',
   latest: 'Seneste resultater', beat: '{w} slog {l}', beatShort: 'slog {l}', result: 'Resultat', pause: 'Pause', play: 'Afspil', prev: 'Forrige', next: 'Næste', fullscreen: 'Fuld skærm',
   'rn.playoff': 'Playoff',
   inPlayAt: 'I gang · bord {n}',
@@ -77,6 +78,7 @@ const da = {
 const en = {
   testTitle: 'Test', testHelp: 'Create a test tournament with automatic team names. All current teams and games are replaced.', testTeams: 'Number of teams', testBtn: 'Test', testBad: 'Choose 2–200 teams and 1–50 tables.', testQ: 'Create a test tournament?', testTxt: 'All current teams and games are deleted and replaced by {n} test teams on {tables} tables.', testDone: '{n} test teams were created on {tables} tables. Click Start the tournament.', testAdj: 'Red,Fast,Wild,Happy,Cool,Flying,Golden,Lucky,Grumpy,Crazy', testNoun: 'Cups,Balls,Eagles,Pirates,Vikings,Sharks,Wolves,Dragons,Tigers,Rockets',
   scanQr: 'Scan to register',
+  qrOne: 'Only one registration per team',
   latest: 'Latest results', beat: '{w} beat {l}', beatShort: 'beat {l}', result: 'Result', pause: 'Pause', play: 'Play', prev: 'Previous', next: 'Next', fullscreen: 'Full screen',
   'rn.playoff': 'Playoff',
   inPlayAt: 'Playing · table {n}',
@@ -148,6 +150,7 @@ const en = {
 const de = {
   testTitle: 'Test', testHelp: 'Erstelle ein Testturnier mit automatischen Teamnamen. Alle aktuellen Teams und Spiele werden ersetzt.', testTeams: 'Anzahl Teams', testBtn: 'Test', testBad: 'Wähle 2–200 Teams und 1–50 Tische.', testQ: 'Testturnier erstellen?', testTxt: 'Alle aktuellen Teams und Spiele werden gelöscht und durch {n} Testteams auf {tables} Tischen ersetzt.', testDone: '{n} Testteams auf {tables} Tischen erstellt. Klicke auf Turnier starten.', testAdj: 'Rote,Schnelle,Wilde,Fröhliche,Coole,Fliegende,Goldene,Glückliche,Mürrische,Verrückte', testNoun: 'Becher,Bälle,Adler,Piraten,Wikinger,Haie,Wölfe,Drachen,Tiger,Raketen',
   scanQr: 'Scannen und anmelden',
+  qrOne: 'Nur eine Anmeldung pro Team',
   latest: 'Neueste Ergebnisse', beat: '{w} schlägt {l}', beatShort: 'schlägt {l}', result: 'Ergebnis', pause: 'Pause', play: 'Abspielen', prev: 'Zurück', next: 'Weiter', fullscreen: 'Vollbild',
   'rn.playoff': 'Playoff',
   inPlayAt: 'Läuft · Tisch {n}',
@@ -219,6 +222,7 @@ const de = {
 const fr = {
   testTitle: 'Test', testHelp: 'Créez un tournoi de test avec des noms d’équipe automatiques. Toutes les équipes et parties actuelles sont remplacées.', testTeams: 'Nombre d’équipes', testBtn: 'Test', testBad: 'Choisissez 2 à 200 équipes et 1 à 50 tables.', testQ: 'Créer un tournoi de test ?', testTxt: 'Toutes les équipes et parties actuelles sont supprimées et remplacées par {n} équipes de test sur {tables} tables.', testDone: '{n} équipes de test créées sur {tables} tables. Cliquez sur Lancer le tournoi.', testAdj: 'Rouges,Rapides,Sauvages,Joyeux,Cool,Volants,Dorés,Chanceux,Grincheux,Fous', testNoun: 'Gobelets,Balles,Aigles,Pirates,Vikings,Requins,Loups,Dragons,Tigres,Fusées',
   scanQr: 'Scannez pour vous inscrire',
+  qrOne: 'Une seule inscription par équipe',
   latest: 'Derniers résultats', beat: '{w} bat {l}', beatShort: 'bat {l}', result: 'Résultat', pause: 'Pause', play: 'Lecture', prev: 'Précédent', next: 'Suivant', fullscreen: 'Plein écran',
   'rn.playoff': 'Barrages',
   inPlayAt: 'En cours · table {n}',
@@ -290,6 +294,7 @@ const fr = {
 const es = {
   testTitle: 'Prueba', testHelp: 'Crea un torneo de prueba con nombres de equipo automáticos. Se sustituyen todos los equipos y partidas actuales.', testTeams: 'Número de equipos', testBtn: 'Prueba', testBad: 'Elige 2–200 equipos y 1–50 mesas.', testQ: '¿Crear torneo de prueba?', testTxt: 'Se borran todos los equipos y partidas actuales y se sustituyen por {n} equipos de prueba en {tables} mesas.', testDone: 'Se crearon {n} equipos de prueba en {tables} mesas. Pulsa Empezar el torneo.', testAdj: 'Rojos,Rápidos,Salvajes,Felices,Guays,Voladores,Dorados,Afortunados,Gruñones,Locos', testNoun: 'Vasos,Bolas,Águilas,Piratas,Vikingos,Tiburones,Lobos,Dragones,Tigres,Cohetes',
   scanQr: 'Escanea para inscribirte',
+  qrOne: 'Solo una inscripción por equipo',
   latest: 'Últimos resultados', beat: '{w} venció a {l}', beatShort: 'venció a {l}', result: 'Resultado', pause: 'Pausa', play: 'Reproducir', prev: 'Anterior', next: 'Siguiente', fullscreen: 'Pantalla completa',
   'rn.playoff': 'Repesca',
   inPlayAt: 'En juego · mesa {n}',
@@ -361,6 +366,7 @@ const es = {
 const ja = {
   testTitle: 'テスト', testHelp: 'チーム名を自動で作ってテスト用トーナメントを作成します。現在のチームと試合はすべて置き換えられます。', testTeams: 'チーム数', testBtn: 'テスト', testBad: 'チームは2〜200、テーブルは1〜50で選んでください。', testQ: 'テスト用トーナメントを作成しますか？', testTxt: '現在のチームと試合はすべて削除され、{tables}台のテーブルで{n}チームのテスト用トーナメントに置き換えられます。', testDone: '{tables}台のテーブルで{n}チームを作成しました。「トーナメント開始」を押してください。', testAdj: '赤い,速い,ワイルド,陽気な,クール,空飛ぶ,金色の,ラッキー,不機嫌な,クレイジー', testNoun: 'カップ,ボール,イーグルス,パイレーツ,バイキングス,シャークス,ウルブズ,ドラゴンズ,タイガース,ロケッツ',
   scanQr: 'スキャンして登録',
+  qrOne: '登録は1チームにつき1回のみ',
   latest: '最新の結果', beat: '{w} が {l} に勝利', beatShort: '{l} に勝利', result: '結果', pause: '一時停止', play: '再生', prev: '前へ', next: '次へ', fullscreen: '全画面',
   'rn.playoff': 'プレーオフ',
   inPlayAt: '試合中 · テーブル {n}',

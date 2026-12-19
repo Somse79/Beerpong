@@ -253,7 +253,7 @@ function buildSlides() {
   const add = (title, html, list) => list.forEach((part, i) => out.push({ title, html: html(part), page: list.length > 1 ? `${i + 1}/${list.length}` : '' }));
   if (S.status === 'open' || S.status === 'closed') {
     if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid">${part.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>`, pages(S.teams, rows * Math.max(2, cols)));
-    else out.push({ title: t('registered', { n: 0 }), html: `<p class="big">${esc(t(S.status === 'open' ? 'signUpAt' : 'startsSoon'))}</p>` });
+    else out.push({ title: t('registered', { n: 0 }), html: `<p class="big">${esc(t(S.status === 'open' ? 'noTeams' : 'startsSoon'))}</p>` });
     return out;
   }
   if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML() });
@@ -285,7 +285,7 @@ function screenView() {
     <div class="sbody wrap"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div>
     <div class="sbar wrap"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
-    ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span></div>` : ''}
+    ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
     ${ann ? `<div class="ann" role="status"><div><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
 }
