@@ -1,7 +1,7 @@
 // Oversættelser. Hver person vælger selv sprog; valget huskes i browseren.
 // {x} erstattes med værdier. Mangler en tekst på et sprog, bruges engelsk.
 
-export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
+export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['au', 'Strayan 🦘'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
 
 const da = {
   testTitle: 'Test', testHelp: 'Lav en testturnering med automatiske holdnavne. Alle nuværende hold og kampe erstattes.', testTeams: 'Antal hold', testBtn: 'Test', testBad: 'Vælg 2–200 hold og 1–50 borde.', testQ: 'Lav testturnering?', testTxt: 'Alle nuværende hold og kampe slettes og erstattes af {n} testhold på {tables} borde.', testDone: '{n} testhold er oprettet på {tables} borde. Klik Start turneringen.', testAdj: 'Røde,Hurtige,Vilde,Glade,Seje,Flyvende,Gyldne,Lune,Sure,Skøre', testNoun: 'Kopper,Bolde,Ørne,Pirater,Vikinger,Hajer,Ulve,Drager,Tigre,Raketter',
@@ -453,7 +453,63 @@ const ja = {
   'err.exists': 'トーナメントはすでに作成されています。',
 };
 
-const DICT = { da, en, de, fr, es, ja };
+// Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
+const au = {
+  ...en,
+  testHelp: 'Chuck together a pretend comp with made-up team names. Fair warning: every current team and game gets turfed.', testTeams: 'How many teams, mate', testBad: 'Fair suck of the sav, pick 2–200 teams and 1–50 tables.', testQ: 'Whip up a test comp?', testTxt: 'Every team and game gets binned and swapped for {n} test teams on {tables} tables. No wukkas?', testDone: '{n} test teams rocked up on {tables} tables. Smash Start the tournament.',
+  testAdj: 'Fair Dinkum,Flamin,Ripper,Stoked,Cranky,Bonza,Dodgy,Chockers,Crook,Sunburnt', testNoun: 'Galahs,Drop Bears,Wombats,Roos,Bogans,Stubbies,Snags,Thongs,Utes,Dingoes',
+  scanQr: 'Scan it and get amongst it', qrOne: 'One rego per team, ya cheeky bugger',
+  forgot: 'Lost the code, ya galah?', forgotHelp: 'Got the recovery code? Ripper. Pick a new organizer code for every event.', rcCode: 'Recovery code', rcWrong: 'Nah yeah nah, wrong recovery code.',
+  pinTitle: 'Organizer code', pinHelp: 'One code for every event. Any other organizer drongos will need the new one next arvo.', pinOld: 'Current code', pinNew: 'New code (4 characters minimum, no dramas)', pinChange: 'Swap the code', pinChanged: 'Code swapped. Too easy.',
+  events: 'Events', eventsHelp: 'The rego link, team page and big screen always show whatever event is running. Easy as.', evActive: 'Pumping', evSwitch: 'Switch to it', evNew: '+ New shindig', evNewQ: 'New shindig', evNewTxt: 'Rego opens straight away and this one goes live. The old one stays in the esky, so you can switch back.', evCreate: 'Crack it open', evCreated: '{x} is up and running. Beauty!', evSwitchQ: 'Switch to {x}?', evSwitchTxt: 'Rego link, team page and big screen switch for everyone, quick as a startled roo.', evSwitched: 'Switched to {x}. She\'ll be right.', evDelQ: 'Bin {x}?', evDelTxt: 'The event and every team and game in it get chucked in the bin. No take-backsies.', evDeleted: '{x} has carked it.',
+  latest: 'Latest yarns', beat: '{w} flogged {l}', beatShort: 'flogged {l}', result: 'Get a load of this', pause: 'Smoko', play: 'Back to it', prev: 'Back', next: 'Next', fullscreen: 'Go the full screen',
+  'rn.playoff': 'Arvo playoff', inPlayAt: 'Going hard · table {n}',
+  progress: '{done} of {total} games done and dusted', byesN: '{n} having a smoko', now: 'Right now',
+  'nav.hold': 'Me team', 'nav.skaerm': 'Big telly', 'nav.admin': 'Head honcho', language: 'Lingo',
+  loading: 'Hang on a tick, grabbing the comp…', loadFail: 'Strewth, couldn\'t grab the comp: {msg}',
+  notCreated: 'No comp yet, mate', notCreatedTxt: 'The head honcho sets it up under <a href="#admin">Head honcho</a>.',
+  saving: 'Hang on…', cancel: 'Nah', save: 'Sweet as, save',
+  free: 'Free as a bird', vs: 'vs', disputed: 'Bit of a blue over who won', disputedShort: 'Blue', awaitConfirm: 'Waiting on the other mob', inPlay: 'Going hard · {n} min',
+  noQueue: 'Nobody waiting. Crack a tinnie.', moreQueue: '+ {n} more games', queued: 'In the queue', bye: 'Straight through, lucky bugger',
+  winnerOf: 'Legends of {name}', registered: 'Teams that rocked up ({n})', noTeams: 'Not a single team yet. Quiet as a Tuesday in Woop Woop.',
+  tables: 'Tables', nextMatches: 'Up next', plan: 'The ladder',
+  'rn.final': 'Grand Final', 'rn.semi': 'Semi', 'rn.quarter': 'Quarter', 'rn.round': 'Round {n}',
+  'st.registered': 'You\'re in, legend', 'st.registeredTxt': 'Kicks off once the head honcho shuts rego. Keep this page open and your first game pops up here.',
+  'st.queue': 'You\'re no. {n} in the queue', 'st.queueTxt': 'Next up: {opp}. You\'ll get a table quick smart once one\'s free.',
+  'st.youReported': 'You reckon {w} won. Waiting on {opp} to back you up.',
+  'st.theyReported': '{opp} reckons {w} won. Fair dinkum? Confirm below.',
+  'st.disputed': 'Yous can\'t agree on the winner. Have a yarn and pick again, or chuck it at the organizer.',
+  'st.howTo': 'When the game\'s done, pick who won. Both teams gotta say the same thing, no porkies.',
+  'st.playNow': 'Get to table {n}, quick smart', 'st.against': 'Up against {opp}',
+  'st.bye': 'Straight through, lucky bugger', 'st.byeTxt': 'Odd number of teams, so you scored a free pass this round. Go grab a snag.',
+  'st.won': 'Ripper, you won!', 'st.wonTxt': 'Next round kicks off once every game this round is done.', 'st.wonEarly': 'You\'ll get a new game as soon as another winning mob is ready.',
+  'st.out': 'You\'re cactus', 'st.lostTo': '{opp} flogged ya.', 'st.thanks': 'Good on ya for having a crack!', 'st.champion': 'Absolute legends, you won the whole shebang!',
+  weWon: 'We smashed it', theyWon: '{opp} won', fixTheyWon: 'Nah, {opp} won', fixWeWon: 'Nah, we won',
+  codeHint: 'Use the team code to follow your mob on another phone.', switchTeam: 'Switch team',
+  joinSummary: 'Already rego\'d? Follow your mob on this phone', follow: 'Follow the mob',
+  regTitle: 'Rego your team', regTxt: 'Two players per team. Just need a team name, mate.', teamName: 'Team name', register: 'Rego',
+  regClosed: 'Rego\'s shut, mate', regClosedTxt: 'Already rego\'d? Follow your mob with the team code.',
+  startsSoon: 'Rego\'s shut. Kicks off soon, grab a coldie.',
+  setupTitle: 'Set up the comp', tName: 'Comp name', create: 'Crack it open',
+  unlock: 'Let me in',
+  's.open': 'Rego is open', 's.closed': 'Rego is shut', 's.running': 'Comp\'s going off · {r}', 's.done': 'That\'s a wrap, the comp is done',
+  closeReg: 'Shut rego', openReg: 'Open rego again', start: 'Kick it off', nTables: 'Number of tables',
+  earlyOn: 'Next round kicks off as soon as two winners are ready.', earlyOff: 'Next round waits till the whole round is done.',
+  regLink: 'Rego link:', copyLink: 'Copy link', copied: 'Link copied. Too easy.', copyFail: 'Couldn\'t copy it. Grab the link yourself, mate.',
+  matchesHelp: 'Teams sort out the winner themselves. Use the buttons if there\'s a blue or a team pikes.',
+  xWon: '{x} won', decided: 'Done and dusted', rename: 'Rename', newCode: 'New code', remove: 'Turf it',
+  lock: 'Lock the head honcho page',
+  welcome: 'G\'day! Your team code is {code}.', wrongCode: 'Wrong team code, ya drongo. The organizer can make a new one.',
+  wrongPin: 'Wrong code, ya drongo.', nameSaved: 'Name saved. Bewdy.', added: '{name} is in. Team code: {code}',
+  regClosedMsg: 'Rego is shut.', regOpenMsg: 'Rego is open again.',
+  startQ: 'Kick it off?', startTxt: '{n} teams get drawn at random on {tables} tables. Rego shuts.', startBtn: 'Let\'s go', started: 'She\'s off! Good luck, ya legends!',
+  setWinner: '{x} won. Fair dinkum.', removeQ: 'Turf the team?', removeTxt: '{x} gets the boot from the comp.', renamed: 'Name changed. Sweet.',
+  wipeQ: 'Bin the lot?', wipeTxt: 'Every team and game gets chucked and rego opens again. No take-backsies.', wiped: 'All gone. Clean as a whistle.',
+  'err.generic': 'Strewth, something carked it: {msg}', 'err.closed': 'Rego\'s shut, mate.', 'err.noName': 'Chuck in a team name.',
+  'err.nameTaken': 'Some other mob nabbed that name. Pick another.', 'err.tooFew': 'Need at least 2 teams, ya galah.',
+};
+
+const DICT = { da, en, au, de, fr, es, ja };
 const KEY = 'beerpong-sprog';
 
 function initial() {

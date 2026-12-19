@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=22';
-import { tournamentId, recoveryHash } from './config.js?v=22';
-import * as E from './engine.js?v=22';
-import { t, lang, setLang, LANGS } from './i18n.js?v=22';
-import qrcode from './qrcode.mjs?v=22';
+import { openStore, INDEX_ID } from './store.js?v=23';
+import { tournamentId, recoveryHash } from './config.js?v=23';
+import * as E from './engine.js?v=23';
+import { t, lang, setLang, LANGS } from './i18n.js?v=23';
+import qrcode from './qrcode.mjs?v=23';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -458,7 +458,7 @@ function adminView() {
 /* ---------- Render ---------- */
 
 function chrome() {
-  document.documentElement.lang = lang();
+  document.documentElement.lang = lang() === 'au' ? 'en-AU' : lang();
   for (const a of document.querySelectorAll('nav a')) a.textContent = t('nav.' + a.dataset.v);
   $('demo').textContent = t('demo');
   $('langL').textContent = t('language');
