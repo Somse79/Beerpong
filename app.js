@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=26';
-import { tournamentId, recoveryHash } from './config.js?v=26';
-import * as E from './engine.js?v=26';
-import { t, lang, setLang, LANGS } from './i18n.js?v=26';
-import qrcode from './qrcode.mjs?v=26';
+import { openStore, INDEX_ID } from './store.js?v=27';
+import { tournamentId, recoveryHash } from './config.js?v=27';
+import * as E from './engine.js?v=27';
+import { t, lang, setLang, LANGS } from './i18n.js?v=27';
+import qrcode from './qrcode.mjs?v=27';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -434,27 +434,27 @@ function adminView() {
     <label class="check" style="margin-top:16px"><input type="checkbox" id="early" ${S.early ? 'checked' : ''}> <span>${esc(t('earlyLabel'))}<br><span class="mute" style="font-weight:400">${esc(t('earlyHelp'))}</span></span></label>
     <div class="row" style="margin-top:14px"><span class="grow">${esc(t('regLink'))} <b style="overflow-wrap:anywhere">${esc(link)}</b></span><button data-a="copy">${esc(t('copyLink'))}</button></div>
   </div></div></div>
-  <section><div class="wrap"><h2>${esc(t('events'))}</h2><p class="mute">${esc(t('eventsHelp'))}</p>
+  <section><div class="wrap"><details class="sec" data-k="events"${secOpen('events', false) ? ' open' : ''}><summary><h2>${esc(t('events'))}</h2></summary><p class="mute">${esc(t('eventsHelp'))}</p>
     <ul class="teams">${events().map((e) => `<li><span class="grow">${e.id === TID ? `<b>${esc(S.name)}</b> <span class="tag live">${esc(t('evActive'))}</span>` : esc(e.name)}</span>${e.id === TID ? '' : `<button data-a="evGo" data-e="${esc(e.id)}">${esc(t('evSwitch'))}</button><button data-a="evDel" data-e="${esc(e.id)}">${esc(t('remove'))}</button>`}</li>`).join('')}</ul>
-    <button data-a="evNew" style="margin-top:12px">${esc(t('evNew'))}</button></div></section>
-  ${S.status === 'running' ? `<section><div class="wrap"><h2>${esc(t('matches'))}</h2><p class="mute">${esc(t('matchesHelp'))}</p>
-    ${[...new Set(live.map((m) => m.round))].sort((a, b) => a - b).map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${live.filter((m) => m.round === r).sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing' ? 0 : 1) - (b.status === 'playing' ? 0 : 1)) || ((a.table ?? 99) - (b.table ?? 99))).map((m) => mrow(m)).join('')}</ul>`).join('') || `<p class="mute">${esc(t('noQueue'))}</p>`}</div></section>` : ''}
-  ${groupsDone.length ? `<section><div class="wrap"><h2>${esc(t('groups'))}</h2><ul class="teams">${groupsDone.map(grow).join('')}</ul></div></section>` : ''}
-  ${doneAll.length ? `<section><div class="wrap"><h2>${esc(t('decided'))}</h2><p class="mute">${esc(t('decidedHelp'))}</p>
-    ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</div></section>` : ''}
-  <section><div class="wrap"><h2>${esc(t('teamsN', { n: S.teams.length }))}</h2>
+    <button data-a="evNew" style="margin-top:12px">${esc(t('evNew'))}</button></details></div></section>
+  ${S.status === 'running' ? `<section><div class="wrap"><details class="sec" data-k="matches"${secOpen('matches', true) ? ' open' : ''}><summary><h2>${esc(t('matches'))}</h2></summary><p class="mute">${esc(t('matchesHelp'))}</p>
+    ${[...new Set(live.map((m) => m.round))].sort((a, b) => a - b).map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${live.filter((m) => m.round === r).sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing' ? 0 : 1) - (b.status === 'playing' ? 0 : 1)) || ((a.table ?? 99) - (b.table ?? 99))).map((m) => mrow(m)).join('')}</ul>`).join('') || `<p class="mute">${esc(t('noQueue'))}</p>`}</details></div></section>` : ''}
+  ${groupsDone.length ? `<section><div class="wrap"><details class="sec" data-k="groups"${secOpen('groups', true) ? ' open' : ''}><summary><h2>${esc(t('groups'))}</h2></summary><ul class="teams">${groupsDone.map(grow).join('')}</ul></details></div></section>` : ''}
+  ${doneAll.length ? `<section><div class="wrap"><details class="sec" data-k="decided"${secOpen('decided', false) ? ' open' : ''}><summary><h2>${esc(t('decided'))}</h2></summary><p class="mute">${esc(t('decidedHelp'))}</p>
+    ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</details></div></section>` : ''}
+  <section><div class="wrap"><details class="sec" data-k="teams"${secOpen('teams', S.status !== 'running') ? ' open' : ''}><summary><h2>${esc(t('teamsN', { n: S.teams.length }))}</h2></summary>
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
-    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span><span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>
-  ${S.matches.length ? `<section><div class="wrap"><h2>${esc(t('plan'))}</h2>${champHTML()}${bracketHTML()}</div></section>` : ''}
-  <section><div class="wrap"><h2>${esc(t('pinTitle'))}</h2><p class="mute">${esc(t('pinHelp'))}</p>
+    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span><span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></details></div></section>
+  ${S.matches.length ? `<section><div class="wrap"><details class="sec" data-k="plan"${secOpen('plan', false) ? ' open' : ''}><summary><h2>${esc(t('plan'))}</h2></summary>${champHTML()}${bracketHTML()}</details></div></section>` : ''}
+  <section><div class="wrap"><details class="sec" data-k="pin"${secOpen('pin', false) ? ' open' : ''}><summary><h2>${esc(t('pinTitle'))}</h2></summary><p class="mute">${esc(t('pinHelp'))}</p>
     <form id="pinF" class="row" style="align-items:end">
       <div class="grow"><label for="pOld">${esc(t('pinOld'))}</label><input id="pOld" type="password" required autocomplete="current-password"></div>
       <div class="grow"><label for="pNew">${esc(t('pinNew'))}</label><input id="pNew" type="password" minlength="4" required autocomplete="new-password"></div>
-      <button>${esc(t('pinChange'))}</button></form></div></section>
-  <section><div class="wrap"><h2>${esc(t('reset'))}</h2><div class="row">
+      <button>${esc(t('pinChange'))}</button></form></details></div></section>
+  <section><div class="wrap"><details class="sec" data-k="reset"${secOpen('reset', false) ? ' open' : ''}><summary><h2>${esc(t('reset'))}</h2></summary><div class="row">
     <button data-a="restart" ${S.matches.length ? '' : 'disabled'}>${esc(t('restart'))}</button>
     <button data-a="wipe">${esc(t('wipe'))}</button>
-    <button data-a="lock">${esc(t('lock'))}</button></div></div></section>`;
+    <button data-a="lock">${esc(t('lock'))}</button></div></details></div></section>`;
 }
 
 /* ---------- Render ---------- */
@@ -488,6 +488,10 @@ function idxUpdate(fn) {
   return store.update(INDEX_ID, (x) => { x.list ??= []; if (!x.list.length) x.list = structuredClone(cur); x.active ??= TID; fn(x); return x; }, () => ({ list: [], active: TID }));
 }
 
+// Hvilke sektioner på arrangørsiden er foldet ud (huskes på denne enhed).
+const secState = ls.get('beerpong-sektioner') || {};
+const secOpen = (k, def) => secState[k] ?? def;
+app.addEventListener('click', (e) => { const sm = e.target.closest('.sec>summary'); if (!sm) return; const d = sm.parentElement; setTimeout(() => { secState[d.dataset.k] = d.open; ls.set('beerpong-sektioner', secState); }); });
 let holdUntil = 0; // arrangørsiden venter med at tegne, mens en knap viser "Gemt"
 function render() {
   const v = view();
