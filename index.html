@@ -61,6 +61,11 @@ ol.queue{margin:0;padding-left:1.6em;display:grid;gap:6px}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--soft);white-space:nowrap}
 .tag.live{background:var(--ok);color:#fff}
 .tag.red{background:var(--red);color:#fff}
+.langw{margin:0}.langw select{background:transparent;color:#fff;border-color:rgb(255 255 255/.6);width:auto;min-height:40px}
+.langw option{color:#151515}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:500;cursor:pointer}
+.check input{width:24px;height:24px;min-height:0;margin-top:2px;flex:none;accent-color:var(--red)}
 .champ{background:var(--red);color:#fff;border-radius:18px;padding:26px;text-align:center}
 .cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
@@ -85,6 +90,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       <a href="#skaerm" data-v="skaerm">Storskærm</a>
       <a href="#admin" data-v="admin">Arrangør</a>
     </nav>
+    <label class="langw"><span id="langL" class="sr">Sprog</span><select id="lang"></select></label>
   </div>
 </header>
 <div id="demo" class="demo" hidden>Demo-tilstand: alt gemmes kun i denne browser. Udfyld config.js for at gå live (se vejledningen).</div>
@@ -93,7 +99,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 <dialog id="dlg">
   <h2 id="dlgT"></h2>
   <p id="dlgB"></p>
-  <div id="dlgIn" hidden style="margin-bottom:14px"><label for="dlgV">Holdnavn</label><input id="dlgV" maxlength="40" autocomplete="off"></div>
+  <div id="dlgIn" hidden style="margin-bottom:14px"><label id="dlgL" for="dlgV">Holdnavn</label><input id="dlgV" maxlength="40" autocomplete="off"></div>
   <div class="row" style="justify-content:flex-end">
     <button id="dlgNo" type="button">Annullér</button>
     <button id="dlgYes" type="button" class="pri">OK</button>

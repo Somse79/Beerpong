@@ -1,22 +1,30 @@
 // Turneringsmotor: rene funktioner der ændrer et tilstands-objekt.
 // Hele turneringen ligger i ét objekt, så den kan gemmes som ét dokument.
+//
+// En runde består af "enheder": almindelige kampe (2 hold), byes (1 hold går direkte videre)
+// og grupper (3 hold spiller alle mod alle, vinderen går videre). Grupper bruges kun i stedet
+// for en bye i runden lige før finalen, så ingen går direkte i finalen.
+// Fejl kastes med en kode (e.code), som siden oversætter.
 
-export function newState(name = 'Beerpong-turnering') {
+export function newState(name = 'Beerpong') {
   return {
     name,
     tables: 3,
+    early: false, // næste runde må starte før den forrige er færdig
     status: 'open', // open | closed | running | done
     round: 0,
     teams: [],   // {id, name, codeHash, createdAt}
-    matches: [], // {id, round, n, a, b, bye, table, status, conf:{}, winner, disputed, startedAt, endedAt}
+    matches: [], // {id, round, a, b, bye, group, table, status, conf:{}, winner, disputed, startedAt, endedAt}
+    groups: [],  // {id, round, teams:[3], winner, tie, endedAt}
     champion: null,
     pinHash: null,
     seq: 0,
   };
 }
 
-const err = (m) => { const e = new Error(m); e.user = true; throw e; };
+const err = (code, extra) => { const e = new Error(code); e.user = true; e.code = code; e.extra = extra; throw e; };
 const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
+const fix = (s) => { s.groups ??= []; s.early ??= false; return s; };
 
 export function shuffle(arr, rng = Math.random) {
   const a = arr.slice();
@@ -31,106 +39,189 @@ export function teamName(s, id) {
   return s.teams.find((t) => t.id === id)?.name ?? '?';
 }
 
-export function addTeam(s, { id, name, codeHash, now = Date.now() }) {
+/* ---------- Hold og indstillinger ---------- */
+
+export function addTeam(s, { id, name, codeHash, now = Date.now() }, force = false) {
+  fix(s);
   name = norm(name);
-  if (s.status !== 'open') err('Tilmeldingen er lukket.');
-  if (!name) err('Skriv et holdnavn.');
-  if (name.length > 40) err('Holdnavnet må højst være 40 tegn.');
-  if (s.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) err('Det holdnavn er taget. Vælg et andet.');
+  if (s.status !== 'open' && !(force && s.status === 'closed')) err('closed');
+  if (!name) err('noName');
+  if (name.length > 40) err('longName');
+  if (s.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) err('nameTaken');
   s.teams.push({ id, name, codeHash, createdAt: now });
   return s;
 }
 
 export function renameTeam(s, id, name) {
   name = norm(name);
-  const t = s.teams.find((x) => x.id === id) || err('Holdet findes ikke.');
-  if (!name) err('Skriv et holdnavn.');
-  if (s.teams.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) err('Det holdnavn er taget.');
+  const t = s.teams.find((x) => x.id === id) || err('noTeam');
+  if (!name) err('noName');
+  if (s.teams.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) err('nameTaken');
   t.name = name;
   return s;
 }
 
 export function removeTeam(s, id) {
-  if (s.status === 'running' || s.status === 'done') err('Hold kan ikke fjernes, når turneringen er i gang.');
+  if (s.status === 'running' || s.status === 'done') err('started');
   s.teams = s.teams.filter((t) => t.id !== id);
   return s;
 }
 
 export function setOpen(s, open) {
-  if (s.status === 'running' || s.status === 'done') err('Turneringen er allerede startet.');
+  if (s.status === 'running' || s.status === 'done') err('started');
   s.status = open ? 'open' : 'closed';
   return s;
 }
 
 export function setTables(s, n) {
+  fix(s);
   n = Math.floor(Number(n));
-  if (!(n >= 1 && n <= 50)) err('Antal borde skal være mellem 1 og 50.');
+  if (!(n >= 1 && n <= 50)) err('tables');
   s.tables = n;
   assignTables(s);
   return s;
 }
 
-export function start(s, rng = Math.random, now = Date.now()) {
-  if (s.status === 'running' || s.status === 'done') err('Turneringen er allerede startet.');
-  if (s.teams.length < 2) err('Der skal mindst være 2 hold.');
-  s.status = 'running';
-  s.round = 0;
-  s.matches = [];
-  s.champion = null;
-  makeRound(s, s.teams.map((t) => t.id), rng, now);
+export function setEarly(s, on, rng = Math.random, now = Date.now()) {
+  fix(s);
+  s.early = !!on;
+  if (s.status === 'running') { advance(s, rng, now); assignTables(s, now); }
   return s;
 }
 
-// Laver næste runde ud fra de hold der stadig er med.
-// Ulige antal: et tilfældigt hold går direkte videre (bye).
-function makeRound(s, ids, rng, now) {
-  if (ids.length === 1) {
-    s.champion = ids[0];
-    s.status = 'done';
-    return;
-  }
-  s.round += 1;
-  const order = shuffle(ids, rng);
-  let n = 0;
-  if (order.length % 2 === 1) {
-    // Helst et hold der ikke har haft en bye før.
-    const had = new Set(s.matches.filter((m) => m.bye).map((m) => m.a));
-    const pool = order.filter((id) => !had.has(id));
-    const pick = (pool.length ? pool : order)[Math.floor(rng() * (pool.length || order.length))];
-    const [bye] = order.splice(order.indexOf(pick), 1);
-    s.matches.push({ id: 'm' + ++s.seq, round: s.round, n: ++n, a: bye, b: null, bye: true, table: null,
-      status: 'done', conf: {}, winner: bye, disputed: false, startedAt: null, endedAt: now });
-  }
-  for (let i = 0; i < order.length; i += 2) {
-    s.matches.push({ id: 'm' + ++s.seq, round: s.round, n: ++n, a: order[i], b: order[i + 1], bye: false,
-      table: null, status: 'waiting', conf: {}, winner: null, disputed: false, startedAt: null, endedAt: null });
-  }
+/* ---------- Runder ---------- */
+
+// Hvor mange hold går ind i runde r (runde 1: alle hold).
+export function entering(s, r) {
+  if (r === 1) return s.teams.length;
+  return units(s, r - 1).length;
+}
+// Skal runden med M hold have en 3-holdsgruppe i stedet for en bye? (kun lige før/i finalen)
+const needsGroup = (M) => M % 2 === 1 && M >= 3 && M <= 5;
+const unitCount = (M) => (needsGroup(M) ? (M - 3) / 2 + 1 : Math.ceil(M / 2));
+export const isFinal = (s, r) => unitCount(entering(s, r)) === 1;
+
+// Alle enheder i en runde: kampe uden for grupper + grupper.
+export function units(s, r) {
+  fix(s);
+  return [
+    ...s.matches.filter((m) => m.round === r && !m.group).map((m) => ({ kind: m.bye ? 'bye' : 'match', id: m.id, teams: m.bye ? [m.a] : [m.a, m.b], winner: m.status === 'done' ? m.winner : null, endedAt: m.endedAt, ref: m })),
+    ...s.groups.filter((g) => g.round === r).map((g) => ({ kind: 'group', id: g.id, teams: g.teams, winner: g.winner, endedAt: g.endedAt, ref: g })),
+  ];
+}
+const teamsIn = (s, r) => new Set(units(s, r).flatMap((u) => u.teams));
+
+export function start(s, rng = Math.random, now = Date.now()) {
+  fix(s);
+  if (s.status === 'running' || s.status === 'done') err('started');
+  if (s.teams.length < 2) err('tooFew');
+  s.status = 'running';
+  s.round = 0;
+  s.matches = [];
+  s.groups = [];
+  s.champion = null;
+  fill(s, 1, shuffle(s.teams.map((t) => t.id), rng), true, rng, now);
   assignTables(s, now);
+  return s;
 }
 
-// Fylder ledige borde med ventende kampe, i rækkefølge.
+function newMatch(s, r, a, b, group = null) {
+  const m = { id: 'm' + ++s.seq, round: r, a, b, bye: false, group, table: null, status: 'waiting', conf: {}, winner: null, disputed: false, startedAt: null, endedAt: null };
+  s.matches.push(m);
+  s.round = Math.max(s.round, r);
+  return m;
+}
+
+// Sætter ventende hold ind i runde r. pending er i den rækkefølge de skal parres.
+function fill(s, r, pending, allDone, rng, now) {
+  const M = entering(s, r);
+  const group = needsGroup(M);
+  let placed = teamsIn(s, r).size;
+  pending = pending.slice();
+  // Bye i en almindelig runde: vælg helst et hold, der ikke har haft en bye før.
+  if (allDone && !group && (M - placed) % 2 === 1 && pending.length === M - placed) {
+    const had = new Set(s.matches.filter((m) => m.bye).map((m) => m.a));
+    const pool = pending.filter((id) => !had.has(id));
+    const list = pool.length ? pool : pending;
+    const pick = list[Math.floor(rng() * list.length)];
+    pending.splice(pending.indexOf(pick), 1);
+    s.matches.push({ id: 'm' + ++s.seq, round: r, a: pick, b: null, bye: true, group: null, table: null, status: 'done', conf: {}, winner: pick, disputed: false, startedAt: null, endedAt: now });
+    s.round = Math.max(s.round, r);
+    placed++;
+  }
+  for (;;) {
+    const remaining = M - placed;
+    if (group && remaining === 3) {
+      if (pending.length < 3) break;
+      const ts = pending.splice(0, 3);
+      const g = { id: 'g' + ++s.seq, round: r, teams: ts, winner: null, tie: false, endedAt: null };
+      s.groups.push(g);
+      newMatch(s, r, ts[0], ts[1], g.id);
+      newMatch(s, r, ts[0], ts[2], g.id);
+      newMatch(s, r, ts[1], ts[2], g.id);
+      placed += 3;
+      break;
+    }
+    if (pending.length >= 2 && remaining >= 2) {
+      newMatch(s, r, pending.shift(), pending.shift());
+      placed += 2;
+      continue;
+    }
+    break;
+  }
+}
+
+// Flytter vindere videre til næste runde, når reglerne tillader det.
+function advance(s, rng, now) {
+  for (let r = 1; r <= s.round; r++) {
+    const us = units(s, r);
+    if (isFinal(s, r)) {
+      if (us.length === 1 && us[0].winner) { s.champion = us[0].winner; s.status = 'done'; }
+      return;
+    }
+    const expected = unitCount(entering(s, r));
+    const allPlaced = us.length === expected;
+    const allDone = allPlaced && us.every((u) => u.winner);
+    if (!allPlaced) continue; // runden er ikke fyldt endnu
+    if (!s.early && !allDone) continue;
+    const next = teamsIn(s, r + 1);
+    let pending = us.filter((u) => u.winner && !next.has(u.winner)).sort((a, b) => (a.endedAt ?? 0) - (b.endedAt ?? 0)).map((u) => u.winner);
+    if (!pending.length) continue;
+    if (!s.early) pending = shuffle(pending, rng);
+    fill(s, r + 1, pending, allDone, rng, now);
+  }
+}
+
+// Fylder ledige borde med ventende kampe, i rækkefølge. Et hold spiller aldrig to kampe på én gang.
 export function assignTables(s, now = Date.now()) {
+  fix(s);
   if (s.status !== 'running') return s;
-  const busy = new Set(s.matches.filter((m) => m.status === 'playing').map((m) => m.table));
+  const playing = s.matches.filter((m) => m.status === 'playing');
+  const busy = new Set(playing.map((m) => m.table));
+  const busyTeams = new Set(playing.flatMap((m) => [m.a, m.b]));
   const free = [];
   for (let t = 1; t <= s.tables; t++) if (!busy.has(t)) free.push(t);
   for (const m of s.matches) {
     if (!free.length) break;
-    if (m.status === 'waiting') {
+    if (m.status === 'waiting' && !busyTeams.has(m.a) && !busyTeams.has(m.b)) {
       m.table = free.shift();
       m.status = 'playing';
       m.startedAt = now;
+      busyTeams.add(m.a); busyTeams.add(m.b);
     }
   }
   return s;
 }
 
+/* ---------- Resultater ---------- */
+
 // Et hold melder hvem der vandt. Når begge hold siger det samme, er kampen afgjort.
 export function confirm(s, matchId, teamId, winnerId, rng = Math.random, now = Date.now()) {
-  const m = s.matches.find((x) => x.id === matchId) || err('Kampen findes ikke.');
-  if (m.status !== 'playing') err(m.status === 'done' ? 'Kampen er allerede afgjort.' : 'Kampen er ikke startet endnu.');
-  if (teamId !== m.a && teamId !== m.b) err('Dit hold spiller ikke i denne kamp.');
-  if (winnerId !== m.a && winnerId !== m.b) err('Ugyldig vinder.');
+  fix(s);
+  const m = s.matches.find((x) => x.id === matchId) || err('noMatch');
+  if (m.status !== 'playing') err(m.status === 'done' ? 'decided' : 'notStarted');
+  if (teamId !== m.a && teamId !== m.b) err('notYours');
+  if (winnerId !== m.a && winnerId !== m.b) err('badWinner');
   m.conf = { ...m.conf, [teamId]: winnerId };
   const ca = m.conf[m.a], cb = m.conf[m.b];
   if (ca && cb) {
@@ -142,29 +233,96 @@ export function confirm(s, matchId, teamId, winnerId, rng = Math.random, now = D
   return s;
 }
 
-// Arrangøren afgør en kamp (fx ved uenighed). Kan også rette en afgjort kamp i den aktuelle runde.
+// Finder enheden i næste runde som et hold er sat ind i, og om holdet kan byttes ud dér.
+function swapForward(s, r, oldW, newW) {
+  const u = units(s, r + 1).find((x) => x.teams.includes(oldW));
+  if (!u) return; // ikke sat videre endnu
+  if (u.kind === 'match' && u.ref.status === 'waiting') {
+    for (const k of ['a', 'b']) if (u.ref[k] === oldW) u.ref[k] = newW;
+    u.ref.conf = {};
+    return;
+  }
+  if (u.kind === 'group' && s.matches.filter((m) => m.group === u.id).every((m) => m.status === 'waiting')) {
+    u.ref.teams = u.ref.teams.map((t) => (t === oldW ? newW : t));
+    for (const m of s.matches.filter((x) => x.group === u.id)) for (const k of ['a', 'b']) if (m[k] === oldW) m[k] = newW;
+    return;
+  }
+  if (u.kind === 'bye' && !teamsIn(s, r + 2).has(oldW)) {
+    u.ref.a = u.ref.winner = newW;
+    return;
+  }
+  err('tooLate');
+}
+
+// Arrangøren afgør eller retter en kamp.
 export function adminSetWinner(s, matchId, winnerId, rng = Math.random, now = Date.now()) {
-  const m = s.matches.find((x) => x.id === matchId) || err('Kampen findes ikke.');
-  if (m.bye) err('Et hold der går direkte videre, har ingen modstander.');
-  if (winnerId !== m.a && winnerId !== m.b) err('Ugyldig vinder.');
+  fix(s);
+  const m = s.matches.find((x) => x.id === matchId) || err('noMatch');
+  if (m.bye) err('isBye');
+  if (winnerId !== m.a && winnerId !== m.b) err('badWinner');
   if (m.status === 'done') {
     if (m.winner === winnerId) return s;
-    if (m.round !== s.round || s.status !== 'running') {
-      // Rettelse i en tidligere runde: byt vinderen ind i næste kamp, hvis den ikke er startet.
-      const next = s.matches.find((x) => x.round === m.round + 1 && (x.a === m.winner || x.b === m.winner));
-      const ok = next && (next.status === 'waiting' || (next.bye && next.round === s.round && s.status === 'running'));
-      if (!ok) err('Kampen kan ikke rettes, fordi vinderen allerede har spillet sin næste kamp.');
-      for (const k of ['a', 'b']) if (next[k] === m.winner) next[k] = winnerId;
-      if (next.bye) next.winner = winnerId;
+    if (!m.group && isFinal(s, m.round)) { m.winner = winnerId; m.conf = { [m.a]: winnerId, [m.b]: winnerId }; s.champion = winnerId; return s; }
+    if (m.group) {
+      const g = s.groups.find((x) => x.id === m.group);
+      const before = g.winner;
+      m.winner = winnerId;
+      m.conf = { [m.a]: winnerId, [m.b]: winnerId };
+      resolveGroup(s, g, now);
+      if (before && g.winner !== before) {
+        if (s.status === 'done' && s.champion === before) { s.champion = g.winner; if (!g.winner) s.status = 'running'; }
+        else if (g.winner) swapForward(s, g.round, before, g.winner);
+        else if (teamsIn(s, g.round + 1).has(before)) err('tooLate');
+      }
+    } else {
+      swapForward(s, m.round, m.winner, winnerId);
+      m.winner = winnerId;
+      m.conf = { [m.a]: winnerId, [m.b]: winnerId };
     }
-    m.winner = winnerId;
-    m.conf = { [m.a]: winnerId, [m.b]: winnerId };
+    advance(s, rng, now);
+    assignTables(s, now);
     return s;
   }
-  if (m.status === 'waiting') { m.table = null; }
+  m.table = m.status === 'waiting' ? null : m.table;
   m.conf = { [m.a]: winnerId, [m.b]: winnerId };
   finish(s, m, winnerId, rng, now);
   return s;
+}
+
+// Arrangøren vælger gruppens vinder (fx ved stå lige), eller trækker lod (teamId = null).
+export function setGroupWinner(s, groupId, teamId, rng = Math.random, now = Date.now()) {
+  fix(s);
+  const g = s.groups.find((x) => x.id === groupId) || err('noMatch');
+  if (s.matches.some((m) => m.group === g.id && m.status !== 'done')) err('groupOpen');
+  const st = standings(s, g), max = Math.max(...st.map((x) => x.wins));
+  const tied = st.filter((x) => x.wins === max).map((x) => x.id);
+  const pick = teamId ?? tied[Math.floor(rng() * tied.length)];
+  if (!g.teams.includes(pick)) err('badWinner');
+  const before = g.winner;
+  if (before === pick) return s;
+  if (before) {
+    if (s.status === 'done') s.champion = pick;
+    else swapForward(s, g.round, before, pick);
+  }
+  g.winner = pick; g.tie = false; g.endedAt = g.endedAt ?? now;
+  advance(s, rng, now);
+  assignTables(s, now);
+  return s;
+}
+
+export function standings(s, g) {
+  const games = s.matches.filter((m) => m.group === g.id);
+  return g.teams.map((id) => ({ id, wins: games.filter((m) => m.status === 'done' && m.winner === id).length, played: games.filter((m) => m.status === 'done' && (m.a === id || m.b === id)).length }));
+}
+
+function resolveGroup(s, g, now) {
+  const games = s.matches.filter((m) => m.group === g.id);
+  if (games.some((m) => m.status !== 'done')) { g.winner = null; g.tie = false; return; }
+  const st = standings(s, g);
+  const top = st.filter((x) => x.wins === 2);
+  g.winner = top.length === 1 ? top[0].id : null;
+  g.tie = !g.winner;
+  g.endedAt = now;
 }
 
 function finish(s, m, winner, rng, now) {
@@ -172,33 +330,43 @@ function finish(s, m, winner, rng, now) {
   m.winner = winner;
   m.disputed = false;
   m.endedAt = now;
-  const cur = s.matches.filter((x) => x.round === s.round);
-  if (cur.every((x) => x.status === 'done')) {
-    makeRound(s, cur.map((x) => x.winner), rng, now);
-  } else {
-    assignTables(s, now);
-  }
+  if (m.group) resolveGroup(s, s.groups.find((g) => g.id === m.group), now);
+  advance(s, rng, now);
+  assignTables(s, now);
 }
 
-// Til visning: holdets nuværende eller næste kamp, og plads i køen.
+/* ---------- Til visning ---------- */
+
+// Holdets nuværende eller næste kamp, og plads i køen.
 export function teamStatus(s, teamId) {
+  fix(s);
   if (s.champion === teamId) return { kind: 'champion' };
-  const mine = s.matches.filter((m) => m.a === teamId || m.b === teamId);
-  const last = mine[mine.length - 1];
-  if (!last) return { kind: s.status === 'running' ? 'out' : 'registered' };
-  if (last.status === 'done') {
-    if (last.winner !== teamId) return { kind: 'out', match: last };
-    return { kind: last.bye ? 'bye' : 'won', match: last };
+  if (s.status !== 'running' && s.status !== 'done') return { kind: 'registered' };
+  // Seneste runde holdet er med i
+  let r = 0;
+  for (let i = 1; i <= s.round; i++) if (teamsIn(s, i).has(teamId)) r = i;
+  if (!r) return { kind: 'out' };
+  const u = units(s, r).find((x) => x.teams.includes(teamId));
+  if (u.kind === 'bye') return { kind: 'bye', round: r };
+  const mine = s.matches.filter((m) => m.round === r && (m.a === teamId || m.b === teamId));
+  const playing = mine.find((m) => m.status === 'playing');
+  if (playing) return { kind: 'playing', match: playing, group: u.kind === 'group' ? u.ref : null };
+  const waitingM = mine.find((m) => m.status === 'waiting');
+  if (waitingM) {
+    const q = s.matches.filter((m) => m.status === 'waiting');
+    return { kind: 'waiting', match: waitingM, place: q.indexOf(waitingM) + 1, group: u.kind === 'group' ? u.ref : null };
   }
-  if (last.status === 'playing') return { kind: 'playing', match: last };
-  const waiting = s.matches.filter((m) => m.status === 'waiting');
-  return { kind: 'waiting', match: last, place: waiting.indexOf(last) + 1 };
+  if (u.kind === 'group' && !u.winner) return { kind: u.ref.tie ? 'groupTie' : 'groupWait', group: u.ref };
+  if (u.winner === teamId) return { kind: 'won', round: r };
+  const last = mine[mine.length - 1];
+  return { kind: 'out', match: last, group: u.kind === 'group' ? u.ref : null };
 }
 
-export function roundName(s, r) {
-  const left = s.matches.filter((m) => m.round === r).reduce((n, m) => n + (m.bye ? 1 : 2), 0);
-  if (left === 2) return 'Finale';
-  if (left <= 4) return 'Semifinale';
-  if (left <= 8) return 'Kvartfinale';
-  return 'Runde ' + r;
+// Navn på runden ud fra hvor mange hold der går ind i den.
+export function roundKey(s, r) {
+  const n = entering(s, r);
+  if (n <= 3) return 'final';
+  if (n <= 5) return 'semi';
+  if (n <= 8) return 'quarter';
+  return 'round';
 }

@@ -6,7 +6,11 @@ Siden består af tre visninger:
 - **Storskærm** (`#skaerm`): til et tv. Viser borde, kø og turneringsplan og opdaterer af sig selv.
 - **Arrangør** (`#admin`): beskyttet med en kode, du selv vælger første gang. Her vælger du antal borde, lukker tilmeldingen, starter turneringen, omdøber og fjerner hold, laver nye holdkoder, afgør uenigheder og retter resultater.
 
-Turneringen er ren knockout. Er der et ulige antal hold i en runde, går et tilfældigt hold direkte videre (helst et hold, der ikke har gået direkte videre før).
+Turneringen er ren knockout. Er der et ulige antal hold i en runde, går et tilfældigt hold direkte videre (helst et hold, der ikke har gået direkte videre før). Lige før finalen går ingen direkte videre: er der 5 hold i semifinalen, spiller 2 hold en almindelig kamp, og 3 hold spiller alle mod alle. Er der 3 hold tilbage, spiller de alle mod alle i finalen. Holdet med 2 sejre går videre. Vinder alle tre hold én kamp, afgør arrangøren det eller trækker lod.
+
+Arrangøren kan slå til, at næste runde må starte, før den forrige er færdig. Så sættes to vindere sammen i en ny kamp, så snart de begge har vundet.
+
+Hver person kan selv vælge sprog øverst på siden: dansk, engelsk, tysk, fransk, spansk eller japansk.
 
 Uden opsætning kører siden i **demo-tilstand**, hvor alt kun gemmes i den browser, du bruger. Følg de to trin herunder for at gå live.
 
