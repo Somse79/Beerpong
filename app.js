@@ -252,8 +252,8 @@ function buildSlides() {
   const link = location.href.split('#')[0] + '#hold';
   const add = (title, html, list) => list.forEach((part, i) => out.push({ title, html: html(part), page: list.length > 1 ? `${i + 1}/${list.length}` : '' }));
   if (S.status === 'open' || S.status === 'closed') {
-    out.push({ title: t('nRegistered', { n: S.teams.length }), html: `<p class="big">${S.status === 'open' ? esc(t('signUpAt')) : esc(t('startsSoon'))}</p>${S.status === 'open' ? `<p class="slink">${esc(link)}</p>` : ''}` });
     if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid">${part.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>`, pages(S.teams, rows * Math.max(2, cols)));
+    else out.push({ title: t('registered', { n: 0 }), html: `<p class="big">${esc(t(S.status === 'open' ? 'signUpAt' : 'startsSoon'))}</p>` });
     return out;
   }
   if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML() });
@@ -404,6 +404,12 @@ function adminView() {
       ${g.tie ? `<button data-a="gw" data-g="${esc(g.id)}" data-w="">${esc(t('drawLots'))}</button>` : ''}</li>`;
   return `<div class="hero"><div class="wrap"><div class="card">
     <div class="row"><p class="big grow" style="margin:0">${esc(statusTxt)}</p>
+      ${S.status === 'open' ? `<details class="dd" id="testDD"${testOpen ? ' open' : ''}><summary>${esc(t('testTitle'))} ▾</summary><div class="ddp">
+        <p class="mute" style="margin-top:0">${esc(t('testHelp'))}</p>
+        <form id="testF" class="row" style="align-items:end">
+          <div style="flex:1 1 110px"><label for="tTeams">${esc(t('testTeams'))}</label><input id="tTeams" type="number" min="2" max="200" value="${esc(testVals.n)}" inputmode="numeric"></div>
+          <div style="flex:1 1 110px"><label for="tTables">${esc(t('nTables'))}</label><input id="tTables" type="number" min="1" max="50" value="${esc(testVals.tb ?? S.tables)}" inputmode="numeric"></div>
+          <button class="pri" style="flex:1 1 100%">${esc(t('testBtn'))}</button></form></div></details>` : ''}
       ${S.status === 'open' ? `<button data-a="close">${esc(t('closeReg'))}</button>` : ''}
       ${S.status === 'closed' ? `<button data-a="open">${esc(t('openReg'))}</button>` : ''}
       ${pre ? `<button class="pri" data-a="start" ${S.teams.length < 2 ? 'disabled' : ''}>${esc(t('start'))}</button>` : ''}</div>
@@ -425,11 +431,6 @@ function adminView() {
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
     <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${esc(x.name)}</span><span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>
   ${S.matches.length ? `<section><div class="wrap"><h2>${esc(t('plan'))}</h2>${champHTML()}${bracketHTML()}</div></section>` : ''}
-  <section><div class="wrap"><h2>${esc(t('testTitle'))}</h2><p class="mute">${esc(t('testHelp'))}</p>
-    <form id="testF" class="row" style="align-items:end">
-      <div style="flex:0 1 160px"><label for="tTeams">${esc(t('testTeams'))}</label><input id="tTeams" type="number" min="2" max="200" value="20" inputmode="numeric"></div>
-      <div style="flex:0 1 160px"><label for="tTables">${esc(t('nTables'))}</label><input id="tTables" type="number" min="1" max="50" value="${S.tables}" inputmode="numeric"></div>
-      <button class="pri">${esc(t('testBtn'))}</button></form></div></section>
   <section><div class="wrap"><h2>${esc(t('reset'))}</h2><div class="row">
     <button data-a="restart" ${S.matches.length ? '' : 'disabled'}>${esc(t('restart'))}</button>
     <button data-a="wipe">${esc(t('wipe'))}</button>
@@ -447,6 +448,11 @@ function chrome() {
   if (!sel.options.length) sel.innerHTML = LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
   sel.value = lang();
 }
+
+let testOpen = false;
+const testVals = { n: 20, tb: null };
+app.addEventListener('toggle', (e) => { if (e.target.id === 'testDD') testOpen = e.target.open; }, true);
+app.addEventListener('input', (e) => { if (e.target.id === 'tTeams') testVals.n = e.target.value; if (e.target.id === 'tTables') testVals.tb = e.target.value; });
 
 function render() {
   const v = view();
@@ -514,7 +520,7 @@ app.addEventListener('submit', async (e) => {
       teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i });
     }
     await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
-    me = null; ls.del(ME_KEY);
+    me = null; ls.del(ME_KEY); testOpen = false;
   } else if (f === 'addF') {
     const name = $('addName').value, id = uid(), code = makeCode(), codeHash = await hash(code);
     const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }, true));
