@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=25';
-import { tournamentId, recoveryHash } from './config.js?v=25';
-import * as E from './engine.js?v=25';
-import { t, lang, setLang, LANGS } from './i18n.js?v=25';
-import qrcode from './qrcode.mjs?v=25';
+import { openStore, INDEX_ID } from './store.js?v=26';
+import { tournamentId, recoveryHash } from './config.js?v=26';
+import * as E from './engine.js?v=26';
+import { t, lang, setLang, LANGS } from './i18n.js?v=26';
+import qrcode from './qrcode.mjs?v=26';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -239,6 +239,7 @@ function qrSVG(text) {
 
 // Storskærmen kører som diasshow: hvert dias passer til skærmen, og lange lister deles op.
 let onChamp = false; // vinder-sliden vises lige nu (giver konfetti)
+let zoom = Number(ls.get('beerpong-zoom')) || 1; // storskærmens størrelse (0.5–1.5), gemt på denne skærm
 let slide = 0, paused = false, lastTick = Date.now(), fit = 0; // fit: hvor meget listerne skal krympes for at passe
 const SLIDE_MS = 10000;
 let seenDone = null, announce = [], annUntil = 0;
@@ -251,8 +252,8 @@ function pages(list, per) {
 
 function buildSlides() {
   const W = innerWidth, H = innerHeight;
-  const rows = Math.max(2, Math.floor((H - 300) / 64) - fit); // rækker pr. liste
-  const cols = Math.max(1, Math.floor((Math.min(W, 1240) - 32) / 300));
+  const rows = Math.max(2, Math.floor((H - 300) / zoom / 64) - fit); // rækker pr. liste
+  const cols = Math.max(1, Math.floor((Math.min(W, 1240 / Math.min(zoom, 1)) - 32 - (S.status === 'open' ? Math.min(Math.max(130, H * 0.22), 260) + 56 : 0)) / zoom / 300));
   const out = [];
   const link = location.href.split('#')[0] + '#hold';
   const add = (title, html, list) => list.forEach((part, i) => out.push({ title, html: html(part), page: list.length > 1 ? `${i + 1}/${list.length}` : '' }));
@@ -263,7 +264,7 @@ function buildSlides() {
   }
   if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML(), champ: true });
   if (S.status === 'running') {
-    const tRows = Math.max(1, Math.floor((H - 420) / 215) - Math.floor(fit / 2));
+    const tRows = Math.max(1, Math.floor((H - 420) / zoom / 215) - Math.floor(fit / 2));
     const per = tRows * cols, n = tableCount();
     for (let i = 1; i <= n; i += per) out.push({ title: t('tables'), html: progressHTML() + tablesHTML(true, i, i + per - 1), page: n > per ? `${Math.ceil(i / per)}/${Math.ceil(n / per)}` : '' });
     const q = S.matches.filter((m) => m.status === 'waiting');
@@ -276,7 +277,7 @@ function buildSlides() {
     const byes = E.units(S, r).filter((u) => u.kind === 'bye');
     if (!us.length) continue;
     add(`${t('plan')} · ${rn(r)}`, (part) => `<ul class="sgrid">${part.map((u) => { const m = u.ref; const c = (id) => (m.status !== 'done' ? '' : m.winner === id ? 'w' : 'l');
-      return `<li class="m"><div><span class="${c(m.a)}">${tn(m.a)}</span>${m.status === 'playing' ? `<span class="tag live">${esc(t('table', { n: m.table }))}</span>` : m.status === 'waiting' ? `<span class="tag">${esc(t('queued'))}</span>` : ''}</div><div><span class="${c(m.b)}">${tn(m.b)}</span></div></li>`; }).join('')}${byes.length && part[part.length - 1] === us[us.length - 1] ? `<li class="m mute">${esc(t('byesN', { n: byes.length }))}: ${byes.map((u) => tn(u.teams[0])).join(', ')}</li>` : ''}</ul>`, pages(us, Math.max(1, Math.floor((H - 300) / 90) - fit) * Math.max(2, cols)));
+      return `<li class="m"><div><span class="${c(m.a)}">${tn(m.a)}</span>${m.status === 'playing' ? `<span class="tag live">${esc(t('table', { n: m.table }))}</span>` : m.status === 'waiting' ? `<span class="tag">${esc(t('queued'))}</span>` : ''}</div><div><span class="${c(m.b)}">${tn(m.b)}</span></div></li>`; }).join('')}${byes.length && part[part.length - 1] === us[us.length - 1] ? `<li class="m mute">${esc(t('byesN', { n: byes.length }))}: ${byes.map((u) => tn(u.teams[0])).join(', ')}</li>` : ''}</ul>`, pages(us, Math.max(1, Math.floor((H - 300) / zoom / 90) - fit) * Math.max(2, cols)));
   }
   return out;
 }
@@ -288,9 +289,9 @@ function screenView() {
   onChamp = !!sl?.champ;
   const ann = Date.now() < annUntil && announce[0];
   return `<div class="show${S.status === 'open' ? ' hasqr' : ''}">
-    <div class="sbody wrap"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div>
-    <div class="sbar wrap"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
-      <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
+    <div class="sbody wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="zin" style="zoom:${zoom}"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div></div>
+    <div class="sbar wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
+      <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><span class="zoomc"><button data-a="zOut" aria-label="${esc(t('smaller'))}" title="${esc(t('smaller'))}" ${zoom <= 0.5 ? 'disabled' : ''}>A−</button><span class="mute">${Math.round(zoom * 100)}%</span><button data-a="zIn" aria-label="${esc(t('bigger'))}" title="${esc(t('bigger'))}" ${zoom >= 1.5 ? 'disabled' : ''}>A+</button></span><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
     ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
     ${ann ? `<div class="ann" role="status"><div><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
@@ -601,6 +602,7 @@ app.addEventListener('click', async (e) => {
   if (!b) return;
   const a = b.dataset.a;
   if (a === 'sPrev' || a === 'sNext') { slide += a === 'sNext' ? 1 : -1; lastTick = Date.now(); return render(); }
+  if (a === 'zOut' || a === 'zIn') { zoom = Math.round(Math.min(1.5, Math.max(0.5, zoom + (a === 'zIn' ? 0.1 : -0.1))) * 10) / 10; ls.set('beerpong-zoom', zoom); fit = 0; return render(); }
   if (a === 'sPause') { paused = !paused; lastTick = Date.now(); return render(); }
   if (a === 'sFull') { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {} return; }
   flash = null;

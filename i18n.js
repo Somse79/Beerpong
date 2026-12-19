@@ -4,6 +4,7 @@
 export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['au', 'Strayan 🦘'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
 
 const da = {
+  smaller: 'Mindre', bigger: 'Større',
   withdraw: 'Trækker sig', withdrawQ: 'Trækker {x} sig?', withdrawTxt: 'Har {x} en kamp i gang eller i kø, går modstanderen videre uden kamp. Har holdet vundet og venter på næste runde, tages det ud, og næste runde regnes om. Det kan ikke fortrydes.', withdrawnMsg: '{x} har trukket sig.', withdrawnTag: 'Trukket sig', walkover: 'uden kamp', 'st.withdrawn': 'I har trukket jer', 'st.withdrawnTxt': 'Holdet er meldt ud af turneringen. Tak fordi I var med!', 'err.notRunning': 'Turneringen er ikke i gang.', 'err.notIn': 'Holdet er ikke længere med i turneringen.',
   savedBtn: 'Gemt',
   testTitle: 'Test', testHelp: 'Lav en testturnering med automatiske holdnavne. Alle nuværende hold og kampe erstattes.', testTeams: 'Antal hold', testBtn: 'Test', testBad: 'Vælg 2–200 hold og 1–50 borde.', testQ: 'Lav testturnering?', testTxt: 'Alle nuværende hold og kampe slettes og erstattes af {n} testhold på {tables} borde.', testDone: '{n} testhold er oprettet på {tables} borde. Klik Start turneringen.', testAdj: 'Røde,Hurtige,Vilde,Glade,Seje,Flyvende,Gyldne,Lune,Sure,Skøre', testNoun: 'Kopper,Bolde,Ørne,Pirater,Vikinger,Hajer,Ulve,Drager,Tigre,Raketter',
@@ -81,6 +82,7 @@ const da = {
 };
 
 const en = {
+  smaller: 'Smaller', bigger: 'Bigger',
   withdraw: 'Withdraw', withdrawQ: 'Is {x} withdrawing?', withdrawTxt: 'If {x} has a game playing or queued, the opponent advances without playing. If the team has won and is waiting for the next round, it is taken out and the next round is recalculated. This cannot be undone.', withdrawnMsg: '{x} has withdrawn.', withdrawnTag: 'Withdrawn', walkover: 'walkover', 'st.withdrawn': 'You have withdrawn', 'st.withdrawnTxt': 'The team has left the tournament. Thanks for playing!', 'err.notRunning': 'The tournament is not running.', 'err.notIn': 'The team is no longer in the tournament.',
   savedBtn: 'Saved',
   testTitle: 'Test', testHelp: 'Create a test tournament with automatic team names. All current teams and games are replaced.', testTeams: 'Number of teams', testBtn: 'Test', testBad: 'Choose 2–200 teams and 1–50 tables.', testQ: 'Create a test tournament?', testTxt: 'All current teams and games are deleted and replaced by {n} test teams on {tables} tables.', testDone: '{n} test teams were created on {tables} tables. Click Start the tournament.', testAdj: 'Red,Fast,Wild,Happy,Cool,Flying,Golden,Lucky,Grumpy,Crazy', testNoun: 'Cups,Balls,Eagles,Pirates,Vikings,Sharks,Wolves,Dragons,Tigers,Rockets',
@@ -158,6 +160,7 @@ const en = {
 };
 
 const de = {
+  smaller: 'Kleiner', bigger: 'Größer',
   withdraw: 'Zieht zurück', withdrawQ: 'Zieht {x} zurück?', withdrawTxt: 'Hat {x} ein laufendes oder wartendes Spiel, kommt der Gegner kampflos weiter. Hat das Team gewonnen und wartet auf die nächste Runde, wird es herausgenommen und die nächste Runde neu berechnet. Das kann nicht rückgängig gemacht werden.', withdrawnMsg: '{x} hat zurückgezogen.', withdrawnTag: 'Zurückgezogen', walkover: 'kampflos', 'st.withdrawn': 'Ihr habt zurückgezogen', 'st.withdrawnTxt': 'Das Team hat das Turnier verlassen. Danke fürs Mitspielen!', 'err.notRunning': 'Das Turnier läuft nicht.', 'err.notIn': 'Das Team ist nicht mehr im Turnier.',
   savedBtn: 'Gespeichert',
   testTitle: 'Test', testHelp: 'Erstelle ein Testturnier mit automatischen Teamnamen. Alle aktuellen Teams und Spiele werden ersetzt.', testTeams: 'Anzahl Teams', testBtn: 'Test', testBad: 'Wähle 2–200 Teams und 1–50 Tische.', testQ: 'Testturnier erstellen?', testTxt: 'Alle aktuellen Teams und Spiele werden gelöscht und durch {n} Testteams auf {tables} Tischen ersetzt.', testDone: '{n} Testteams auf {tables} Tischen erstellt. Klicke auf Turnier starten.', testAdj: 'Rote,Schnelle,Wilde,Fröhliche,Coole,Fliegende,Goldene,Glückliche,Mürrische,Verrückte', testNoun: 'Becher,Bälle,Adler,Piraten,Wikinger,Haie,Wölfe,Drachen,Tiger,Raketen',
@@ -235,6 +238,7 @@ const de = {
 };
 
 const fr = {
+  smaller: 'Plus petit', bigger: 'Plus grand',
   withdraw: 'Abandonne', withdrawQ: '{x} abandonne ?', withdrawTxt: 'Si {x} a un match en cours ou en attente, l’adversaire passe sans jouer. Si l’équipe a gagné et attend le tour suivant, elle est retirée et le tour suivant est recalculé. Action irréversible.', withdrawnMsg: '{x} a abandonné.', withdrawnTag: 'Abandon', walkover: 'sans jouer', 'st.withdrawn': 'Vous avez abandonné', 'st.withdrawnTxt': 'L’équipe a quitté le tournoi. Merci d’avoir joué !', 'err.notRunning': 'Le tournoi n’est pas en cours.', 'err.notIn': 'L’équipe n’est plus dans le tournoi.',
   savedBtn: 'Enregistré',
   testTitle: 'Test', testHelp: 'Créez un tournoi de test avec des noms d’équipe automatiques. Toutes les équipes et parties actuelles sont remplacées.', testTeams: 'Nombre d’équipes', testBtn: 'Test', testBad: 'Choisissez 2 à 200 équipes et 1 à 50 tables.', testQ: 'Créer un tournoi de test ?', testTxt: 'Toutes les équipes et parties actuelles sont supprimées et remplacées par {n} équipes de test sur {tables} tables.', testDone: '{n} équipes de test créées sur {tables} tables. Cliquez sur Lancer le tournoi.', testAdj: 'Rouges,Rapides,Sauvages,Joyeux,Cool,Volants,Dorés,Chanceux,Grincheux,Fous', testNoun: 'Gobelets,Balles,Aigles,Pirates,Vikings,Requins,Loups,Dragons,Tigres,Fusées',
@@ -312,6 +316,7 @@ const fr = {
 };
 
 const es = {
+  smaller: 'Más pequeño', bigger: 'Más grande',
   withdraw: 'Se retira', withdrawQ: '¿Se retira {x}?', withdrawTxt: 'Si {x} tiene un partido en juego o en cola, el rival pasa sin jugar. Si el equipo ha ganado y espera la siguiente ronda, se retira y la siguiente ronda se recalcula. No se puede deshacer.', withdrawnMsg: '{x} se ha retirado.', withdrawnTag: 'Retirado', walkover: 'sin jugar', 'st.withdrawn': 'Os habéis retirado', 'st.withdrawnTxt': 'El equipo ha dejado el torneo. ¡Gracias por jugar!', 'err.notRunning': 'El torneo no está en marcha.', 'err.notIn': 'El equipo ya no está en el torneo.',
   savedBtn: 'Guardado',
   testTitle: 'Prueba', testHelp: 'Crea un torneo de prueba con nombres de equipo automáticos. Se sustituyen todos los equipos y partidas actuales.', testTeams: 'Número de equipos', testBtn: 'Prueba', testBad: 'Elige 2–200 equipos y 1–50 mesas.', testQ: '¿Crear torneo de prueba?', testTxt: 'Se borran todos los equipos y partidas actuales y se sustituyen por {n} equipos de prueba en {tables} mesas.', testDone: 'Se crearon {n} equipos de prueba en {tables} mesas. Pulsa Empezar el torneo.', testAdj: 'Rojos,Rápidos,Salvajes,Felices,Guays,Voladores,Dorados,Afortunados,Gruñones,Locos', testNoun: 'Vasos,Bolas,Águilas,Piratas,Vikingos,Tiburones,Lobos,Dragones,Tigres,Cohetes',
@@ -389,6 +394,7 @@ const es = {
 };
 
 const ja = {
+  smaller: '小さく', bigger: '大きく',
   withdraw: '棄権', withdrawQ: '{x} が棄権しますか？', withdrawTxt: '{x} に進行中または待機中の試合がある場合、相手は不戦勝で勝ち上がります。勝利して次のラウンドを待っている場合はチームを外し、次のラウンドを再計算します。元に戻せません。', withdrawnMsg: '{x} が棄権しました。', withdrawnTag: '棄権', walkover: '不戦勝', 'st.withdrawn': '棄権しました', 'st.withdrawnTxt': 'チームはトーナメントから抜けました。参加ありがとうございました！', 'err.notRunning': 'トーナメントは進行中ではありません。', 'err.notIn': 'このチームはもうトーナメントに参加していません。',
   savedBtn: '保存しました',
   testTitle: 'テスト', testHelp: 'チーム名を自動で作ってテスト用トーナメントを作成します。現在のチームと試合はすべて置き換えられます。', testTeams: 'チーム数', testBtn: 'テスト', testBad: 'チームは2〜200、テーブルは1〜50で選んでください。', testQ: 'テスト用トーナメントを作成しますか？', testTxt: '現在のチームと試合はすべて削除され、{tables}台のテーブルで{n}チームのテスト用トーナメントに置き換えられます。', testDone: '{tables}台のテーブルで{n}チームを作成しました。「トーナメント開始」を押してください。', testAdj: '赤い,速い,ワイルド,陽気な,クール,空飛ぶ,金色の,ラッキー,不機嫌な,クレイジー', testNoun: 'カップ,ボール,イーグルス,パイレーツ,バイキングス,シャークス,ウルブズ,ドラゴンズ,タイガース,ロケッツ',
@@ -468,6 +474,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  smaller: 'Shrink it', bigger: 'Make it bigger, mate',
   withdraw: 'Pike out', withdrawQ: 'Is {x} piking out?', withdrawTxt: 'If {x} has a game going or queued, the other mob goes through without lifting a finger. If they won and are waiting for the next round, they get turfed and the next round gets reworked. No take-backsies.', withdrawnMsg: '{x} piked out. Sook.', withdrawnTag: 'Piked', walkover: 'freebie', 'st.withdrawn': 'Yous piked out', 'st.withdrawnTxt': 'Your mob has left the comp. Cheers for having a crack!',
   savedBtn: 'Sorted!',
   testHelp: 'Chuck together a pretend comp with made-up team names. Fair warning: every current team and game gets turfed.', testTeams: 'How many teams, mate', testBad: 'Fair suck of the sav, pick 2–200 teams and 1–50 tables.', testQ: 'Whip up a test comp?', testTxt: 'Every team and game gets binned and swapped for {n} test teams on {tables} tables. No wukkas?', testDone: '{n} test teams rocked up on {tables} tables. Smash Start the tournament.',
