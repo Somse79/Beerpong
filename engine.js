@@ -97,25 +97,11 @@ export function entering(s, r) {
   return units(s, r - 1).length;
 }
 // Skal runden med M hold have en 3-holdsgruppe i stedet for en bye? (kun lige før/i finalen)
-// Byes fordeles på runde 1 og 2, så færrest muligt hold sidder over, og der efter runde 2
-// er 2, 4, 8, 16 … hold tilbage. Fra runde 3 sidder ingen over.
+// Alle hold spiller i hver runde; ved ulige antal sidder ét hold over.
+// Når der er 5, 6 eller 7 hold tilbage, sidder så mange over, at der bliver præcis 4 til semifinalen.
 // (3-holdsgrupper bruges ikke længere, men koden kan stadig vise gamle turneringer, der har dem.)
 const needsGroup = () => false;
-const isPow2 = (n) => n >= 1 && (n & (n - 1)) === 0;
-export function byePlan(N) {
-  let best = null;
-  for (let b1 = N % 2; b1 <= N; b1 += 2) {
-    const N1 = (N + b1) / 2;
-    if (isPow2(N1)) { if (!best || b1 < best[0] + best[1]) best = [b1, 0]; continue; }
-    for (let b2 = N1 % 2; b2 <= N1; b2 += 2) {
-      if (isPow2((N1 + b2) / 2)) { if (!best || b1 + b2 < best[0] + best[1]) best = [b1, b2]; break; }
-    }
-  }
-  return N < 2 ? [0, 0] : best;
-}
-const plan = (s) => s.plan ?? byePlan(s.teams.length);
-// Hvor mange hold sidder over i runde r, når M hold går ind i den.
-const byesFor = (s, r, M) => (r === 1 ? plan(s)[0] : r === 2 ? plan(s)[1] : M % 2);
+const byesFor = (s, r, M) => (M >= 5 && M <= 7 ? 8 - M : M % 2);
 const expectedUnits = (s, r) => { const M = entering(s, r); const b = byesFor(s, r, M); return b + (M - b) / 2; };
 export const isFinal = (s, r) => expectedUnits(s, r) === 1;
 
@@ -138,7 +124,6 @@ export function start(s, rng = Math.random, now = Date.now()) {
   s.matches = [];
   s.groups = [];
   s.champion = null;
-  s.plan = byePlan(s.teams.length);
   fill(s, 1, shuffle(s.teams.map((t) => t.id), rng), true, rng, now);
   assignTables(s, now);
   return s;
@@ -162,7 +147,11 @@ function fill(s, r, pending, allDone, rng, now) {
   // Når alle hold til runden er kendt, trækkes de resterende byes tilfældigt.
   if (allDone && pending.length === M - placed) {
     for (; byesLeft > 0 && pending.length; byesLeft--) {
-      const pick = pending[Math.floor(rng() * pending.length)];
+      // Vælg helst et hold, der ikke har siddet over før.
+      const had = new Set(s.matches.filter((m) => m.bye).map((m) => m.a));
+      const pool = pending.filter((id) => !had.has(id));
+      const list = pool.length ? pool : pending;
+      const pick = list[Math.floor(rng() * list.length)];
       pending.splice(pending.indexOf(pick), 1);
       s.matches.push({ id: 'm' + ++s.seq, round: r, a: pick, b: null, bye: true, group: null, table: null, status: 'done', conf: {}, winner: pick, disputed: false, startedAt: null, endedAt: now });
       s.round = Math.max(s.round, r);
