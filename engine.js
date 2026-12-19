@@ -201,9 +201,11 @@ export function assignTables(s, now = Date.now()) {
   const busyTeams = new Set(playing.flatMap((m) => [m.a, m.b]));
   const free = [];
   for (let t = 1; t <= s.tables; t++) if (!busy.has(t)) free.push(t);
+  // En ny runde får først borde, når alle kampe i de tidligere runder har fået et bord.
+  const firstRound = Math.min(...s.matches.filter((m) => m.status === 'waiting').map((m) => m.round));
   for (const m of s.matches) {
     if (!free.length) break;
-    if (m.status === 'waiting' && !busyTeams.has(m.a) && !busyTeams.has(m.b)) {
+    if (m.status === 'waiting' && m.round === firstRound && !busyTeams.has(m.a) && !busyTeams.has(m.b)) {
       m.table = free.shift();
       m.status = 'playing';
       m.startedAt = now;
