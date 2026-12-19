@@ -97,9 +97,12 @@ export function entering(s, r) {
   return units(s, r - 1).length;
 }
 // Skal runden med M hold have en 3-holdsgruppe i stedet for en bye? (kun lige før/i finalen)
-const needsGroup = (M) => M % 2 === 1 && M >= 3 && M <= 5;
-const unitCount = (M) => (needsGroup(M) ? (M - 3) / 2 + 1 : Math.ceil(M / 2));
-export const isFinal = (s, r) => unitCount(entering(s, r)) === 1;
+// Byes gives i første runde, så der derefter er 2, 4, 8, 16 … hold. Så er alle senere runder rene 1-mod-1.
+// (3-holdsgrupper bruges ikke længere, men koden kan stadig vise gamle turneringer, der har dem.)
+const needsGroup = () => false;
+const pow2 = (n) => { let p = 1; while (p < n) p *= 2; return p; };
+const expectedUnits = (s, r) => (r === 1 ? pow2(s.teams.length) / 2 : Math.ceil(entering(s, r) / 2));
+export const isFinal = (s, r) => expectedUnits(s, r) === 1;
 
 // Alle enheder i en runde: kampe uden for grupper + grupper.
 export function units(s, r) {
@@ -138,12 +141,11 @@ function fill(s, r, pending, allDone, rng, now) {
   const group = needsGroup(M);
   let placed = teamsIn(s, r).size;
   pending = pending.slice();
-  // Bye i en almindelig runde: vælg helst et hold, der ikke har haft en bye før.
-  if (allDone && !group && (M - placed) % 2 === 1 && pending.length === M - placed) {
-    const had = new Set(s.matches.filter((m) => m.bye).map((m) => m.a));
-    const pool = pending.filter((id) => !had.has(id));
-    const list = pool.length ? pool : pending;
-    const pick = list[Math.floor(rng() * list.length)];
+  // Første runde: så mange tilfældige hold sidder over, at der bagefter er 2, 4, 8 … hold tilbage.
+  // Senere runder: ved ulige antal (kun gamle turneringer) sidder ét hold over.
+  const byes = r === 1 ? pow2(M) - M : (allDone && !group && (M - placed) % 2 === 1 && pending.length === M - placed ? 1 : 0);
+  for (let i = 0; i < byes && pending.length; i++) {
+    const pick = pending[Math.floor(rng() * pending.length)];
     pending.splice(pending.indexOf(pick), 1);
     s.matches.push({ id: 'm' + ++s.seq, round: r, a: pick, b: null, bye: true, group: null, table: null, status: 'done', conf: {}, winner: pick, disputed: false, startedAt: null, endedAt: now });
     s.round = Math.max(s.round, r);
@@ -179,7 +181,7 @@ function advance(s, rng, now) {
       if (us.length === 1 && us[0].winner) { s.champion = us[0].winner; s.status = 'done'; }
       return;
     }
-    const expected = unitCount(entering(s, r));
+    const expected = expectedUnits(s, r);
     const allPlaced = us.length === expected;
     const allDone = allPlaced && us.every((u) => u.winner);
     if (!allPlaced) continue; // runden er ikke fyldt endnu
@@ -366,9 +368,9 @@ export function teamStatus(s, teamId) {
 
 // Navn på runden ud fra hvor mange hold der går ind i den.
 export function roundKey(s, r) {
-  const n = entering(s, r);
-  if (n <= 3) return 'final';
-  if (n <= 5) return 'semi';
-  if (n <= 8) return 'quarter';
+  const u = expectedUnits(s, r);
+  if (u === 1) return 'final';
+  if (u === 2) return 'semi';
+  if (u === 4) return 'quarter';
   return 'round';
 }
