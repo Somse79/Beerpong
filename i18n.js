@@ -4,6 +4,7 @@
 export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
 
 const da = {
+  'rn.playoff': 'Playoff',
   inPlayAt: 'I gang · bord {n}',
   progress: '{done} af {total} kampe færdige', byesN: '{n} sidder over', now: 'Nu',
   'nav.hold': 'Mit hold', 'nav.skaerm': 'Storskærm', 'nav.admin': 'Arrangør', language: 'Sprog',
@@ -26,7 +27,7 @@ const da = {
   'st.disputed': 'I er uenige om vinderen. Tal sammen og vælg igen, eller find arrangøren.',
   'st.howTo': 'Når kampen er slut, vælger I hvem der vandt. Begge hold skal melde det samme.',
   'st.playNow': 'Spil nu på bord {n}', 'st.against': 'Mod {opp}',
-  'st.bye': 'I går direkte videre', 'st.byeTxt': 'Der var et ulige antal hold, eller der skulle passe 4 hold til semifinalen. I blev trukket til at gå direkte videre.',
+  'st.bye': 'I går direkte videre', 'st.byeTxt': 'Der var et ulige antal hold, eller I blev trukket til at stå over i playoff-runden. I går direkte videre.',
   'st.won': 'I vandt!', 'st.wonTxt': 'Næste runde starter, når alle kampe i denne runde er færdige.', 'st.wonEarly': 'I får en ny kamp, så snart et andet vinderhold er klar.',
   'st.groupWait': 'Venter på gruppen', 'st.groupWaitTxt': 'I har spillet jeres kampe. Venter på den sidste kamp i gruppen.',
   'st.groupTieTxt': 'Alle tre hold vandt én kamp. Arrangøren afgør, hvem der går videre.',
@@ -71,6 +72,7 @@ const da = {
 };
 
 const en = {
+  'rn.playoff': 'Playoff',
   inPlayAt: 'Playing · table {n}',
   progress: '{done} of {total} games finished', byesN: '{n} sit out', now: 'Now',
   'nav.hold': 'My team', 'nav.skaerm': 'Big screen', 'nav.admin': 'Organizer', language: 'Language',
@@ -93,7 +95,7 @@ const en = {
   'st.disputed': 'You disagree on the winner. Talk it over and choose again, or find the organizer.',
   'st.howTo': 'When the game is over, choose who won. Both teams must report the same.',
   'st.playNow': 'Play now at table {n}', 'st.against': 'Against {opp}',
-  'st.bye': 'You advance directly', 'st.byeTxt': 'There was an odd number of teams, or the semi-final needed exactly 4 teams. You were drawn to advance directly.',
+  'st.bye': 'You advance directly', 'st.byeTxt': 'There was an odd number of teams, or you were drawn to skip the playoff round. You advance directly.',
   'st.won': 'You won!', 'st.wonTxt': 'The next round starts when all games in this round are finished.', 'st.wonEarly': 'You get a new game as soon as another winning team is ready.',
   'st.groupWait': 'Waiting for the group', 'st.groupWaitTxt': 'You have played your games. Waiting for the last game in the group.',
   'st.groupTieTxt': 'All three teams won one game. The organizer decides who advances.',
@@ -138,6 +140,7 @@ const en = {
 };
 
 const de = {
+  'rn.playoff': 'Playoff',
   inPlayAt: 'Läuft · Tisch {n}',
   progress: '{done} von {total} Spielen fertig', byesN: '{n} setzen aus', now: 'Jetzt',
   'nav.hold': 'Mein Team', 'nav.skaerm': 'Großbildschirm', 'nav.admin': 'Veranstalter', language: 'Sprache',
@@ -160,7 +163,7 @@ const de = {
   'st.disputed': 'Ihr seid uneinig über den Sieger. Sprecht euch ab und wählt erneut, oder holt den Veranstalter.',
   'st.howTo': 'Wenn das Spiel vorbei ist, wählt ihr, wer gewonnen hat. Beide Teams müssen dasselbe melden.',
   'st.playNow': 'Jetzt spielen an Tisch {n}', 'st.against': 'Gegen {opp}',
-  'st.bye': 'Ihr kommt direkt weiter', 'st.byeTxt': 'Es gab eine ungerade Anzahl Teams, oder das Halbfinale brauchte genau 4 Teams. Ihr wurdet ausgelost, direkt weiterzukommen.',
+  'st.bye': 'Ihr kommt direkt weiter', 'st.byeTxt': 'Es gab eine ungerade Anzahl Teams, oder ihr wurdet ausgelost, die Playoff-Runde auszulassen. Ihr kommt direkt weiter.',
   'st.won': 'Ihr habt gewonnen!', 'st.wonTxt': 'Die nächste Runde beginnt, wenn alle Spiele dieser Runde beendet sind.', 'st.wonEarly': 'Ihr bekommt ein neues Spiel, sobald ein anderes Siegerteam bereit ist.',
   'st.groupWait': 'Warten auf die Gruppe', 'st.groupWaitTxt': 'Ihr habt eure Spiele gespielt. Warten auf das letzte Spiel der Gruppe.',
   'st.groupTieTxt': 'Alle drei Teams haben ein Spiel gewonnen. Der Veranstalter entscheidet, wer weiterkommt.',
@@ -205,6 +208,7 @@ const de = {
 };
 
 const fr = {
+  'rn.playoff': 'Barrages',
   inPlayAt: 'En cours · table {n}',
   progress: '{done} sur {total} parties terminées', byesN: '{n} exemptées', now: 'En cours',
   'nav.hold': 'Mon équipe', 'nav.skaerm': 'Grand écran', 'nav.admin': 'Organisateur', language: 'Langue',
@@ -227,7 +231,7 @@ const fr = {
   'st.disputed': 'Vous n’êtes pas d’accord sur le gagnant. Discutez-en et choisissez à nouveau, ou allez voir l’organisateur.',
   'st.howTo': 'À la fin de la partie, choisissez qui a gagné. Les deux équipes doivent déclarer la même chose.',
   'st.playNow': 'Jouez maintenant à la table {n}', 'st.against': 'Contre {opp}',
-  'st.bye': 'Vous êtes qualifiés d’office', 'st.byeTxt': 'Il y avait un nombre impair d’équipes, ou la demi-finale devait compter exactement 4 équipes. Vous avez été tirés au sort pour passer directement.',
+  'st.bye': 'Vous êtes qualifiés d’office', 'st.byeTxt': 'Il y avait un nombre impair d’équipes, ou vous avez été tirés au sort pour être exemptés des barrages. Vous passez directement.',
   'st.won': 'Vous avez gagné !', 'st.wonTxt': 'Le tour suivant commence quand toutes les parties de ce tour sont terminées.', 'st.wonEarly': 'Vous aurez une nouvelle partie dès qu’une autre équipe gagnante sera prête.',
   'st.groupWait': 'En attente du groupe', 'st.groupWaitTxt': 'Vous avez joué vos parties. En attente de la dernière partie du groupe.',
   'st.groupTieTxt': 'Les trois équipes ont gagné une partie chacune. L’organisateur décide qui se qualifie.',
@@ -272,6 +276,7 @@ const fr = {
 };
 
 const es = {
+  'rn.playoff': 'Repesca',
   inPlayAt: 'En juego · mesa {n}',
   progress: '{done} de {total} partidas terminadas', byesN: '{n} no juegan', now: 'Ahora',
   'nav.hold': 'Mi equipo', 'nav.skaerm': 'Pantalla grande', 'nav.admin': 'Organizador', language: 'Idioma',
@@ -294,7 +299,7 @@ const es = {
   'st.disputed': 'No estáis de acuerdo sobre el ganador. Habladlo y elegid de nuevo, o buscad al organizador.',
   'st.howTo': 'Cuando acabe la partida, elegid quién ganó. Ambos equipos deben indicar lo mismo.',
   'st.playNow': 'Jugad ahora en la mesa {n}', 'st.against': 'Contra {opp}',
-  'st.bye': 'Pasáis directamente', 'st.byeTxt': 'Había un número impar de equipos, o la semifinal necesitaba exactamente 4 equipos. Os tocó pasar directamente.',
+  'st.bye': 'Pasáis directamente', 'st.byeTxt': 'Había un número impar de equipos, o os tocó no jugar la repesca. Pasáis directamente.',
   'st.won': '¡Habéis ganado!', 'st.wonTxt': 'La siguiente ronda empieza cuando terminen todas las partidas de esta ronda.', 'st.wonEarly': 'Tendréis una nueva partida en cuanto otro equipo ganador esté listo.',
   'st.groupWait': 'Esperando al grupo', 'st.groupWaitTxt': 'Habéis jugado vuestras partidas. Esperando la última partida del grupo.',
   'st.groupTieTxt': 'Los tres equipos ganaron una partida. El organizador decide quién pasa.',
@@ -339,6 +344,7 @@ const es = {
 };
 
 const ja = {
+  'rn.playoff': 'プレーオフ',
   inPlayAt: '試合中 · テーブル {n}',
   progress: '{total}試合中{done}試合終了', byesN: 'シード{n}チーム', now: '進行中',
   'nav.hold': 'マイチーム', 'nav.skaerm': '大画面', 'nav.admin': '主催者', language: '言語',
@@ -361,7 +367,7 @@ const ja = {
   'st.disputed': '勝者の意見が一致しません。話し合ってもう一度選ぶか、主催者を呼んでください。',
   'st.howTo': '試合が終わったら勝者を選んでください。両チームが同じ結果を報告する必要があります。',
   'st.playNow': 'テーブル {n} で試合開始', 'st.against': '対戦相手：{opp}',
-  'st.bye': '不戦勝で勝ち上がり', 'st.byeTxt': 'チーム数が奇数だったか、準決勝を4チームにそろえる必要がありました。抽選で不戦勝になりました。',
+  'st.bye': '不戦勝で勝ち上がり', 'st.byeTxt': 'チーム数が奇数だったか、抽選でプレーオフが免除になりました。そのまま勝ち上がりです。',
   'st.won': '勝利！', 'st.wonTxt': 'このラウンドの全試合が終わると次のラウンドが始まります。', 'st.wonEarly': '別の勝利チームが揃い次第、次の試合が組まれます。',
   'st.groupWait': 'グループの結果待ち', 'st.groupWaitTxt': 'あなたのチームの試合は終わりました。グループ最後の試合を待っています。',
   'st.groupTieTxt': '3チームとも1勝ずつです。勝ち上がるチームは主催者が決めます。',
