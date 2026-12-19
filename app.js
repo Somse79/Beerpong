@@ -2,6 +2,7 @@ import { openStore } from './store.js';
 import { tournamentId } from './config.js';
 import * as E from './engine.js';
 import { t, lang, setLang, LANGS } from './i18n.js';
+import qrcode from './qrcode.mjs';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -220,6 +221,18 @@ function holdView() {
 
 /* ---------- Storskærm ---------- */
 
+// QR-kode til tilmeldingslinket, tegnet som SVG (sort på hvidt, så den kan scannes).
+let qrCache = null;
+function qrSVG(text) {
+  if (qrCache?.text === text) return qrCache.svg;
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 2} ${y + 2}h1v1h-1z`;
+  const svg = `<svg viewBox="0 0 ${n + 4} ${n + 4}" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  qrCache = { text, svg };
+  return svg;
+}
+
 // Storskærmen kører som diasshow: hvert dias passer til skærmen, og lange lister deles op.
 let slide = 0, paused = false, lastTick = Date.now(), fit = 0; // fit: hvor meget listerne skal krympes for at passe
 const SLIDE_MS = 10000;
@@ -268,10 +281,11 @@ function screenView() {
   slide = ((slide % slides.length) + slides.length) % slides.length;
   const sl = slides[slide];
   const ann = Date.now() < annUntil && announce[0];
-  return `<div class="show">
+  return `<div class="show${S.status === 'open' ? ' hasqr' : ''}">
     <div class="sbody wrap"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div>
     <div class="sbar wrap"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
+    ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span></div>` : ''}
     ${ann ? `<div class="ann" role="status"><div><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
 }
@@ -287,6 +301,41 @@ async function backfillCode() {
   try { await store.update((s) => { const x = s.teams.find((y) => y.id === id); if (x && !x.code) x.code = code; return s; }); } catch {}
 }
 
+const ANN_MS = 10000;
+function startAnn() { annUntil = Date.now() + ANN_MS; confetti(ANN_MS); }
+
+// Konfetti over resultatet. Ligger uden for siden, så den ikke nulstilles, når siden tegnes igen.
+let confettiEnd = 0;
+function confetti(ms) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let cv = document.getElementById('confetti');
+  if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv); }
+  const fresh = Date.now() >= confettiEnd;
+  confettiEnd = Date.now() + ms;
+  if (!fresh) return;
+  const ctx = cv.getContext('2d');
+  const colors = ['#ffffff', '#ffd43b', '#1f4fd1', '#46c98b', '#ff9fb2', '#151515'];
+  let parts = [];
+  const spawn = (n) => { for (let i = 0; i < n; i++) parts.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, w: 6 + Math.random() * 8, h: 10 + Math.random() * 10, vx: -1.5 + Math.random() * 3, vy: 2 + Math.random() * 3.5, r: Math.random() * 6, vr: -0.15 + Math.random() * 0.3, c: colors[i % colors.length] }); };
+  const size = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
+  size(); spawn(160);
+  const tick = () => {
+    if (cv.width !== innerWidth * devicePixelRatio) size();
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const live = Date.now() < confettiEnd;
+    if (live && parts.length < 220) spawn(3);
+    const k = devicePixelRatio;
+    for (const p of parts) {
+      p.x += p.vx * k; p.y += p.vy * k; p.r += p.vr; p.vx += Math.sin(p.y / 60) * 0.02;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w * k / 2, -p.h * k / 2, p.w * k, p.h * k * Math.abs(Math.cos(p.r))); ctx.restore();
+    }
+    parts = parts.filter((p) => p.y < cv.height + 40);
+    if (live || parts.length) requestAnimationFrame(tick); else ctx.clearRect(0, 0, cv.width, cv.height);
+  };
+  requestAnimationFrame(tick);
+}
+
 // Finder nyligt afgjorte kampe, så storskærmen kan vise resultatet.
 function checkResults() {
   if (!S) return;
@@ -297,12 +346,12 @@ function checkResults() {
   }
   seenDone = new Set(done.map((m) => m.id));
   if (S.status === 'done') seenDone.add('champ');
-  if (announce.length && Date.now() >= annUntil) annUntil = Date.now() + 7000;
+  if (announce.length && Date.now() >= annUntil) startAnn();
 }
 
 setInterval(() => {
   if (view() !== 'skaerm' || !loaded || !S?.pinHash) return;
-  if (announce.length && Date.now() >= annUntil) { announce.shift(); if (announce.length) annUntil = Date.now() + 7000; render(); lastTick = Date.now(); return; }
+  if (announce.length && Date.now() >= annUntil) { announce.shift(); if (announce.length) startAnn(); render(); lastTick = Date.now(); return; }
   if (Date.now() < annUntil) return;
   if (!paused && Date.now() - lastTick >= SLIDE_MS) { slide++; lastTick = Date.now(); render(); }
 }, 500);
