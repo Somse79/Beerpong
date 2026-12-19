@@ -4,6 +4,7 @@
 export const LANGS = [['da', 'Dansk'], ['en', 'English'], ['au', 'Strayan 🦘'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ja', '日本語']];
 
 const da = {
+  halfReported: '{x} melder: {w} vandt · venter på svar fra {y}',
   smaller: 'Mindre', bigger: 'Større',
   withdraw: 'Trækker sig', withdrawQ: 'Trækker {x} sig?', withdrawTxt: 'Har {x} en kamp i gang eller i kø, går modstanderen videre uden kamp. Har holdet vundet og venter på næste runde, tages det ud, og næste runde regnes om. Det kan ikke fortrydes.', withdrawnMsg: '{x} har trukket sig.', withdrawnTag: 'Trukket sig', walkover: 'uden kamp', 'st.withdrawn': 'I har trukket jer', 'st.withdrawnTxt': 'Holdet er meldt ud af turneringen. Tak fordi I var med!', 'err.notRunning': 'Turneringen er ikke i gang.', 'err.notIn': 'Holdet er ikke længere med i turneringen.',
   savedBtn: 'Gemt',
@@ -82,6 +83,7 @@ const da = {
 };
 
 const en = {
+  halfReported: '{x} reports: {w} won · waiting for {y} to answer',
   smaller: 'Smaller', bigger: 'Bigger',
   withdraw: 'Withdraw', withdrawQ: 'Is {x} withdrawing?', withdrawTxt: 'If {x} has a game playing or queued, the opponent advances without playing. If the team has won and is waiting for the next round, it is taken out and the next round is recalculated. This cannot be undone.', withdrawnMsg: '{x} has withdrawn.', withdrawnTag: 'Withdrawn', walkover: 'walkover', 'st.withdrawn': 'You have withdrawn', 'st.withdrawnTxt': 'The team has left the tournament. Thanks for playing!', 'err.notRunning': 'The tournament is not running.', 'err.notIn': 'The team is no longer in the tournament.',
   savedBtn: 'Saved',
@@ -160,6 +162,7 @@ const en = {
 };
 
 const de = {
+  halfReported: '{x} meldet: {w} hat gewonnen · wartet auf Antwort von {y}',
   smaller: 'Kleiner', bigger: 'Größer',
   withdraw: 'Zieht zurück', withdrawQ: 'Zieht {x} zurück?', withdrawTxt: 'Hat {x} ein laufendes oder wartendes Spiel, kommt der Gegner kampflos weiter. Hat das Team gewonnen und wartet auf die nächste Runde, wird es herausgenommen und die nächste Runde neu berechnet. Das kann nicht rückgängig gemacht werden.', withdrawnMsg: '{x} hat zurückgezogen.', withdrawnTag: 'Zurückgezogen', walkover: 'kampflos', 'st.withdrawn': 'Ihr habt zurückgezogen', 'st.withdrawnTxt': 'Das Team hat das Turnier verlassen. Danke fürs Mitspielen!', 'err.notRunning': 'Das Turnier läuft nicht.', 'err.notIn': 'Das Team ist nicht mehr im Turnier.',
   savedBtn: 'Gespeichert',
@@ -238,6 +241,7 @@ const de = {
 };
 
 const fr = {
+  halfReported: '{x} indique : {w} a gagné · en attente de {y}',
   smaller: 'Plus petit', bigger: 'Plus grand',
   withdraw: 'Abandonne', withdrawQ: '{x} abandonne ?', withdrawTxt: 'Si {x} a un match en cours ou en attente, l’adversaire passe sans jouer. Si l’équipe a gagné et attend le tour suivant, elle est retirée et le tour suivant est recalculé. Action irréversible.', withdrawnMsg: '{x} a abandonné.', withdrawnTag: 'Abandon', walkover: 'sans jouer', 'st.withdrawn': 'Vous avez abandonné', 'st.withdrawnTxt': 'L’équipe a quitté le tournoi. Merci d’avoir joué !', 'err.notRunning': 'Le tournoi n’est pas en cours.', 'err.notIn': 'L’équipe n’est plus dans le tournoi.',
   savedBtn: 'Enregistré',
@@ -316,6 +320,7 @@ const fr = {
 };
 
 const es = {
+  halfReported: '{x} dice: ganó {w} · esperando respuesta de {y}',
   smaller: 'Más pequeño', bigger: 'Más grande',
   withdraw: 'Se retira', withdrawQ: '¿Se retira {x}?', withdrawTxt: 'Si {x} tiene un partido en juego o en cola, el rival pasa sin jugar. Si el equipo ha ganado y espera la siguiente ronda, se retira y la siguiente ronda se recalcula. No se puede deshacer.', withdrawnMsg: '{x} se ha retirado.', withdrawnTag: 'Retirado', walkover: 'sin jugar', 'st.withdrawn': 'Os habéis retirado', 'st.withdrawnTxt': 'El equipo ha dejado el torneo. ¡Gracias por jugar!', 'err.notRunning': 'El torneo no está en marcha.', 'err.notIn': 'El equipo ya no está en el torneo.',
   savedBtn: 'Guardado',
@@ -394,6 +399,7 @@ const es = {
 };
 
 const ja = {
+  halfReported: '{x} の報告：{w} の勝ち · {y} の回答待ち',
   smaller: '小さく', bigger: '大きく',
   withdraw: '棄権', withdrawQ: '{x} が棄権しますか？', withdrawTxt: '{x} に進行中または待機中の試合がある場合、相手は不戦勝で勝ち上がります。勝利して次のラウンドを待っている場合はチームを外し、次のラウンドを再計算します。元に戻せません。', withdrawnMsg: '{x} が棄権しました。', withdrawnTag: '棄権', walkover: '不戦勝', 'st.withdrawn': '棄権しました', 'st.withdrawnTxt': 'チームはトーナメントから抜けました。参加ありがとうございました！', 'err.notRunning': 'トーナメントは進行中ではありません。', 'err.notIn': 'このチームはもうトーナメントに参加していません。',
   savedBtn: '保存しました',
@@ -474,6 +480,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  halfReported: '{x} reckons {w} won · waiting on {y} to back it up',
   smaller: 'Shrink it', bigger: 'Make it bigger, mate',
   withdraw: 'Pike out', withdrawQ: 'Is {x} piking out?', withdrawTxt: 'If {x} has a game going or queued, the other mob goes through without lifting a finger. If they won and are waiting for the next round, they get turfed and the next round gets reworked. No take-backsies.', withdrawnMsg: '{x} piked out. Sook.', withdrawnTag: 'Piked', walkover: 'freebie', 'st.withdrawn': 'Yous piked out', 'st.withdrawnTxt': 'Your mob has left the comp. Cheers for having a crack!',
   savedBtn: 'Sorted!',

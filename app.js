@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=28';
-import { tournamentId, recoveryHash } from './config.js?v=28';
-import * as E from './engine.js?v=28';
-import { t, lang, setLang, LANGS } from './i18n.js?v=28';
-import qrcode from './qrcode.mjs?v=28';
+import { openStore, INDEX_ID } from './store.js?v=29';
+import { tournamentId, recoveryHash } from './config.js?v=29';
+import * as E from './engine.js?v=29';
+import { t, lang, setLang, LANGS } from './i18n.js?v=29';
+import qrcode from './qrcode.mjs?v=29';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -417,7 +417,7 @@ function adminView() {
   const live = S.matches.filter((m) => m.status !== 'done').sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing') ? -1 : 1));
   const doneAll = S.status !== 'open' && S.status !== 'closed' ? S.matches.filter((m) => m.status === 'done' && !m.bye).reverse() : [];
   const mrow = (m, fixed) => `<li><span class="grow">${m.status === 'playing' ? `<span class="tag live">${esc(t('inPlayAt', { n: m.table }))}</span> ` : m.status === 'waiting' ? `<span class="tag">${esc(t('queued'))}</span> ` : ''}${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}${tagGroup(m)}${m.walkover ? ` <span class="tag">${esc(t('walkover'))}</span>` : ''}
-      ${m.disputed ? ` <span class="tag red">${esc(t('disputedShort'))}</span>` : ''}</span>
+      ${m.disputed ? ` <span class="tag red">${esc(t('disputedShort'))}</span>` : ''}${!fixed && m.status === 'playing' && !m.disputed && Object.keys(m.conf || {}).length === 1 ? (() => { const who = Object.keys(m.conf)[0]; return `<br><span class="tag warn">${esc(t('halfReported', { x: E.teamName(S, who), w: E.teamName(S, m.conf[who]), y: E.teamName(S, who === m.a ? m.b : m.a) }))}</span>`; })() : ''}</span>
       ${[m.a, m.b].map((id) => { const sel = m.winner === id || (!fixed && m.conf[m.a] === id && m.conf[m.b] === id); return `<button data-a="setw" data-m="${esc(m.id)}" data-w="${esc(id)}"${sel ? ' class="ok" aria-pressed="true"' : ''}>${sel ? '✓ ' : ''}${t('xWon', { x: tn(id) })}</button>`; }).join('')}</li>`;
   const groupsDone = S.groups.filter((g) => S.matches.filter((m) => m.group === g.id).every((m) => m.status === 'done'));
   const grow = (g) => `<li><span class="grow">${esc(t('groupTitle'))}: ${E.standings(S, g).map((x) => `${tn(x.id)} (${x.wins})`).join(', ')}${g.tie ? ` <span class="tag red">${esc(t('tie'))}</span>` : ''}</span>

@@ -69,6 +69,7 @@ ol.queue{margin:0;padding-left:1.6em;display:grid;gap:6px}
 .tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--soft);white-space:nowrap}
 .tag.live{background:var(--ok);color:#fff}
 .tag.red{background:var(--red);color:#fff}
+.teams li .tag.warn{background:#ffd43b;border-color:#ffd43b;color:#151515;display:inline-block;margin-top:6px;white-space:normal}
 .langw{margin:0}.langw select{background:transparent;color:#fff;border-color:rgb(255 255 255/.6);width:auto;min-height:40px}
 .langw option{color:#151515}
 html:fullscreen header nav,html:fullscreen header .langw{display:none}
@@ -82,7 +83,7 @@ html:fullscreen header nav,html:fullscreen header .langw{display:none}
 .steps li.done{opacity:.7}
 .steps li.now{border-color:var(--ok);background:light-dark(#e7f4ec,#10261b)}
 .rh{font-size:18px;margin:18px 0 8px}
-.teams li .tag:not(.live):not(.red){background:var(--bg);border:1px solid var(--line)}
+.teams li .tag:not(.live):not(.red):not(.warn){background:var(--bg);border:1px solid var(--line)}
 .show{min-height:calc(100dvh - 72px);display:grid;grid-template-rows:1fr auto;position:relative}
 .sbody,.sbar{margin:0 auto}
 .sbody{width:100%;padding-top:24px;padding-bottom:12px;display:grid;align-content:start;gap:18px}
@@ -152,6 +153,6 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=28"></script>
+<script type="module" src="app.js?v=29"></script>
 </body>
 </html>
