@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=53';
-import { tournamentId, recoveryHash } from './config.js?v=53';
-import * as E from './engine.js?v=53';
-import { t, lang, setLang, LANGS } from './i18n.js?v=53';
-import qrcode from './qrcode.mjs?v=53';
+import { openStore, INDEX_ID } from './store.js?v=54';
+import { tournamentId, recoveryHash } from './config.js?v=54';
+import * as E from './engine.js?v=54';
+import { t, lang, setLang, LANGS } from './i18n.js?v=54';
+import qrcode from './qrcode.mjs?v=54';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -480,6 +480,12 @@ function buildSlides() {
   if (S.status === 'open' || S.status === 'closed') {
     if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid tgrid">${part.map((x) => `<li>${teamTile(x.id)}</li>`).join('')}</ul>`, pages(S.teams, Math.max(2, Math.floor((Math.min(W, 1240 / Math.min(zoom, 1)) - 32 - (S.status === 'open' ? Math.min(Math.max(130, H * 0.22), 260) + 56 : 0)) / zoom / 160)) * Math.max(1, Math.floor((H - 300) / zoom / 240) - Math.floor(fit / 3))));
     else out.push({ title: t('registered', { n: 0 }), html: `<p class="big">${esc(t(S.status === 'open' ? 'noTeams' : 'startsSoon'))}</p>` });
+    // Vinderchancer: holdenes egen vurdering, størst øverst.
+    const ranked = S.chances ? S.teams.filter((x) => !x.withdrawn && typeof x.chance === 'number').sort((a, b) => b.chance - a.chance || a.name.localeCompare(b.name)) : [];
+    if (ranked.length) {
+      const per = Math.max(3, Math.floor((H - 300) / zoom / 74) - fit);
+      add(t('chRank'), (part) => `<ol class="rank">${part.map((x) => `<li><span class="rk">${ranked.indexOf(x) + 1}</span>${tile(x.id)}<span class="rn">${esc(x.name)}</span><span class="rbar"><i style="width:${x.chance}%"></i></span><b class="rp">${x.chance} %</b></li>`).join('')}</ol>`, pages(ranked, per));
+    }
     return out;
   }
   if (S.status === 'done') out.push({ title: t('s.done'), html: champHTML(), champ: true });
