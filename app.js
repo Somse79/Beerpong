@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=36';
-import { tournamentId, recoveryHash } from './config.js?v=36';
-import * as E from './engine.js?v=36';
-import { t, lang, setLang, LANGS } from './i18n.js?v=36';
-import qrcode from './qrcode.mjs?v=36';
+import { openStore, INDEX_ID } from './store.js?v=37';
+import { tournamentId, recoveryHash } from './config.js?v=37';
+import * as E from './engine.js?v=37';
+import { t, lang, setLang, LANGS } from './i18n.js?v=37';
+import qrcode from './qrcode.mjs?v=37';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -146,14 +146,16 @@ function champHTML() {
   return S.status === 'done' ? `<div class="champ"><div style="color:#fff">${esc(t('winnerOf', { name: S.name }))}</div><div class="big">${tn(S.champion)}</div></div>` : '';
 }
 
+// Sektion der kan foldes sammen. Hvad der er foldet ud, huskes på enheden.
+const secHTML = (k, title, body, def) => `<section><div class="wrap"><details class="sec" data-k="${k}"${secOpen(k, def) ? ' open' : ''}><summary><h2>${title}</h2></summary>${body}</details></div></section>`;
 function overviewHTML() {
   if (S.status === 'open' || S.status === 'closed') {
-    return `<section><div class="wrap"><h2>${esc(t('registered', { n: S.teams.length }))}</h2>
-      <ul class="teams">${S.teams.map((x) => `<li><span class="grow${me && x.id === me.id ? ' mine' : ''}">${esc(x.name)}</span></li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></div></section>`;
+    return secHTML('h-reg', esc(t('registered', { n: S.teams.length })),
+      `<ul class="teams">${S.teams.map((x) => `<li><span class="grow${me && x.id === me.id ? ' mine' : ''}">${esc(x.name)}</span></li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul>`, S.teams.length <= 12);
   }
-  return `<section><div class="wrap">${champHTML()}
-    ${S.status === 'running' ? `<h2>${esc(t('tables'))}</h2>${tablesHTML()}<h2 style="margin-top:28px">${esc(t('nextMatches'))}</h2>${queueHTML(8)}` : ''}</div></section>
-    <section><div class="wrap"><h2>${esc(t('plan'))}</h2>${bracketHTML()}</div></section>`;
+  return `${S.status === 'done' ? `<section><div class="wrap">${champHTML()}</div></section>` : ''}
+    ${S.status === 'running' ? secHTML('h-tables', esc(t('tables')), tablesHTML(), S.tables <= 4) + secHTML('h-queue', esc(t('nextMatches')), queueHTML(8), false) : ''}
+    ${secHTML('h-plan', esc(t('plan')), bracketHTML(), false)}`;
 }
 
 const flashHTML = () => (flash ? `<div class="msg${flash.err ? ' err' : ''}" role="status">${esc(flash.text)}</div>` : '');
