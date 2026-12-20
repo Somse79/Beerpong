@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=50';
-import { tournamentId, recoveryHash } from './config.js?v=50';
-import * as E from './engine.js?v=50';
-import { t, lang, setLang, LANGS } from './i18n.js?v=50';
-import qrcode from './qrcode.mjs?v=50';
+import { openStore, INDEX_ID } from './store.js?v=51';
+import { tournamentId, recoveryHash } from './config.js?v=51';
+import * as E from './engine.js?v=51';
+import { t, lang, setLang, LANGS } from './i18n.js?v=51';
+import qrcode from './qrcode.mjs?v=51';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -76,6 +76,14 @@ function av(id, size = 's') {
     : `<span class="av av-${size}" style="--h:${hue(name)}" aria-hidden="true"><i>${esc(initials(name))}</i></span>`;
 }
 const tnp = (id, size = 's') => `${av(id, size)}${tn(id)}`;
+// Stort, firkantet holdbillede (fylder den plads det får); hold uden billede får forbogstaver på farvet baggrund.
+function tile(id, cls = '') {
+  if (!id) return '';
+  const url = picOf(id), name = E.teamName(S, id);
+  return `<span class="tile ${cls}">${url ? `<img src="${url}" alt="">` : `<span class="wini" style="--h:${hue(name)}">${esc(initials(name))}</span>`}</span>`;
+}
+// Hold vist som billede med navnet nedenunder.
+const teamTile = (id, cls = '') => `<div class="tt ${cls}">${tile(id)}<b>${tn(id)}</b></div>`;
 // Gør et valgt foto til et kvadratisk JPEG på 320 × 320 (ca. 20-40 kB).
 async function shrinkPhoto(file) {
   const url = URL.createObjectURL(file);
@@ -156,7 +164,7 @@ function tablesHTML(screen, from = 1, to = Infinity, only = null) {
       : Object.keys(m.conf).length ? `<span class="tag">${esc(t('awaitConfirm'))}</span>`
       : `<span class="tag live">${esc(t('inPlay', { n: mins(m.startedAt) }))}</span>`;
     out += `<div class="tbl on${m.disputed ? ' disp' : ''}"><div class="no">${label} · ${esc(rn(m.round))}${tagGroup(m)}</div>
-      <div class="vs"><b${cls(m.a)}>${tnp(m.a, 'm')}</b><span>${esc(t('vs'))}</span><b${cls(m.b)}>${tnp(m.b, 'm')}</b></div><div>${st}${oddsTag(m)}</div></div>`;
+      <div class="vs tiles">${teamTile(m.a, me && m.a === me.id ? 'mine' : '')}<span>${esc(t('vs'))}</span>${teamTile(m.b, me && m.b === me.id ? 'mine' : '')}</div><div>${st}${oddsTag(m)}</div></div>`;
   }
   return `<div class="tables${screen ? ' screen' : ''}">${out}</div>`;
 }
@@ -201,7 +209,7 @@ function bracketHTML() {
 }
 
 function champHTML() {
-  return S.status === 'done' ? `<div class="champ"><div style="color:#fff">${esc(t('winnerOf', { name: S.name }))}</div>${av(S.champion, 'xl')}<div class="big">${tn(S.champion)}</div></div>` : '';
+  return S.status === 'done' ? `<div class="champ"><div style="color:#fff">${esc(t('winnerOf', { name: S.name }))}</div>${tile(S.champion, 'xl')}<div class="big">${tn(S.champion)}</div></div>` : '';
 }
 
 // Sektion der kan foldes sammen. Hvad der er foldet ud, huskes på enheden.
@@ -365,13 +373,14 @@ setInterval(() => {
 // To knapper side om side med holdnavnene; vinderchancen (holdt op mod modstanderen) står over hver knap.
 function winPick(m, me, opp) {
   const o = oddsOf(m), p = (id) => (o ? (m.a === id ? o[0] : o[1]) : null);
-  const col = (id, cls) => `<div class="wcol">${o ? `<div class="wodds" title="${esc(t('oddsTitle'))}">${p(id)} %</div>` : ''}<button class="${cls}" data-a="win" data-w="${esc(id)}">${av(id, 'm')}<span>${tn(id)}</span></button></div>`;
-  return `<div class="wpick">${col(me, 'ok')}${col(opp, 'pri2')}</div>`;
+  // Billedet fylder hele knappen; holdnavnet står under knappen.
+  const col = (id, cls) => `<div class="wcol">${o ? `<div class="wodds" title="${esc(t('oddsTitle'))}">${p(id)} %</div>` : ''}<button class="wtile ${cls}" data-a="win" data-w="${esc(id)}" aria-label="${esc(t('theyWon', { opp: E.teamName(S, id) }))}">${tile(id, 'fill')}</button><div class="wname">${tn(id)}</div></div>`;
+  return `<div class="wpick">${col(me, 'mine')}${col(opp, 'opp')}</div>`;
 }
 // Kamp-præsentation: de to holdnavne over for hinanden, med vinderchancen (holdt op mod modstanderen) og en bjælke.
 function vsPanel(m, me, opp, sub = '') {
   const o = oddsOf(m), p = (id) => (o ? (m.a === id ? o[0] : o[1]) : null);
-  const side = (id, cls) => `<div class="vst ${cls}">${av(id, 'l')}<b>${tn(id)}</b>${o ? `<span class="pct">${p(id)} %</span>` : ''}</div>`;
+  const side = (id, cls) => `<div class="vst ${cls}">${tile(id)}<b>${tn(id)}</b>${o ? `<span class="pct">${p(id)} %</span>` : ''}</div>`;
   return `<div class="vsp"${o ? ` title="${esc(t('oddsTitle'))}"` : ''}><div class="vsrow">${side(me, 'mine')}<div class="vsx">VS</div>${side(opp, 'opp')}</div>
     ${o ? `<div class="vsbar"><i style="width:${p(me)}%"></i></div>` : ''}${sub ? `<div class="vssub">${sub}</div>` : ''}</div>`;
 }
@@ -404,7 +413,7 @@ function teamCard(tm) {
     case 'out': body = `<p class="big">${esc(t('st.out'))}</p><p>${opp && !st.group ? t('st.lostTo', { opp: B(tn(opp)) }) + ' ' : ''}${esc(t('st.thanks'))}</p>`; break;
     case 'champion': body = `<p class="big">${esc(t('st.champion'))}</p>`; break;
   }
-  return `<div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap"><label class="picbtn" title="${esc(t(tm.pic ? 'picChange' : 'picAdd'))}">${av(tm.id, 'l')}<span class="cam">📷</span><input type="file" accept="image/*" class="picin" data-for="team"></label><div class="grow" style="min-width:0"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div><button data-a="logout" class="bell">${esc(t('logout'))}</button></div>
+  return `<div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap"><label class="picbtn" title="${esc(t(tm.pic ? 'picChange' : 'picAdd'))}">${tile(tm.id, 'head')}<span class="cam">📷</span><input type="file" accept="image/*" class="picin" data-for="team"></label><div class="grow" style="min-width:0"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div><button data-a="logout" class="bell">${esc(t('logout'))}</button></div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
     ${S.status !== 'done' && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:10px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}</div>`;
 }
@@ -425,7 +434,7 @@ function holdView() {
   else if (S.status === 'open') {
     top = `<div class="card"><p class="big" style="margin-top:0">${esc(t('regTitle'))}</p>
       <p>${esc(t('regTxt'))}</p>
-      <form id="reg" class="row" style="align-items:end"><label class="picbtn reg" title="${esc(t('picAdd'))}">${pendingPic ? `<span class="av av-l"><img src="${pendingPic}" alt=""></span>` : `<span class="av av-l av-empty">📷</span>`}<small>${esc(t(pendingPic ? 'picChange' : 'picOpt'))}</small><input type="file" accept="image/*" class="picin" data-for="reg"></label><div class="grow"><label for="rName">${esc(t('teamName'))}</label><input id="rName" maxlength="${E.MAX_NAME}" placeholder="${esc(t('maxChars', { n: E.MAX_NAME }))}" autocomplete="off" required></div>
+      <form id="reg" class="row" style="align-items:end"><label class="picbtn reg" title="${esc(t('picAdd'))}">${pendingPic ? `<span class="tile head"><img src="${pendingPic}" alt=""></span>` : `<span class="tile head empty">📷</span>`}<small>${esc(t(pendingPic ? 'picChange' : 'picOpt'))}</small><input type="file" accept="image/*" class="picin" data-for="reg"></label><div class="grow"><label for="rName">${esc(t('teamName'))}</label><input id="rName" maxlength="${E.MAX_NAME}" placeholder="${esc(t('maxChars', { n: E.MAX_NAME }))}" autocomplete="off" required></div>
       ${S.chances ? `<div style="flex:1 1 100%"><label for="rCh">${esc(t('chAsk'))} <b id="rChV">50 %</b></label><input id="rCh" type="range" min="0" max="100" step="1" value="50" style="padding:0;accent-color:var(--red)"></div>` : ''}
       <button class="pri">${esc(t('register'))}</button></form>${flashHTML()}${joinForm()}</div>`;
   } else {
@@ -469,7 +478,7 @@ function buildSlides() {
   const link = location.href.split('#')[0] + '#hold';
   const add = (title, html, list) => list.forEach((part, i) => out.push({ title, html: html(part), page: list.length > 1 ? `${i + 1}/${list.length}` : '' }));
   if (S.status === 'open' || S.status === 'closed') {
-    if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid">${part.map((x) => `<li>${av(x.id, 'm')}${esc(x.name)}</li>`).join('')}</ul>`, pages(S.teams, rows * Math.max(2, cols)));
+    if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid tgrid">${part.map((x) => `<li>${teamTile(x.id)}</li>`).join('')}</ul>`, pages(S.teams, Math.max(2, Math.floor((Math.min(W, 1240 / Math.min(zoom, 1)) - 32 - (S.status === 'open' ? Math.min(Math.max(130, H * 0.22), 260) + 56 : 0)) / zoom / 160)) * Math.max(1, Math.floor((H - 300) / zoom / 240) - Math.floor(fit / 3))));
     else out.push({ title: t('registered', { n: 0 }), html: `<p class="big">${esc(t(S.status === 'open' ? 'noTeams' : 'startsSoon'))}</p>` });
     return out;
   }
@@ -506,7 +515,7 @@ function screenView() {
     <div class="sbar wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><span class="zoomc"><button data-a="zOut" aria-label="${esc(t('smaller'))}" title="${esc(t('smaller'))}" ${zoom <= 0.5 ? 'disabled' : ''}>A−</button><span class="mute">${Math.round(zoom * 100)}%</span><button data-a="zIn" aria-label="${esc(t('bigger'))}" title="${esc(t('bigger'))}" ${zoom >= 1.5 ? 'disabled' : ''}>A+</button></span><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
     ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
-    ${ann && Date.now() - annStart < annIntro ? introHTML() : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div>${av(ann.wid, 'xl')}<div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
+    ${ann && Date.now() - annStart < annIntro ? introHTML() : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div>${tile(ann.wid, 'xl')}<div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
 }
 

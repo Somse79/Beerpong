@@ -145,6 +145,20 @@ button.bell{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:15px;white-sp
 .wpick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px}.wpick button .av{margin:0}
 .vst .av{margin:0 0 6px}.vst.opp{align-items:flex-end}
 .champ .av-xl{margin-top:10px}
+.tile{container-type:inline-size;display:block;aspect-ratio:1;width:100%;border-radius:16px;overflow:hidden;background:var(--soft);flex:0 0 auto}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.wini{--h:200;display:flex;width:100%;height:100%;align-items:center;justify-content:center;background:hsl(var(--h) 55% 45%);color:#fff;font-weight:900;font-size:38cqi;line-height:1}
+.tile.head{width:72px;border-radius:18px}.tile.empty{display:flex;align-items:center;justify-content:center;font-size:30px;border:2px dashed var(--line)}
+.tile.xl{width:min(32vh,240px);margin:0 auto 14px;border-radius:28px;box-shadow:0 0 0 6px #fff,0 10px 40px rgb(0 0 0/.35)}
+button.wtile{display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;overflow:hidden;border-radius:18px;border:4px solid var(--ink);background:var(--soft)}
+button.wtile.mine{border-color:var(--ok)}button.wtile .tile{border-radius:0;height:100%}
+button.wtile:active{transform:scale(.97)}.wname{text-align:center;font-weight:800;font-size:18px;line-height:1.15;overflow-wrap:break-word}
+.tt{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.tt b{line-height:1.15;overflow-wrap:break-word;word-break:normal;max-width:100%}
+.tt.mine .tile{box-shadow:0 0 0 4px var(--ok)}.tt.mine b{color:var(--blue)}
+.tbl .vs.tiles{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:10px}.tbl .vs.tiles>span{align-self:center;margin-top:-1.2em}
+.tbl .vs.tiles .tt{font-size:.62em;hyphens:auto}.tbl .vs.tiles .tile{max-width:170px}
+.vst{align-items:center;text-align:center}.vst.opp{align-items:center}.vst .tile{width:min(100%,120px)}.vst b{overflow-wrap:break-word;word-break:normal}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.tgrid li{display:block!important;padding:10px!important}.tgrid .tile{width:min(100%,170px);margin:0 auto}.tgrid .tt b{font-size:clamp(16px,1.6vw,22px)}
 #bigalert{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;animation:bigal .5s steps(1) infinite;cursor:pointer}#bigalert b{display:block;font-size:clamp(34px,11vw,80px);line-height:1.1}#bigalert span{display:block;font-size:22px;margin-top:14px}#bigalert small{display:block;margin-top:28px;opacity:.85;font-size:16px}@keyframes bigal{0%{background:#c62828}50%{background:#111}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 .qr{position:fixed;right:16px;bottom:72px;z-index:4;background:#fff;color:#151515;border-radius:14px;padding:10px;display:grid;gap:4px;justify-items:center;box-shadow:0 8px 24px rgb(0 0 0/.2);font-weight:700;font-size:15px}
@@ -192,6 +206,6 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=50"></script>
+<script type="module" src="app.js?v=51"></script>
 </body>
 </html>
