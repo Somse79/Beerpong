@@ -208,6 +208,8 @@ function advance(s, rng, now) {
     const allDone = allPlaced && us.every((u) => u.winner);
     if (!allPlaced) continue; // runden er ikke fyldt endnu
     if (!s.early && !allDone) continue;
+    // Næste runde: vent til alle kampe i denne runde har fået et bord, og træk så lod blandt vinderne.
+    if (!allDone && s.matches.some((m) => m.round === r && m.status === 'waiting')) continue;
     const next = teamsIn(s, r + 1);
     if (allDone && entering(s, r + 1) === 1 && !next.size) {
       // Kun ét hold tilbage, fordi de andre har trukket sig: det har vundet turneringen.
@@ -216,7 +218,10 @@ function advance(s, rng, now) {
     }
     let pending = us.filter((u) => u.winner && !next.has(u.winner) && !isOut(s, u.winner)).sort((a, b) => (a.endedAt ?? 0) - (b.endedAt ?? 0)).map((u) => u.winner);
     if (!pending.length) continue;
-    if (!s.early) pending = shuffle(pending, rng);
+    pending = shuffle(pending, rng);
+    // Før runden er helt færdig, venter mindst ét vindende hold altid, så de første vindere ikke bare mødes.
+    if (!allDone && pending.length % 2 === 0) pending.pop();
+    if (!allDone && pending.length < 2) continue;
     fill(s, r + 1, pending, allDone, rng, now);
   }
 }
