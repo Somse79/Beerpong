@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  undoWin: 'Fortryd',
   alertShort: 'Besked',
   alertLocked: 'Tryk et sted på siden for at slå lyden til (telefonen kræver et tryk, efter siden er åbnet).', alertHelpIos: 'På iPhone: lad siden stå åben og skærmen tændt (den holdes tændt, mens I venter). iPhone kan ikke vibrere fra en hjemmeside, men den bipper højt og blinker. Bipper den ikke, så tjek lydstyrken.', alertTap: 'Tryk for at lukke',
   oddsTitle: 'Vinderchance ud fra holdenes egne vurderinger', oddsMine: 'Jeres vinderchance i kampen: {p} %',
@@ -89,6 +90,7 @@ const da = {
 };
 
 const en = {
+  undoWin: 'Undo',
   alertShort: 'Alert',
   alertLocked: 'Tap anywhere on the page to turn on sound (the phone needs a tap after the page opens).', alertHelpIos: 'On iPhone: keep this page open and the screen on (it stays on while you wait). iPhone can’t vibrate from a website, but it beeps loudly and flashes. No beep? Check the volume.', alertTap: 'Tap to close',
   oddsTitle: 'Winning chance based on the teams’ own ratings', oddsMine: 'Your chance of winning this game: {p}%',
@@ -174,6 +176,7 @@ const en = {
 };
 
 const de = {
+  undoWin: 'Rückgängig',
   alertShort: 'Hinweis',
   alertLocked: 'Tippt irgendwo auf die Seite, um den Ton einzuschalten (das Handy braucht nach dem Öffnen einen Tipp).', alertHelpIos: 'Auf dem iPhone: Seite offen und Bildschirm an lassen (er bleibt an, während ihr wartet). Das iPhone kann von einer Webseite aus nicht vibrieren, aber es piept laut und blinkt. Kein Piepen? Lautstärke prüfen.', alertTap: 'Tippen zum Schließen',
   oddsTitle: 'Siegchance nach Einschätzung der Teams', oddsMine: 'Eure Siegchance in diesem Spiel: {p} %',
@@ -259,6 +262,7 @@ const de = {
 };
 
 const fr = {
+  undoWin: 'Annuler',
   alertShort: 'Alerte',
   alertLocked: 'Touchez la page n’importe où pour activer le son (le téléphone exige un toucher après l’ouverture).', alertHelpIos: 'Sur iPhone : gardez la page ouverte et l’écran allumé (il reste allumé pendant l’attente). L’iPhone ne peut pas vibrer depuis un site web, mais il sonne fort et clignote. Pas de son ? Vérifiez le volume.', alertTap: 'Touchez pour fermer',
   oddsTitle: 'Chance de victoire selon les estimations des équipes', oddsMine: 'Votre chance de gagner ce match : {p} %',
@@ -344,6 +348,7 @@ const fr = {
 };
 
 const es = {
+  undoWin: 'Deshacer',
   alertShort: 'Aviso',
   alertLocked: 'Tocad cualquier parte de la página para activar el sonido (el móvil necesita un toque al abrir la página).', alertHelpIos: 'En iPhone: dejad la página abierta y la pantalla encendida (se mantiene encendida mientras esperáis). El iPhone no puede vibrar desde una web, pero pita fuerte y parpadea. ¿No suena? Revisad el volumen.', alertTap: 'Toca para cerrar',
   oddsTitle: 'Probabilidad según las valoraciones de los equipos', oddsMine: 'Vuestra probabilidad de ganar este partido: {p} %',
@@ -429,6 +434,7 @@ const es = {
 };
 
 const ja = {
+  undoWin: '取り消す',
   alertShort: '通知',
   alertLocked: '音を有効にするには、ページのどこかをタップしてください（ページを開いた後にタップが必要です）。', alertHelpIos: 'iPhoneの場合：ページを開いたまま画面をオンにしてください（待っている間はオンのままです）。iPhoneはウェブサイトから振動できませんが、大きな音と点滅で知らせます。鳴らない場合は音量を確認してください。', alertTap: 'タップして閉じる',
   oddsTitle: '各チームの自己評価による勝利確率', oddsMine: 'この試合の勝利確率：{p}%',
@@ -516,6 +522,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  undoWin: 'Whoops, undo that',
   alertShort: 'Hoy',
   alertLocked: 'Give the page a tap anywhere to crank up the sound, mate (the phone needs a poke first).', alertHelpIos: 'On iPhone: keep the page open and the screen on (we keep it awake while you wait). iPhones can’t buzz from a website, but she’ll beep like a galah and flash. No beep? Check the volume, ya drongo.', alertTap: 'Tap to close, legend',
   oddsMine: 'Your odds this game: {p}%. Bit of a punt, eh?',

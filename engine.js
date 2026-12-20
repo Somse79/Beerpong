@@ -295,6 +295,16 @@ export function confirm(s, matchId, teamId, winnerId, rng = Math.random, now = D
   return s;
 }
 
+// Et hold fortryder sit valg af vinder, så længe kampen ikke er afgjort.
+export function unconfirm(s, matchId, teamId) {
+  fix(s);
+  const m = s.matches.find((x) => x.id === matchId) || err('noMatch');
+  if (m.status !== 'playing') err(m.status === 'done' ? 'decided' : 'notStarted');
+  if (teamId !== m.a && teamId !== m.b) err('notYours');
+  const c = { ...m.conf }; delete c[teamId]; m.conf = c; m.disputed = false;
+  return s;
+}
+
 // Finder enheden i næste runde som et hold er sat ind i, og om holdet kan byttes ud dér.
 function swapForward(s, r, oldW, newW) {
   const u = units(s, r + 1).find((x) => x.teams.includes(oldW));

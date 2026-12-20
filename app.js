@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=46';
-import { tournamentId, recoveryHash } from './config.js?v=46';
-import * as E from './engine.js?v=46';
-import { t, lang, setLang, LANGS } from './i18n.js?v=46';
-import qrcode from './qrcode.mjs?v=46';
+import { openStore, INDEX_ID } from './store.js?v=47';
+import { tournamentId, recoveryHash } from './config.js?v=47';
+import * as E from './engine.js?v=47';
+import { t, lang, setLang, LANGS } from './i18n.js?v=47';
+import qrcode from './qrcode.mjs?v=47';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -328,7 +328,7 @@ function teamCard(tm) {
       let ctl;
       if (mine && !m.disputed) {
         ctl = `<p>${t('st.youReported', { w: B(tn(mine)), opp: B(tn(opp)) })}</p>
-          <div class="row"><button data-a="win" data-w="${esc(mine === tm.id ? opp : tm.id)}">${mine === tm.id ? t('fixTheyWon', { opp: tn(opp) }) : esc(t('fixWeWon'))}</button></div>`;
+          <div class="row"><button data-a="undo">↩ ${esc(t('undoWin'))}</button></div>`;
       } else {
         ctl = `${m.disputed ? `<div class="msg err">${esc(t('st.disputed'))}</div>` : theirs ? `<p>${t('st.theyReported', { opp: B(tn(opp)), w: B(tn(theirs)) })}</p>` : `<p>${esc(t('st.howTo'))}</p>`}
           ${winPick(m, tm.id, opp)}`;
@@ -887,6 +887,11 @@ app.addEventListener('click', async (e) => {
     if (tm.codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }
     const m = E.teamStatus(S, tm.id).match;
     await act((s, r) => E.confirm(s, m.id, tm.id, b.dataset.w, r));
+  } else if (a === 'undo') {
+    const tm = myTeam(); if (!tm) return;
+    if (tm.codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }
+    const m = E.teamStatus(S, tm.id).match;
+    await act((s) => E.unconfirm(s, m.id, tm.id));
   } else if (a === 'logout') {
     if (await ask(t('switchQ'), t('switchTxt', { code: me.code }), t('switchTeam'))) { me = null; ls.del(meKey()); }
   } else if (a === 'close') await act((s) => E.setOpen(s, false), t('regClosedMsg'));
