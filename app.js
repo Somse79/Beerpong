@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=60';
-import { tournamentId, recoveryHash } from './config.js?v=60';
-import * as E from './engine.js?v=60';
-import { t, lang, setLang, LANGS } from './i18n.js?v=60';
-import qrcode from './qrcode.mjs?v=60';
+import { openStore, INDEX_ID } from './store.js?v=61';
+import { tournamentId, recoveryHash } from './config.js?v=61';
+import * as E from './engine.js?v=61';
+import { t, lang, setLang, LANGS } from './i18n.js?v=61';
+import qrcode from './qrcode.mjs?v=61';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -542,7 +542,8 @@ function buildSlides() {
   if (S.status === 'running') {
     const tRows = Math.max(1, Math.floor((H - 420) / zoom / 215) - Math.floor(fit / 2));
     // Kun borde med en kamp i gang vises, så der bliver færre slides.
-    const per = tRows * cols, busy = S.matches.filter((m) => m.status === 'playing').map((m) => m.table).sort((a, b) => a - b);
+    // Antal kolonner måles på den viste side, så hver side fyldes helt ud.
+    const per = tRows * (tblCols || cols), busy = S.matches.filter((m) => m.status === 'playing').map((m) => m.table).sort((a, b) => a - b);
     if (!busy.length) out.push({ title: t('tables'), html: progressHTML() });
     for (let i = 0; i < busy.length; i += per) out.push({ title: t('tables'), html: progressHTML() + tablesHTML(true, 1, Infinity, busy.slice(i, i + per)), page: busy.length > per ? `${i / per + 1}/${Math.ceil(busy.length / per)}` : '' });
     const q = S.matches.filter((m) => m.status === 'waiting');
@@ -879,6 +880,7 @@ function idxUpdate(fn) {
 const secState = ls.get('beerpong-sektioner') || {};
 const secOpen = (k, def) => secState[k] ?? def;
 app.addEventListener('click', (e) => { const sm = e.target.closest('.sec>summary'); if (!sm) return; const d = sm.parentElement; setTimeout(() => { secState[d.dataset.k] = d.open; ls.set('beerpong-sektioner', secState); }); });
+let tblCols = 0; // kolonner i bordgitteret på storskærmen, som de faktisk vises
 let holdUntil = 0; // arrangørsiden venter med at tegne, mens en knap viser "Gemt"
 function render() {
   const v = view();
@@ -901,6 +903,8 @@ function render() {
     show.style.minHeight = Math.max(300, innerHeight - (app.getBoundingClientRect().top + scrollY)) + 'px';
     // Passer diaset ikke på skærmen, deles listerne i mindre bidder.
     if (document.documentElement.scrollHeight > innerHeight + 2 && fit < 12) { fit++; return render(); }
+    const g = show.querySelector('.tables.screen');
+    if (g) { const n = getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length; if (n && n !== tblCols && !render.measuring) { tblCols = n; render.measuring = true; try { render(); } finally { render.measuring = false; } return; } }
   }
   for (const [id, val] of Object.entries(keep)) { const e = $(id); if (e && e.type !== 'password') e.value = val; }
   if ($('rCh') && $('rChV')) $('rChV').textContent = $('rCh').value + ' %';
