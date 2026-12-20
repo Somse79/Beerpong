@@ -1,8 +1,8 @@
 // Lager: Firebase Firestore når config.js er udfyldt, ellers demo-tilstand i denne browser.
 // Hvert arrangement er ét dokument i turneringer/{id}. Listen over arrangementer og hvilket der er aktivt
 // ligger i turneringer/_index.
-import { firebaseConfig } from './config.js?v=44';
-import { newState } from './engine.js?v=44';
+import { firebaseConfig } from './config.js?v=45';
+import { newState } from './engine.js?v=45';
 
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 export const INDEX_ID = '_index';
@@ -23,6 +23,7 @@ async function firebaseStore() {
     subscribe(id, cb, onErr) {
       return fs.onSnapshot(ref(id), (snap) => cb(snap.exists() ? snap.data().state : null), onErr);
     },
+    async fetch(id) { const snap = await fs.getDocFromServer(ref(id)); return snap.exists() ? snap.data().state : null; },
     // fn får en kopi af tilstanden og ændrer den. Køres som transaktion, så samtidige klik ikke overskriver hinanden.
     async update(id, fn, init = newState) {
       return fs.runTransaction(db, async (tx) => {
@@ -45,6 +46,7 @@ function localStore() {
   addEventListener('storage', (e) => subs.forEach((x) => { if (e.key === KEY(x.id)) x.cb(read(x.id)); }));
   return {
     mode: 'demo',
+    async fetch(id) { return read(id); },
     subscribe(id, cb) { const x = { id, cb }; subs.add(x); setTimeout(() => cb(read(id))); return () => subs.delete(x); },
     async update(id, fn, init = newState) {
       const s = read(id) ?? init();

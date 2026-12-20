@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=44';
-import { tournamentId, recoveryHash } from './config.js?v=44';
-import * as E from './engine.js?v=44';
-import { t, lang, setLang, LANGS } from './i18n.js?v=44';
-import qrcode from './qrcode.mjs?v=44';
+import { openStore, INDEX_ID } from './store.js?v=45';
+import { tournamentId, recoveryHash } from './config.js?v=45';
+import * as E from './engine.js?v=45';
+import { t, lang, setLang, LANGS } from './i18n.js?v=45';
+import qrcode from './qrcode.mjs?v=45';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -180,28 +180,47 @@ function groupNote(g, id) {
 }
 
 /* ---------- Besked når holdet får et bord ---------- */
-let alertOn = !!ls.get('beerpong-besked'), lastTableKey = null, wakeLock = null, audioCtx = null;
+// Alarmen styres af tilstanden, ikke af én enkelt opdatering: så længe holdet har fået et bord, som ingen
+// har trykket væk, vises den blinkende skærm og lyden spiller. Det virker også efter genindlæsning,
+// efter skift fra en anden app, og hvis en opdatering kom mens siden lå i baggrunden.
+let alertOn = !!ls.get('beerpong-besked'), wakeLock = null, audioCtx = null, audioReady = false;
+const ACK = 'beerpong-bord-set';
 const swReg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
-let audioReady = false;
-function audio() {
-  // iPhone: 'playback' gør at lyden spiller selvom lydløs-knappen er slået til
-  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
-  audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
+// Alarmlyden laves som en WAV-fil i browseren. Et <audio>-element spiller også, når iPhone står på lydløs
+// (Web Audio gør ikke), og når det først er startet med et tryk, må siden starte det igen senere.
+const alarmUrl = (() => {
+  const rate = 22050, len = Math.round(rate * 1.6), data = new Int16Array(len);
+  [[0, 880], [0.18, 1175], [0.36, 1568], [0.54, 2093], [0.8, 1568], [0.98, 2093]].forEach(([st, f]) => {
+    const s0 = Math.round(st * rate), n = Math.round(0.15 * rate);
+    for (let i = 0; i < n; i++) {
+      const tt = i / rate, env = Math.min(1, i / 200, (n - i) / 200);
+      const v = Math.sin(2 * Math.PI * f * tt) + 0.5 * Math.sin(6 * Math.PI * f * tt) + 0.3 * Math.sin(10 * Math.PI * f * tt);
+      data[s0 + i] = Math.max(-1, Math.min(1, v * 0.62)) * 32767 * env;
+    }
+  });
+  const buf = new ArrayBuffer(44 + len * 2), dv = new DataView(buf), w = (o, str) => [...str].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 2, true);
+  new Int16Array(buf, 44).set(data);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+})();
+const alarmEl = new Audio(); alarmEl.src = alarmUrl; alarmEl.loop = true; alarmEl.preload = 'auto'; alarmEl.setAttribute('playsinline', '');
+function audioSession() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {} }
 function unlockAudio() {
-  // Skal ske i et tryk: iOS starter først lyd efter en berøring på siden (også efter genindlæsning)
-  if (!alertOn || audioReady) return;
+  // Skal ske i et tryk: telefonen tillader først lyd efter en berøring på siden (også efter genindlæsning).
+  if (!alertOn || audioReady || document.getElementById('bigalert')) return;
+  audioSession();
   try {
-    const c = audio(), b = c.createBuffer(1, 1, 22050), src = c.createBufferSource();
-    src.buffer = b; src.connect(c.destination); src.start(0);
-    c.resume().then(() => { if (c.state === 'running' && !audioReady) { audioReady = true; document.getElementById('audiolock')?.remove(); } });
+    alarmEl.muted = true;
+    alarmEl.play().then(() => { if (document.getElementById('bigalert')) return; alarmEl.pause(); alarmEl.currentTime = 0; alarmEl.muted = false; audioReady = true; document.getElementById('audiolock')?.remove(); }).catch(() => { alarmEl.muted = false; });
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume();
   } catch {}
 }
 ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { unlockAudio(); keepAwake(); }, { capture: true, passive: true }));
 function beep(times = 1) {
+  // Reserve, hvis <audio> ikke må spille: Web Audio-bip.
   try {
-    const c = audio(); c.resume();
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); const c = audioCtx; c.resume();
     for (let k = 0; k < times; k++) [0, 0.2, 0.4, 0.6].forEach((d, i) => {
       const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + k * 1.1 + d;
       o.frequency.value = [880, 1175, 1568, 2093][i]; o.type = 'square';
@@ -210,40 +229,60 @@ function beep(times = 1) {
     });
   } catch {}
 }
-let bigAlertTimer = null;
-function showBigAlert(title, body) {
-  document.getElementById('bigalert')?.remove();
-  const d = document.createElement('div'); d.id = 'bigalert'; d.setAttribute('role', 'alertdialog');
+let alarmStop = 0, alarmTimer = null;
+function soundAlarm() {
+  if (document.visibilityState !== 'visible') return;
+  audioSession();
+  alarmStop = Date.now() + 60000; // lyden kører i op til et minut, eller til nogen trykker
+  alarmEl.muted = false; alarmEl.loop = true;
+  alarmEl.play().catch(() => { audioReady = false; beep(6); });
+  try { navigator.vibrate?.([500, 200, 500, 200, 500, 200, 500]); } catch {}
+  clearInterval(alarmTimer);
+  alarmTimer = setInterval(() => {
+    if (!document.getElementById('bigalert') || Date.now() > alarmStop) { stopAlarm(); return; }
+    if (alarmEl.paused) beep(2);
+    try { navigator.vibrate?.([500, 200, 500]); } catch {}
+  }, 3000);
+}
+function stopAlarm() { clearInterval(alarmTimer); alarmTimer = null; try { alarmEl.pause(); alarmEl.currentTime = 0; } catch {} }
+let titleTimer = null, baseTitle = document.title;
+function showBigAlert(key, title, body) {
+  let d = document.getElementById('bigalert');
+  if (d?.dataset.k === key) return false;
+  d?.remove();
+  d = document.createElement('div'); d.id = 'bigalert'; d.dataset.k = key; d.setAttribute('role', 'alertdialog');
   d.innerHTML = `<div><b>${esc(title)}</b><span>${esc(body)}</span><small>${esc(t('alertTap'))}</small></div>`;
-  const oldTitle = document.title; let n = 0;
-  const close = () => { d.remove(); clearInterval(bigAlertTimer); bigAlertTimer = null; document.title = oldTitle; };
-  d.addEventListener('click', close);
+  d.addEventListener('click', () => { ls.set(ACK, key); hideBigAlert(); });
   document.body.append(d);
-  clearInterval(bigAlertTimer);
-  // Bip igen hvert 4. sekund i op til et minut, indtil nogen trykker
-  bigAlertTimer = setInterval(() => { document.title = ++n % 2 ? '🔔 ' + title : oldTitle; if (n % 8 === 0) { beep(3); try { navigator.vibrate?.([400, 150, 400, 150, 400]); } catch {} } if (n > 120) close(); }, 500);
+  let n = 0; clearInterval(titleTimer);
+  titleTimer = setInterval(() => { document.title = ++n % 2 ? '🔔 ' + title : baseTitle; }, 700);
+  return true;
+}
+function hideBigAlert() {
+  document.getElementById('bigalert')?.remove(); stopAlarm();
+  clearInterval(titleTimer); titleTimer = null; document.title = baseTitle;
 }
 async function keepAwake() {
   const st = myTeam() && E.teamStatus(S, myTeam().id).kind;
-  const want = alertOn && view() === 'hold' && ['registered', 'waiting', 'won', 'bye'].includes(st) && document.visibilityState === 'visible';
+  const want = alertOn && view() === 'hold' && ['registered', 'waiting', 'won', 'bye', 'playing'].includes(st) && document.visibilityState === 'visible';
   try {
     if (want && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
     else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch { wakeLock = null; }
 }
-document.addEventListener('visibilitychange', keepAwake);
-async function checkMyTable() {
-  const tm = myTeam();
-  if (!tm || !S) { lastTableKey = null; return; }
-  if (tm.id !== checkMyTable.id) { checkMyTable.id = tm.id; lastTableKey = null; }
+const curTableKey = () => {
+  const tm = myTeam(); if (!tm || !S) return null;
   const st = E.teamStatus(S, tm.id);
-  const key = st.kind === 'playing' ? st.match.id + ':' + st.match.table : null;
-  if (key && lastTableKey !== null && key !== lastTableKey && alertOn) {
-    const m = st.match, opp = E.teamName(S, m.a === tm.id ? m.b : m.a);
-    beep(6);
-    try { navigator.vibrate?.([400, 150, 400, 150, 400]); } catch {}
-    const title = t('alertTitle', { n: m.table }), body = t('alertBody', { opp });
-    showBigAlert(title, body);
+  return st.kind === 'playing' && st.match.table ? tm.id + ':' + st.match.id + ':' + st.match.table : null;
+};
+async function checkMyTable() {
+  const tm = myTeam(), key = curTableKey();
+  if (!alertOn || !key || ls.get(ACK) === key || view() !== 'hold') { if (document.getElementById('bigalert') && document.getElementById('bigalert').dataset.k !== key) hideBigAlert(); keepAwake(); return; }
+  const m = E.teamStatus(S, tm.id).match, opp = E.teamName(S, m.a === tm.id ? m.b : m.a);
+  const title = t('alertTitle', { n: m.table }), body = t('alertBody', { opp });
+  const fresh = showBigAlert(key, title, body);
+  if (fresh || !alarmTimer) soundAlarm();
+  if (fresh) {
     try {
       if ('Notification' in window && Notification.permission === 'granted') {
         const reg = await swReg;
@@ -252,9 +291,22 @@ async function checkMyTable() {
       }
     } catch {}
   }
-  lastTableKey = key ?? '';
   keepAwake();
 }
+// Når man kommer tilbage fra en anden app: hent den nyeste tilstand fra serveren og tjek igen.
+async function refreshNow() {
+  if (!store?.fetch || !TID) return checkMyTable();
+  try { const s = await store.fetch(TID); if (s) { S = s; render(); } } catch {}
+  checkMyTable();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshNow(); else stopAlarm(); keepAwake(); });
+addEventListener('pageshow', (e) => { if (e.persisted) refreshNow(); });
+// Sikkerhedsnet, hvis forbindelsen er gået i stå: tjek serveren hvert 20. sekund, mens holdet venter med besked slået til.
+setInterval(() => {
+  if (!alertOn || view() !== 'hold' || document.visibilityState !== 'visible' || !myTeam()) return;
+  const st = E.teamStatus(S, myTeam().id).kind;
+  if (['waiting', 'won', 'bye', 'registered'].includes(st)) refreshNow();
+}, 20000);
 
 function teamCard(tm) {
   const st = E.teamStatus(S, tm.id);
@@ -867,7 +919,10 @@ app.addEventListener('click', async (e) => {
   else if (a === 'alert') {
     alertOn = !alertOn; ls.set('beerpong-besked', alertOn);
     if (alertOn) {
-      audioReady = false; unlockAudio(); beep(); // lås lyden op, mens brugeren trykker
+      // Lås lyden op mens brugeren trykker, og spil et kort prøvebip, så man kan høre at det virker
+      audioSession(); alarmEl.muted = false; alarmEl.currentTime = 0;
+      alarmEl.play().then(() => { audioReady = true; document.getElementById('audiolock')?.remove(); setTimeout(() => { if (!document.getElementById('bigalert')) { alarmEl.pause(); alarmEl.currentTime = 0; } }, 750); }).catch(() => { audioReady = false; beep(); });
+      const k = curTableKey(); if (k) ls.set(ACK, k); // et bord, man allerede har, skal ikke give alarm
       try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch {}
       flash = { text: t('alertReady') };
     }
