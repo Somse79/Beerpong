@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=57';
-import { tournamentId, recoveryHash } from './config.js?v=57';
-import * as E from './engine.js?v=57';
-import { t, lang, setLang, LANGS } from './i18n.js?v=57';
-import qrcode from './qrcode.mjs?v=57';
+import { openStore, INDEX_ID } from './store.js?v=58';
+import { tournamentId, recoveryHash } from './config.js?v=58';
+import * as E from './engine.js?v=58';
+import { t, lang, setLang, LANGS } from './i18n.js?v=58';
+import qrcode from './qrcode.mjs?v=58';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -35,7 +35,37 @@ function makeCode() {
   return [...r].map((x) => abc[x % abc.length]).join('');
 }
 const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const view = () => (['hold', 'skaerm', 'admin'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'hold');
+// Adresser: #hold, #skaerm, #admin viser det aktive arrangement. #<navn>, #<navn>/skaerm og #<navn>/admin viser altid det navngivne.
+const VIEWS = ['hold', 'skaerm', 'admin'];
+function route() {
+  const p = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
+  if (!p.length || VIEWS.includes(p[0])) return { slug: null, v: p[0] || 'hold' };
+  return { slug: p[0].toLowerCase(), v: VIEWS.includes(p[1]) ? p[1] : 'hold' };
+}
+const view = () => route().v;
+// Arrangementsnavn → del af adressen: små bogstaver, æøå → ae/oe/aa, kun a-z, 0-9 og bindestreg.
+function slugify(name) {
+  const x = String(name || '').toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return x || 'beerpong';
+}
+const slugOf = (e) => e.slug || slugify(e.id === TID && S?.name ? S.name : e.name);
+// Et ledigt navn til adressen (to arrangementer må ikke dele det).
+function uniqueSlug(name, id) {
+  const taken = new Set(); for (const e of events()) if (e.id !== id) { taken.add(slugOf(e)); (e.slugs || []).forEach((x) => taken.add(x)); }
+  const base = slugify(name); let x = base, k = 2; while (taken.has(x) || VIEWS.includes(x)) x = base + '-' + k++;
+  return x;
+}
+// Hvilket arrangement adressen peger på: et navn (også et tidligere navn), ellers det aktive.
+function wantedEvent() {
+  const { slug } = route(), act = IDX?.active || BASE;
+  if (!slug) return act;
+  const e = events().find((x) => slugOf(x) === slug) || events().find((x) => (x.slugs || []).includes(slug));
+  return e ? e.id : act;
+}
+const curSlug = () => { const e = events().find((x) => x.id === TID); return e ? slugOf(e) : slugify(S?.name); };
+const regLink = () => location.href.split('#')[0] + '#' + curSlug();
+// Skift til et andet arrangement i adressen, hvis adressen indeholder et navn.
+function goSlug(slug) { const r = route(); if (r.slug) location.hash = slug + (r.v === 'hold' ? '' : '/' + r.v); }
 const isAdmin = () => S?.pinHash && ss.get(ADMIN_KEY) === S.pinHash;
 const myTeam = () => (me && S?.teams.find((t) => t.id === me.id)) || null;
 const mins = (t) => (t ? Math.max(0, Math.floor((Date.now() - t) / 60000)) : 0);
@@ -495,7 +525,7 @@ function buildSlides() {
   const rows = Math.max(2, Math.floor((H - 300) / zoom / 64) - fit); // rækker pr. liste
   const cols = Math.max(1, Math.floor((Math.min(W, 1240 / Math.min(zoom, 1)) - 32 - (S.status === 'open' ? Math.min(Math.max(130, H * 0.22), 260) + 56 : 0)) / zoom / 300));
   const out = [];
-  const link = location.href.split('#')[0] + '#hold';
+  const link = regLink();
   const add = (title, html, list) => list.forEach((part, i) => out.push({ title, html: html(part), page: list.length > 1 ? `${i + 1}/${list.length}` : '' }));
   if (S.status === 'open' || S.status === 'closed') {
     if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid tgrid">${part.map((x) => `<li>${teamTile(x.id)}</li>`).join('')}</ul>`, pages(S.teams, Math.max(2, Math.floor((Math.min(W, 1240 / Math.min(zoom, 1)) - 32 - (S.status === 'open' ? Math.min(Math.max(130, H * 0.22), 260) + 56 : 0)) / zoom / 200)) * Math.max(1, Math.floor((H - 260) / zoom / 210) - fit)));
@@ -540,7 +570,7 @@ function screenView() {
     <div class="sbody wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="zin" style="zoom:${zoom}"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div></div>
     <div class="sbar wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><span class="zoomc"><button data-a="zOut" aria-label="${esc(t('smaller'))}" title="${esc(t('smaller'))}" ${zoom <= 0.5 ? 'disabled' : ''}>A−</button><span class="mute">${Math.round(zoom * 100)}%</span><button data-a="zIn" aria-label="${esc(t('bigger'))}" title="${esc(t('bigger'))}" ${zoom >= 1.5 ? 'disabled' : ''}>A+</button></span><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
-    ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
+    ${S.status === 'open' ? `<div class="qr">${qrSVG(regLink())}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
     ${ann && Date.now() - annStart < annIntro ? introHTML() : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div>${tile(ann.wid, 'xl')}<div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
 }
@@ -749,7 +779,7 @@ function adminView() {
         <div class="grow"><label for="rcNew">${esc(t('pinNew'))}</label><input id="rcNew" type="password" minlength="4" required autocomplete="new-password"></div>
         <button>${esc(t('pinChange'))}</button></form></details>` : ''}</div></div></div>`;
   }
-  const link = location.href.split('#')[0] + '#hold';
+  const link = regLink();
   const pre = S.status === 'open' || S.status === 'closed';
   const statusTxt = S.status === 'running' ? t('s.running', { r: rn(S.round) }) : t('s.' + S.status);
   const live = S.matches.filter((m) => m.status !== 'done').sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing') ? -1 : 1));
@@ -783,7 +813,8 @@ function adminView() {
     <div class="row" style="margin-top:14px"><span class="grow">${esc(t('regLink'))} <b style="overflow-wrap:anywhere">${esc(link)}</b></span><button data-a="copy">${esc(t('copyLink'))}</button></div>
   </div></div></div>
   <section><div class="wrap"><details class="sec" data-k="events"${secOpen('events', false) ? ' open' : ''}><summary><h2>${esc(t('events'))}</h2></summary><p class="mute">${esc(t('eventsHelp'))}</p>
-    <ul class="teams">${events().map((e) => `<li><span class="grow">${e.id === TID ? `<b>${esc(S.name)}</b> <span class="tag live">${esc(t('evActive'))}</span>` : esc(e.name)}</span>${e.id === TID ? '' : `<button data-a="evGo" data-e="${esc(e.id)}">${esc(t('evSwitch'))}</button><button data-a="evDel" data-e="${esc(e.id)}">${esc(t('remove'))}</button>`}</li>`).join('')}</ul>
+    <ul class="teams">${events().map((e) => { const act = e.id === (IDX?.active || BASE), lk = '#' + slugOf(e);
+      return `<li><span class="grow">${e.id === TID ? `<b>${esc(S.name)}</b>` : esc(e.name)}${act ? ` <span class="tag live">${esc(t('evActive'))}</span>` : ''}<br><a class="mute" style="font-size:14px" href="${esc(lk)}/admin">${esc(lk)}</a></span>${act ? '' : `<button data-a="evGo" data-e="${esc(e.id)}">${esc(t(e.id === TID ? 'evMakeActive' : 'evSwitch'))}</button>`}${act || e.id === TID ? '' : `<button data-a="evDel" data-e="${esc(e.id)}">${esc(t('remove'))}</button>`}</li>`; }).join('')}</ul>
     <button data-a="evNew" style="margin-top:12px">${esc(t('evNew'))}</button></details></div></section>
   ${S.status === 'running' ? `<section><div class="wrap"><details class="sec" data-k="matches"${secOpen('matches', true) ? ' open' : ''}><summary><h2>${esc(t('matches'))}</h2></summary><p class="mute">${esc(t('matchesHelp'))}</p>
     ${[...new Set(live.map((m) => m.round))].sort((a, b) => a - b).map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${live.filter((m) => m.round === r).sort((a, b) => (b.disputed - a.disputed) || ((a.status === 'playing' ? 0 : 1) - (b.status === 'playing' ? 0 : 1)) || ((a.table ?? 99) - (b.table ?? 99))).map((m) => mrow(m)).join('')}</ul>`).join('') || `<p class="mute">${esc(t('noQueue'))}</p>`}</details></div></section>` : ''}
@@ -809,7 +840,8 @@ function adminView() {
 
 function chrome() {
   document.documentElement.lang = lang() === 'au' ? 'en-AU' : lang();
-  for (const a of document.querySelectorAll('nav a')) a.textContent = t('nav.' + a.dataset.v);
+  const sl = route().slug;
+  for (const a of document.querySelectorAll('nav a')) { a.textContent = t('nav.' + a.dataset.v); a.href = '#' + (sl ? sl + (a.dataset.v === 'hold' ? '' : '/' + a.dataset.v) : a.dataset.v); }
   $('demo').textContent = t('demo');
   // Menuerne øverst kan kun ses af en arrangør, der er logget ind.
   const adm = !!isAdmin();
@@ -939,7 +971,11 @@ app.addEventListener('submit', async (e) => {
     }
   } else if (f === 'nameF') {
     const name = $('aName').value.trim();
-    if (name && await act((s) => { s.name = name; return s; }, t('nameSaved'))) await idxUpdate((x) => { const e = x.list.find((y) => y.id === TID); if (e) e.name = name; });
+    if (name && await act((s) => { s.name = name; return s; }, t('nameSaved'))) {
+      const old = curSlug(), ns = uniqueSlug(name, TID);
+      await idxUpdate((x) => { const e = x.list.find((y) => y.id === TID); if (e) { e.name = name; if (ns !== old) { e.slugs = [...new Set([...(e.slugs || []), old])].filter((z) => z !== ns); } e.slug = ns; } });
+      if (route().slug && ns !== old) goSlug(ns);
+    }
   } else if (f === 'testF') {
     const n = Math.floor(Number($('tTeams').value)), tb = Math.floor(Number($('tTables').value));
     if (!(n >= 2 && n <= 200) || !(tb >= 1 && tb <= 50)) { flash = { text: t('testBad'), err: true }; return render(); }
@@ -1037,7 +1073,7 @@ app.addEventListener('click', async (e) => {
     if (await ask(t('startQ'), t('startTxt', { n: S.teams.length, tables: S.tables }), t('startBtn'))) await act((s, r) => E.start(s, r), t('started'));
   } else if (a === 'tbl') await act((s) => E.setTables(s, s.tables + Number(b.dataset.d)));
   else if (a === 'copy') {
-    try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#hold'); flash = { text: t('copied') }; } catch { flash = { text: t('copyFail'), err: true }; }
+    try { await navigator.clipboard.writeText(regLink()); flash = { text: t('copied') }; } catch { flash = { text: t('copyFail'), err: true }; }
   } else if (a === 'setw') {
     // Vis "Gemt" på knappen i 1 sekund, før kampen forsvinder fra listen.
     b.closest('li')?.querySelectorAll('button').forEach((x) => { x.disabled = true; });
@@ -1071,14 +1107,16 @@ app.addEventListener('click', async (e) => {
       const id = 'e' + Date.now().toString(36), base = S;
       try {
         await store.update(id, () => { const n = E.newState(name.slice(0, 60)); n.pinHash = base.pinHash; n.tables = base.tables; n.early = !!base.early; n.theme = base.theme || "classic"; return n; });
-        await idxUpdate((x) => { x.list.push({ id, name: name.slice(0, 60), createdAt: Date.now() }); x.active = id; });
+        const slug = uniqueSlug(name.slice(0, 60), id);
+        await idxUpdate((x) => { x.list.push({ id, name: name.slice(0, 60), slug, createdAt: Date.now() }); x.active = id; });
+        goSlug(slug);
         flash = { text: t('evCreated', { x: name }) };
       } catch (e) { flash = { text: errText(e), err: true }; }
     }
   } else if (a === 'evGo') {
     const e = events().find((x) => x.id === b.dataset.e);
     if (e && await ask(t('evSwitchQ', { x: e.name }), t('evSwitchTxt'), t('evSwitch'))) {
-      try { await idxUpdate((x) => { x.active = e.id; }); flash = { text: t('evSwitched', { x: e.name }) }; } catch (er) { flash = { text: errText(er), err: true }; }
+      try { await idxUpdate((x) => { x.active = e.id; }); goSlug(slugOf(e)); flash = { text: t('evSwitched', { x: e.name }) }; } catch (er) { flash = { text: errText(er), err: true }; }
     }
   } else if (a === 'evDel') {
     const e = events().find((x) => x.id === b.dataset.e);
@@ -1090,7 +1128,7 @@ app.addEventListener('click', async (e) => {
 });
 
 $('lang').addEventListener('change', (e) => { setLang(e.target.value); render(); });
-addEventListener('hashchange', () => { flash = null; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { flash = null; if (store && IDX !== undefined) { const a = wantedEvent(); if (a !== TID) openEvent(a); } render(); scrollTo(0, 0); });
 setInterval(() => { if (view() !== 'admin' && !document.activeElement?.matches('input,select')) render(); }, 30000);
 
 {
@@ -1098,7 +1136,7 @@ setInterval(() => { if (view() !== 'admin' && !document.activeElement?.matches('
   try {
     store = await openStore();
     $('demo').hidden = store.mode !== 'demo';
-    store.subscribe(INDEX_ID, (x) => { IDX = x; const a = x?.active || BASE; if (a !== TID || !unsubDoc) openEvent(a); else render(); }, loadErr);
+    store.subscribe(INDEX_ID, (x) => { IDX = x; const a = wantedEvent(); if (a !== TID || !unsubDoc) openEvent(a); else render(); }, loadErr);
   } catch (e) {
     app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`;
   }

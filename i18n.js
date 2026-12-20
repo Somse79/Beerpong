@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  evMakeActive: 'Gør aktiv',
   testPics: 'Laver testbilleder …',
   chRank: 'Vinderchancer',
   maxChars: 'Maks. {n} tegn',
@@ -25,7 +26,7 @@ const da = {
   scanQr: 'Scan og tilmeld jer',
   forgot: 'Glemt koden?', forgotHelp: 'Med gendannelseskoden kan du vælge en ny arrangørkode til alle arrangementer.', rcCode: 'Gendannelseskode', rcWrong: 'Forkert gendannelseskode.',
   pinTitle: 'Arrangørkode', pinHelp: 'Koden gælder for alle arrangementer. Andre, der er logget ind som arrangør, skal bruge den nye kode næste gang.', pinOld: 'Nuværende kode', pinNew: 'Ny kode (mindst 4 tegn)', pinChange: 'Skift kode', pinChanged: 'Arrangørkoden er skiftet.',
-  events: 'Arrangementer', eventsHelp: 'Tilmeldingslinket, holdsiden og storskærmen viser altid det aktive arrangement.', evActive: 'Aktiv', evSwitch: 'Skift til', evNew: '+ Nyt arrangement', evNewQ: 'Nyt arrangement', evNewTxt: 'Det nye arrangement starter med åben tilmelding og bliver aktivt med det samme. Det nuværende gemmes, så du kan skifte tilbage.', evCreate: 'Opret', evCreated: '{x} er oprettet og er nu aktivt.', evSwitchQ: 'Skift til {x}?', evSwitchTxt: 'Tilmeldingslinket, holdsiden og storskærmen skifter med det samme for alle.', evSwitched: 'Skiftet til {x}.', evDelQ: 'Slet {x}?', evDelTxt: 'Arrangementet med alle hold og kampe slettes. Det kan ikke fortrydes.', evDeleted: '{x} er slettet.',
+  events: 'Arrangementer', eventsHelp: 'Hvert arrangement har sit eget link med navnet, fx …#unicon22 (holdside), …#unicon22/skaerm og …#unicon22/admin. Det viser altid netop det arrangement, også efter omdøbning. Links uden navn (#hold, #skaerm) viser det aktive arrangement.', evActive: 'Aktiv', evSwitch: 'Skift til', evNew: '+ Nyt arrangement', evNewQ: 'Nyt arrangement', evNewTxt: 'Det nye arrangement starter med åben tilmelding og bliver aktivt med det samme. Det nuværende gemmes, så du kan skifte tilbage.', evCreate: 'Opret', evCreated: '{x} er oprettet og er nu aktivt.', evSwitchQ: 'Skift til {x}?', evSwitchTxt: 'Tilmeldingslinket, holdsiden og storskærmen skifter med det samme for alle.', evSwitched: 'Skiftet til {x}.', evDelQ: 'Slet {x}?', evDelTxt: 'Arrangementet med alle hold og kampe slettes. Det kan ikke fortrydes.', evDeleted: '{x} er slettet.',
   qrOne: 'Kun én tilmelding pr. hold',
   latest: 'Seneste resultater', beat: '{w} slog {l}', beatShort: 'slog {l}', result: 'Resultat', pause: 'Pause', play: 'Afspil', prev: 'Forrige', next: 'Næste', fullscreen: 'Fuld skærm',
   'rn.playoff': 'Playoff',
@@ -95,6 +96,7 @@ const da = {
 };
 
 const en = {
+  evMakeActive: 'Make active',
   testPics: 'Making test photos …',
   chRank: 'Winning chances',
   maxChars: 'Max {n} characters',
@@ -116,7 +118,7 @@ const en = {
   scanQr: 'Scan to register',
   forgot: 'Forgot the code?', forgotHelp: 'With the recovery code you can choose a new organizer code for all events.', rcCode: 'Recovery code', rcWrong: 'Wrong recovery code.',
   pinTitle: 'Organizer code', pinHelp: 'The code applies to all events. Others logged in as organizer will need the new code next time.', pinOld: 'Current code', pinNew: 'New code (at least 4 characters)', pinChange: 'Change code', pinChanged: 'The organizer code was changed.',
-  events: 'Events', eventsHelp: 'The registration link, team page and big screen always show the active event.', evActive: 'Active', evSwitch: 'Switch to', evNew: '+ New event', evNewQ: 'New event', evNewTxt: 'The new event starts with registration open and becomes active right away. The current one is kept, so you can switch back.', evCreate: 'Create', evCreated: '{x} was created and is now active.', evSwitchQ: 'Switch to {x}?', evSwitchTxt: 'The registration link, team page and big screen switch right away for everyone.', evSwitched: 'Switched to {x}.', evDelQ: 'Delete {x}?', evDelTxt: 'The event and all its teams and games are deleted. This cannot be undone.', evDeleted: '{x} was deleted.',
+  events: 'Events', eventsHelp: 'Each event has its own link with its name, e.g. …#unicon22 (team page), …#unicon22/skaerm and …#unicon22/admin. It always shows that event, even after a rename. Links without a name (#hold, #skaerm) show the active event.', evActive: 'Active', evSwitch: 'Switch to', evNew: '+ New event', evNewQ: 'New event', evNewTxt: 'The new event starts with registration open and becomes active right away. The current one is kept, so you can switch back.', evCreate: 'Create', evCreated: '{x} was created and is now active.', evSwitchQ: 'Switch to {x}?', evSwitchTxt: 'The registration link, team page and big screen switch right away for everyone.', evSwitched: 'Switched to {x}.', evDelQ: 'Delete {x}?', evDelTxt: 'The event and all its teams and games are deleted. This cannot be undone.', evDeleted: '{x} was deleted.',
   qrOne: 'Only one registration per team',
   latest: 'Latest results', beat: '{w} beat {l}', beatShort: 'beat {l}', result: 'Result', pause: 'Pause', play: 'Play', prev: 'Previous', next: 'Next', fullscreen: 'Full screen',
   'rn.playoff': 'Playoff',
@@ -186,6 +188,7 @@ const en = {
 };
 
 const de = {
+  evMakeActive: 'Aktiv setzen',
   testPics: 'Testfotos werden erstellt …',
   chRank: 'Siegchancen',
   maxChars: 'Max. {n} Zeichen',
@@ -207,7 +210,7 @@ const de = {
   scanQr: 'Scannen und anmelden',
   forgot: 'Code vergessen?', forgotHelp: 'Mit dem Wiederherstellungscode kannst du einen neuen Veranstalter-Code für alle Veranstaltungen wählen.', rcCode: 'Wiederherstellungscode', rcWrong: 'Falscher Wiederherstellungscode.',
   pinTitle: 'Veranstalter-Code', pinHelp: 'Der Code gilt für alle Veranstaltungen. Andere Veranstalter brauchen beim nächsten Mal den neuen Code.', pinOld: 'Aktueller Code', pinNew: 'Neuer Code (mindestens 4 Zeichen)', pinChange: 'Code ändern', pinChanged: 'Der Veranstalter-Code wurde geändert.',
-  events: 'Veranstaltungen', eventsHelp: 'Anmeldelink, Teamseite und Großbildschirm zeigen immer die aktive Veranstaltung.', evActive: 'Aktiv', evSwitch: 'Wechseln', evNew: '+ Neue Veranstaltung', evNewQ: 'Neue Veranstaltung', evNewTxt: 'Die neue Veranstaltung beginnt mit offener Anmeldung und ist sofort aktiv. Die aktuelle bleibt gespeichert, du kannst zurückwechseln.', evCreate: 'Erstellen', evCreated: '{x} wurde erstellt und ist jetzt aktiv.', evSwitchQ: 'Zu {x} wechseln?', evSwitchTxt: 'Anmeldelink, Teamseite und Großbildschirm wechseln sofort für alle.', evSwitched: 'Zu {x} gewechselt.', evDelQ: '{x} löschen?', evDelTxt: 'Die Veranstaltung mit allen Teams und Spielen wird gelöscht. Das kann nicht rückgängig gemacht werden.', evDeleted: '{x} wurde gelöscht.',
+  events: 'Veranstaltungen', eventsHelp: 'Jede Veranstaltung hat einen eigenen Link mit ihrem Namen, z. B. …#unicon22 (Teamseite), …#unicon22/skaerm und …#unicon22/admin. Er zeigt immer genau diese Veranstaltung, auch nach Umbenennung. Links ohne Namen (#hold, #skaerm) zeigen die aktive Veranstaltung.', evActive: 'Aktiv', evSwitch: 'Wechseln', evNew: '+ Neue Veranstaltung', evNewQ: 'Neue Veranstaltung', evNewTxt: 'Die neue Veranstaltung beginnt mit offener Anmeldung und ist sofort aktiv. Die aktuelle bleibt gespeichert, du kannst zurückwechseln.', evCreate: 'Erstellen', evCreated: '{x} wurde erstellt und ist jetzt aktiv.', evSwitchQ: 'Zu {x} wechseln?', evSwitchTxt: 'Anmeldelink, Teamseite und Großbildschirm wechseln sofort für alle.', evSwitched: 'Zu {x} gewechselt.', evDelQ: '{x} löschen?', evDelTxt: 'Die Veranstaltung mit allen Teams und Spielen wird gelöscht. Das kann nicht rückgängig gemacht werden.', evDeleted: '{x} wurde gelöscht.',
   qrOne: 'Nur eine Anmeldung pro Team',
   latest: 'Neueste Ergebnisse', beat: '{w} schlägt {l}', beatShort: 'schlägt {l}', result: 'Ergebnis', pause: 'Pause', play: 'Abspielen', prev: 'Zurück', next: 'Weiter', fullscreen: 'Vollbild',
   'rn.playoff': 'Playoff',
@@ -277,6 +280,7 @@ const de = {
 };
 
 const fr = {
+  evMakeActive: 'Rendre actif',
   testPics: 'Création des photos de test …',
   chRank: 'Chances de victoire',
   maxChars: '{n} caractères max.',
@@ -298,7 +302,7 @@ const fr = {
   scanQr: 'Scannez pour vous inscrire',
   forgot: 'Code oublié ?', forgotHelp: 'Avec le code de récupération, vous pouvez choisir un nouveau code organisateur pour tous les événements.', rcCode: 'Code de récupération', rcWrong: 'Code de récupération incorrect.',
   pinTitle: 'Code organisateur', pinHelp: 'Le code vaut pour tous les événements. Les autres organisateurs connectés devront utiliser le nouveau code la prochaine fois.', pinOld: 'Code actuel', pinNew: 'Nouveau code (au moins 4 caractères)', pinChange: 'Changer le code', pinChanged: 'Le code organisateur a été changé.',
-  events: 'Événements', eventsHelp: 'Le lien d’inscription, la page équipe et le grand écran affichent toujours l’événement actif.', evActive: 'Actif', evSwitch: 'Basculer', evNew: '+ Nouvel événement', evNewQ: 'Nouvel événement', evNewTxt: 'Le nouvel événement démarre avec les inscriptions ouvertes et devient actif tout de suite. L’actuel est conservé, vous pouvez y revenir.', evCreate: 'Créer', evCreated: '{x} est créé et maintenant actif.', evSwitchQ: 'Basculer vers {x} ?', evSwitchTxt: 'Le lien d’inscription, la page équipe et le grand écran changent tout de suite pour tout le monde.', evSwitched: 'Basculé vers {x}.', evDelQ: 'Supprimer {x} ?', evDelTxt: 'L’événement avec toutes ses équipes et matchs est supprimé. Action irréversible.', evDeleted: '{x} est supprimé.',
+  events: 'Événements', eventsHelp: 'Chaque événement a son propre lien avec son nom, p. ex. …#unicon22 (page équipe), …#unicon22/skaerm et …#unicon22/admin. Il affiche toujours cet événement, même après un changement de nom. Les liens sans nom (#hold, #skaerm) affichent l’événement actif.', evActive: 'Actif', evSwitch: 'Basculer', evNew: '+ Nouvel événement', evNewQ: 'Nouvel événement', evNewTxt: 'Le nouvel événement démarre avec les inscriptions ouvertes et devient actif tout de suite. L’actuel est conservé, vous pouvez y revenir.', evCreate: 'Créer', evCreated: '{x} est créé et maintenant actif.', evSwitchQ: 'Basculer vers {x} ?', evSwitchTxt: 'Le lien d’inscription, la page équipe et le grand écran changent tout de suite pour tout le monde.', evSwitched: 'Basculé vers {x}.', evDelQ: 'Supprimer {x} ?', evDelTxt: 'L’événement avec toutes ses équipes et matchs est supprimé. Action irréversible.', evDeleted: '{x} est supprimé.',
   qrOne: 'Une seule inscription par équipe',
   latest: 'Derniers résultats', beat: '{w} bat {l}', beatShort: 'bat {l}', result: 'Résultat', pause: 'Pause', play: 'Lecture', prev: 'Précédent', next: 'Suivant', fullscreen: 'Plein écran',
   'rn.playoff': 'Barrages',
@@ -368,6 +372,7 @@ const fr = {
 };
 
 const es = {
+  evMakeActive: 'Activar',
   testPics: 'Creando fotos de prueba …',
   chRank: 'Probabilidades de ganar',
   maxChars: 'Máx. {n} caracteres',
@@ -389,7 +394,7 @@ const es = {
   scanQr: 'Escanea para inscribirte',
   forgot: '¿Olvidaste el código?', forgotHelp: 'Con el código de recuperación puedes elegir un nuevo código de organizador para todos los eventos.', rcCode: 'Código de recuperación', rcWrong: 'Código de recuperación incorrecto.',
   pinTitle: 'Código de organizador', pinHelp: 'El código vale para todos los eventos. Otros organizadores conectados necesitarán el nuevo código la próxima vez.', pinOld: 'Código actual', pinNew: 'Código nuevo (mínimo 4 caracteres)', pinChange: 'Cambiar código', pinChanged: 'Se ha cambiado el código de organizador.',
-  events: 'Eventos', eventsHelp: 'El enlace de inscripción, la página del equipo y la pantalla grande muestran siempre el evento activo.', evActive: 'Activo', evSwitch: 'Cambiar a', evNew: '+ Nuevo evento', evNewQ: 'Nuevo evento', evNewTxt: 'El nuevo evento empieza con la inscripción abierta y se activa enseguida. El actual se guarda y puedes volver a él.', evCreate: 'Crear', evCreated: '{x} se ha creado y ahora está activo.', evSwitchQ: '¿Cambiar a {x}?', evSwitchTxt: 'El enlace de inscripción, la página del equipo y la pantalla grande cambian enseguida para todos.', evSwitched: 'Cambiado a {x}.', evDelQ: '¿Borrar {x}?', evDelTxt: 'Se borra el evento con todos sus equipos y partidos. No se puede deshacer.', evDeleted: '{x} se ha borrado.',
+  events: 'Eventos', eventsHelp: 'Cada evento tiene su propio enlace con su nombre, p. ej. …#unicon22 (página del equipo), …#unicon22/skaerm y …#unicon22/admin. Siempre muestra ese evento, incluso tras cambiarle el nombre. Los enlaces sin nombre (#hold, #skaerm) muestran el evento activo.', evActive: 'Activo', evSwitch: 'Cambiar a', evNew: '+ Nuevo evento', evNewQ: 'Nuevo evento', evNewTxt: 'El nuevo evento empieza con la inscripción abierta y se activa enseguida. El actual se guarda y puedes volver a él.', evCreate: 'Crear', evCreated: '{x} se ha creado y ahora está activo.', evSwitchQ: '¿Cambiar a {x}?', evSwitchTxt: 'El enlace de inscripción, la página del equipo y la pantalla grande cambian enseguida para todos.', evSwitched: 'Cambiado a {x}.', evDelQ: '¿Borrar {x}?', evDelTxt: 'Se borra el evento con todos sus equipos y partidos. No se puede deshacer.', evDeleted: '{x} se ha borrado.',
   qrOne: 'Solo una inscripción por equipo',
   latest: 'Últimos resultados', beat: '{w} venció a {l}', beatShort: 'venció a {l}', result: 'Resultado', pause: 'Pausa', play: 'Reproducir', prev: 'Anterior', next: 'Siguiente', fullscreen: 'Pantalla completa',
   'rn.playoff': 'Repesca',
@@ -459,6 +464,7 @@ const es = {
 };
 
 const ja = {
+  evMakeActive: 'アクティブにする',
   testPics: 'テスト写真を作成中…',
   chRank: '勝利の確率',
   maxChars: '最大{n}文字',
@@ -480,7 +486,7 @@ const ja = {
   scanQr: 'スキャンして登録',
   forgot: 'コードを忘れた場合', forgotHelp: '復元コードを使うと、すべてのイベントの新しい主催者コードを設定できます。', rcCode: '復元コード', rcWrong: '復元コードが違います。',
   pinTitle: '主催者コード', pinHelp: 'このコードはすべてのイベントに共通です。主催者としてログイン中の他の人は、次回から新しいコードが必要です。', pinOld: '現在のコード', pinNew: '新しいコード（4文字以上）', pinChange: 'コードを変更', pinChanged: '主催者コードを変更しました。',
-  events: 'イベント', eventsHelp: '登録リンク、チームページ、大画面には常にアクティブなイベントが表示されます。', evActive: 'アクティブ', evSwitch: '切り替え', evNew: '+ 新しいイベント', evNewQ: '新しいイベント', evNewTxt: '新しいイベントは登録受付中の状態で始まり、すぐにアクティブになります。現在のイベントは保存され、後で戻せます。', evCreate: '作成', evCreated: '{x} を作成し、アクティブにしました。', evSwitchQ: '{x} に切り替えますか？', evSwitchTxt: '登録リンク、チームページ、大画面が全員に対してすぐに切り替わります。', evSwitched: '{x} に切り替えました。', evDelQ: '{x} を削除しますか？', evDelTxt: 'イベントとすべてのチーム・試合が削除されます。元に戻せません。', evDeleted: '{x} を削除しました。',
+  events: 'イベント', eventsHelp: '各イベントには名前入りの専用リンクがあります（例：…#unicon22（チームページ）、…#unicon22/skaerm、…#unicon22/admin）。名前を変えても常にそのイベントを表示します。名前のないリンク（#hold、#skaerm）はアクティブなイベントを表示します。', evActive: 'アクティブ', evSwitch: '切り替え', evNew: '+ 新しいイベント', evNewQ: '新しいイベント', evNewTxt: '新しいイベントは登録受付中の状態で始まり、すぐにアクティブになります。現在のイベントは保存され、後で戻せます。', evCreate: '作成', evCreated: '{x} を作成し、アクティブにしました。', evSwitchQ: '{x} に切り替えますか？', evSwitchTxt: '登録リンク、チームページ、大画面が全員に対してすぐに切り替わります。', evSwitched: '{x} に切り替えました。', evDelQ: '{x} を削除しますか？', evDelTxt: 'イベントとすべてのチーム・試合が削除されます。元に戻せません。', evDeleted: '{x} を削除しました。',
   qrOne: '登録は1チームにつき1回のみ',
   latest: '最新の結果', beat: '{w} が {l} に勝利', beatShort: '{l} に勝利', result: '結果', pause: '一時停止', play: '再生', prev: '前へ', next: '次へ', fullscreen: '全画面',
   'rn.playoff': 'プレーオフ',
