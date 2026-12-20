@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=43';
-import { tournamentId, recoveryHash } from './config.js?v=43';
-import * as E from './engine.js?v=43';
-import { t, lang, setLang, LANGS } from './i18n.js?v=43';
-import qrcode from './qrcode.mjs?v=43';
+import { openStore, INDEX_ID } from './store.js?v=44';
+import { tournamentId, recoveryHash } from './config.js?v=44';
+import * as E from './engine.js?v=44';
+import { t, lang, setLang, LANGS } from './i18n.js?v=44';
+import qrcode from './qrcode.mjs?v=44';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -182,17 +182,46 @@ function groupNote(g, id) {
 /* ---------- Besked når holdet får et bord ---------- */
 let alertOn = !!ls.get('beerpong-besked'), lastTableKey = null, wakeLock = null, audioCtx = null;
 const swReg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
-function beep() {
+let audioReady = false;
+function audio() {
+  // iPhone: 'playback' gør at lyden spiller selvom lydløs-knappen er slået til
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
+  audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function unlockAudio() {
+  // Skal ske i et tryk: iOS starter først lyd efter en berøring på siden (også efter genindlæsning)
+  if (!alertOn || audioReady) return;
   try {
-    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
-    audioCtx.resume();
-    [0, 0.25, 0.5].forEach((d, i) => {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + d;
-      o.frequency.value = [880, 1175, 1568][i]; o.type = 'sine';
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-      o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.25);
+    const c = audio(), b = c.createBuffer(1, 1, 22050), src = c.createBufferSource();
+    src.buffer = b; src.connect(c.destination); src.start(0);
+    c.resume().then(() => { if (c.state === 'running' && !audioReady) { audioReady = true; document.getElementById('audiolock')?.remove(); } });
+  } catch {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { unlockAudio(); keepAwake(); }, { capture: true, passive: true }));
+function beep(times = 1) {
+  try {
+    const c = audio(); c.resume();
+    for (let k = 0; k < times; k++) [0, 0.2, 0.4, 0.6].forEach((d, i) => {
+      const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + k * 1.1 + d;
+      o.frequency.value = [880, 1175, 1568, 2093][i]; o.type = 'square';
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+      o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 0.2);
     });
   } catch {}
+}
+let bigAlertTimer = null;
+function showBigAlert(title, body) {
+  document.getElementById('bigalert')?.remove();
+  const d = document.createElement('div'); d.id = 'bigalert'; d.setAttribute('role', 'alertdialog');
+  d.innerHTML = `<div><b>${esc(title)}</b><span>${esc(body)}</span><small>${esc(t('alertTap'))}</small></div>`;
+  const oldTitle = document.title; let n = 0;
+  const close = () => { d.remove(); clearInterval(bigAlertTimer); bigAlertTimer = null; document.title = oldTitle; };
+  d.addEventListener('click', close);
+  document.body.append(d);
+  clearInterval(bigAlertTimer);
+  // Bip igen hvert 4. sekund i op til et minut, indtil nogen trykker
+  bigAlertTimer = setInterval(() => { document.title = ++n % 2 ? '🔔 ' + title : oldTitle; if (n % 8 === 0) { beep(3); try { navigator.vibrate?.([400, 150, 400, 150, 400]); } catch {} } if (n > 120) close(); }, 500);
 }
 async function keepAwake() {
   const st = myTeam() && E.teamStatus(S, myTeam().id).kind;
@@ -211,9 +240,10 @@ async function checkMyTable() {
   const key = st.kind === 'playing' ? st.match.id + ':' + st.match.table : null;
   if (key && lastTableKey !== null && key !== lastTableKey && alertOn) {
     const m = st.match, opp = E.teamName(S, m.a === tm.id ? m.b : m.a);
-    beep();
+    beep(6);
     try { navigator.vibrate?.([400, 150, 400, 150, 400]); } catch {}
     const title = t('alertTitle', { n: m.table }), body = t('alertBody', { opp });
+    showBigAlert(title, body);
     try {
       if ('Notification' in window && Notification.permission === 'granted') {
         const reg = await swReg;
@@ -257,7 +287,7 @@ function teamCard(tm) {
   }
   return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
-    ${S.status !== 'done' ? `<div class="row" style="margin-top:12px"><button data-a="alert" class="${alertOn ? 'ok' : ''}" aria-pressed="${alertOn}">🔔 ${esc(t(alertOn ? 'alertOn' : 'alertOff'))}</button></div>${alertOn ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(t('alertHelp'))}</p>` : ''}` : ''}
+    ${S.status !== 'done' ? `<div class="row" style="margin-top:12px"><button data-a="alert" class="${alertOn ? 'ok' : ''}" aria-pressed="${alertOn}">🔔 ${esc(t(alertOn ? 'alertOn' : 'alertOff'))}</button></div>${alertOn && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:6px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}${alertOn ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'alertHelpIos' : 'alertHelp'))}</p>` : ''}` : ''}
     <p class="mute" style="font-size:14px;margin-bottom:0">${esc(t('codeHint'))} <button data-a="logout" style="min-height:36px;padding:0 10px;font-size:14px">${esc(t('switchTeam'))}</button></p></div>`;
 }
 
@@ -837,7 +867,7 @@ app.addEventListener('click', async (e) => {
   else if (a === 'alert') {
     alertOn = !alertOn; ls.set('beerpong-besked', alertOn);
     if (alertOn) {
-      beep(); // lås lyden op, mens brugeren trykker
+      audioReady = false; unlockAudio(); beep(); // lås lyden op, mens brugeren trykker
       try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch {}
       flash = { text: t('alertReady') };
     }
