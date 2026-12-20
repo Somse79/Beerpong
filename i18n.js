@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  chLabel: 'Vinderchancer', chHelp: 'Ved tilmelding vurderer holdet selv sin vinderchance fra 0 til 100 %.', chAsk: 'Hvor stor er jeres vinderchance?', chShort: 'Egen vurdering af vinderchance', chOn: 'Vinderchancer er slået til.', chOff: 'Vinderchancer er slået fra.', earlyHelp: 'Vinderne trækkes tilfældigt sammen til næste runde, så snart alle kampe i runden har fået et bord. Ellers venter alle, til hele runden er spillet.',
   alertOff: 'Giv besked, når vi får et bord', alertOn: 'Besked er slået til', alertHelp: 'Lad siden stå åben. Skærmen holdes tændt, mens I venter, og telefonen bipper og vibrerer, når I får et bord.', alertReady: 'Klar! I får lyd og besked, når I får et bord.', alertTitle: 'Bord {n} er klar til jer!', alertBody: 'I skal spille mod {opp}.',
   navNote: 'Disse menuer er her kun i testfasen',
   theme: 'Tema (gælder alle skærme)', themeSaved: 'Temaet er skiftet.', 'th.classic': 'Klassisk rød', 'th.neon': 'Neon nat', 'th.gold': 'Sort og guld', 'th.unicorn': 'The Unicycling Unicorn 🦄',
@@ -57,7 +58,6 @@ const da = {
   's.open': 'Tilmeldingen er åben', 's.closed': 'Tilmeldingen er lukket', 's.running': 'Turneringen kører · {r}', 's.done': 'Turneringen er slut',
   closeReg: 'Luk tilmelding', openReg: 'Åbn tilmelding igen', start: 'Start turneringen', nTables: 'Antal borde', name: 'Navn', saveName: 'Gem navn',
   earlyLabel: 'Næste runde må starte, før den forrige er færdig',
-  earlyHelp: 'To vindere sættes sammen i en ny kamp, så snart de begge har vundet. Kampen får først et bord, når alle kampe i runden før har fået et bord. Ellers venter alle, til hele runden er spillet.',
   earlyOn: 'Næste runde starter nu, så snart to vindere er klar.', earlyOff: 'Næste runde venter nu, til hele runden er færdig.',
   regLink: 'Tilmeldingslink:', copyLink: 'Kopiér link', copied: 'Linket er kopieret.', copyFail: 'Kunne ikke kopiere. Markér linket og kopiér det selv.',
   matches: 'Kampe', matchesHelp: 'Hold bekræfter selv vinderen. Brug knapperne ved uenighed, eller hvis et hold ikke dukker op.',
@@ -86,6 +86,7 @@ const da = {
 };
 
 const en = {
+  chLabel: 'Winning chances', chHelp: 'When registering, each team rates its own chance of winning from 0 to 100%.', chAsk: 'How big is your chance of winning?', chShort: 'Own rating of winning chance', chOn: 'Winning chances are on.', chOff: 'Winning chances are off.', earlyHelp: 'Winners are drawn at random into next-round games as soon as every game in the round has had a table. Otherwise everyone waits until the whole round is played.',
   alertOff: 'Notify us when we get a table', alertOn: 'Notifications are on', alertHelp: 'Keep this page open. The screen stays on while you wait, and the phone beeps and vibrates when you get a table.', alertReady: 'All set! You will get a sound and a message when you get a table.', alertTitle: 'Table {n} is ready for you!', alertBody: 'You play against {opp}.',
   navNote: 'These menus are only here during testing',
   theme: 'Theme (applies to all screens)', themeSaved: 'The theme was changed.', 'th.classic': 'Classic red', 'th.neon': 'Neon night', 'th.gold': 'Black and gold', 'th.unicorn': 'The Unicycling Unicorn 🦄',
@@ -139,7 +140,6 @@ const en = {
   's.open': 'Registration is open', 's.closed': 'Registration is closed', 's.running': 'Tournament running · {r}', 's.done': 'The tournament is over',
   closeReg: 'Close registration', openReg: 'Reopen registration', start: 'Start the tournament', nTables: 'Number of tables', name: 'Name', saveName: 'Save name',
   earlyLabel: 'The next round may start before the previous one is finished',
-  earlyHelp: 'Two winners are paired in a new game as soon as both have won. The game only gets a table once every game in the previous round has had a table. Otherwise everyone waits until the whole round is played.',
   earlyOn: 'The next round now starts as soon as two winners are ready.', earlyOff: 'The next round now waits until the whole round is finished.',
   regLink: 'Registration link:', copyLink: 'Copy link', copied: 'The link is copied.', copyFail: 'Could not copy. Select the link and copy it yourself.',
   matches: 'Games', matchesHelp: 'Teams confirm the winner themselves. Use the buttons if they disagree or a team does not show up.',
@@ -168,6 +168,7 @@ const en = {
 };
 
 const de = {
+  chLabel: 'Siegchancen', chHelp: 'Bei der Anmeldung schätzt jedes Team seine Siegchance von 0 bis 100 %.', chAsk: 'Wie groß ist eure Siegchance?', chShort: 'Eigene Einschätzung der Siegchance', chOn: 'Siegchancen sind an.', chOff: 'Siegchancen sind aus.', earlyHelp: 'Die Sieger werden für die nächste Runde zufällig gepaart, sobald jedes Spiel der Runde einen Tisch hatte. Sonst warten alle, bis die ganze Runde gespielt ist.',
   alertOff: 'Benachrichtigen, wenn wir einen Tisch bekommen', alertOn: 'Benachrichtigung ist an', alertHelp: 'Lasst die Seite offen. Der Bildschirm bleibt an, während ihr wartet, und das Handy piept und vibriert, wenn ihr einen Tisch bekommt.', alertReady: 'Fertig! Ihr bekommt Ton und Nachricht, wenn ihr einen Tisch bekommt.', alertTitle: 'Tisch {n} ist bereit!', alertBody: 'Ihr spielt gegen {opp}.',
   navNote: 'Diese Menüs gibt es nur in der Testphase',
   theme: 'Design (gilt für alle Bildschirme)', themeSaved: 'Das Design wurde geändert.', 'th.classic': 'Klassisch rot', 'th.neon': 'Neon-Nacht', 'th.gold': 'Schwarz und Gold',
@@ -221,7 +222,6 @@ const de = {
   's.open': 'Die Anmeldung ist offen', 's.closed': 'Die Anmeldung ist geschlossen', 's.running': 'Turnier läuft · {r}', 's.done': 'Das Turnier ist vorbei',
   closeReg: 'Anmeldung schließen', openReg: 'Anmeldung wieder öffnen', start: 'Turnier starten', nTables: 'Anzahl Tische', name: 'Name', saveName: 'Name speichern',
   earlyLabel: 'Die nächste Runde darf beginnen, bevor die vorherige fertig ist',
-  earlyHelp: 'Zwei Sieger spielen gegeneinander, sobald beide gewonnen haben. Das Spiel bekommt erst einen Tisch, wenn alle Spiele der vorherigen Runde einen Tisch hatten. Sonst warten alle, bis die ganze Runde gespielt ist.',
   earlyOn: 'Die nächste Runde beginnt jetzt, sobald zwei Sieger bereit sind.', earlyOff: 'Die nächste Runde wartet jetzt, bis die ganze Runde fertig ist.',
   regLink: 'Anmeldelink:', copyLink: 'Link kopieren', copied: 'Der Link wurde kopiert.', copyFail: 'Kopieren fehlgeschlagen. Markiere den Link und kopiere ihn selbst.',
   matches: 'Spiele', matchesHelp: 'Die Teams bestätigen den Sieger selbst. Nutze die Knöpfe bei Uneinigkeit oder wenn ein Team nicht erscheint.',
@@ -250,6 +250,7 @@ const de = {
 };
 
 const fr = {
+  chLabel: 'Chances de victoire', chHelp: 'À l’inscription, chaque équipe estime sa chance de gagner de 0 à 100 %.', chAsk: 'Quelle est votre chance de gagner ?', chShort: 'Estimation de sa chance de gagner', chOn: 'Chances de victoire activées.', chOff: 'Chances de victoire désactivées.', earlyHelp: 'Les gagnants sont tirés au sort pour le tour suivant dès que tous les matchs du tour ont eu une table. Sinon, tout le monde attend la fin du tour.',
   alertOff: 'Prévenez-nous quand nous avons une table', alertOn: 'Alertes activées', alertHelp: 'Gardez la page ouverte. L’écran reste allumé pendant l’attente, et le téléphone sonne et vibre quand vous avez une table.', alertReady: 'C’est prêt ! Vous aurez un son et un message quand vous aurez une table.', alertTitle: 'La table {n} est prête !', alertBody: 'Vous jouez contre {opp}.',
   navNote: 'Ces menus ne sont là que pendant la phase de test',
   theme: 'Thème (pour tous les écrans)', themeSaved: 'Le thème a été changé.', 'th.classic': 'Rouge classique', 'th.neon': 'Nuit néon', 'th.gold': 'Noir et or',
@@ -303,7 +304,6 @@ const fr = {
   's.open': 'Les inscriptions sont ouvertes', 's.closed': 'Les inscriptions sont fermées', 's.running': 'Tournoi en cours · {r}', 's.done': 'Le tournoi est terminé',
   closeReg: 'Fermer les inscriptions', openReg: 'Rouvrir les inscriptions', start: 'Lancer le tournoi', nTables: 'Nombre de tables', name: 'Nom', saveName: 'Enregistrer le nom',
   earlyLabel: 'Le tour suivant peut commencer avant la fin du précédent',
-  earlyHelp: 'Deux gagnants s’affrontent dès qu’ils ont tous les deux gagné. La partie n’a une table que lorsque toutes les parties du tour précédent en ont eu une. Sinon, tout le monde attend la fin du tour.',
   earlyOn: 'Le tour suivant commence désormais dès que deux gagnants sont prêts.', earlyOff: 'Le tour suivant attend désormais la fin du tour entier.',
   regLink: 'Lien d’inscription :', copyLink: 'Copier le lien', copied: 'Le lien est copié.', copyFail: 'Copie impossible. Sélectionnez le lien et copiez-le vous-même.',
   matches: 'Parties', matchesHelp: 'Les équipes confirment elles-mêmes le gagnant. Utilisez les boutons en cas de désaccord ou si une équipe ne se présente pas.',
@@ -332,6 +332,7 @@ const fr = {
 };
 
 const es = {
+  chLabel: 'Probabilidad de ganar', chHelp: 'Al inscribirse, cada equipo valora su probabilidad de ganar de 0 a 100 %.', chAsk: '¿Qué probabilidad tenéis de ganar?', chShort: 'Valoración propia de la probabilidad de ganar', chOn: 'Probabilidad de ganar activada.', chOff: 'Probabilidad de ganar desactivada.', earlyHelp: 'Los ganadores se sortean para la siguiente ronda en cuanto todos los partidos de la ronda han tenido mesa. Si no, todos esperan a que termine la ronda.',
   alertOff: 'Avisadnos cuando tengamos mesa', alertOn: 'Avisos activados', alertHelp: 'Dejad la página abierta. La pantalla se mantiene encendida mientras esperáis, y el móvil suena y vibra cuando tengáis mesa.', alertReady: '¡Listo! Tendréis sonido y aviso cuando tengáis mesa.', alertTitle: '¡La mesa {n} está lista!', alertBody: 'Jugáis contra {opp}.',
   navNote: 'Estos menús solo están durante la fase de prueba',
   theme: 'Tema (para todas las pantallas)', themeSaved: 'Se ha cambiado el tema.', 'th.classic': 'Rojo clásico', 'th.neon': 'Noche neón', 'th.gold': 'Negro y oro',
@@ -385,7 +386,6 @@ const es = {
   's.open': 'Las inscripciones están abiertas', 's.closed': 'Las inscripciones están cerradas', 's.running': 'Torneo en curso · {r}', 's.done': 'El torneo ha terminado',
   closeReg: 'Cerrar inscripciones', openReg: 'Reabrir inscripciones', start: 'Empezar el torneo', nTables: 'Número de mesas', name: 'Nombre', saveName: 'Guardar nombre',
   earlyLabel: 'La siguiente ronda puede empezar antes de que termine la anterior',
-  earlyHelp: 'Dos ganadores se enfrentan en cuanto ambos han ganado. La partida solo recibe mesa cuando todas las partidas de la ronda anterior han tenido mesa. Si no, todos esperan a que se juegue la ronda entera.',
   earlyOn: 'Ahora la siguiente ronda empieza en cuanto haya dos ganadores listos.', earlyOff: 'Ahora la siguiente ronda espera a que termine la ronda entera.',
   regLink: 'Enlace de inscripción:', copyLink: 'Copiar enlace', copied: 'Enlace copiado.', copyFail: 'No se pudo copiar. Selecciona el enlace y cópialo tú.',
   matches: 'Partidas', matchesHelp: 'Los equipos confirman el ganador. Usa los botones si no se ponen de acuerdo o si un equipo no aparece.',
@@ -414,6 +414,7 @@ const es = {
 };
 
 const ja = {
+  chLabel: '勝利確率', chHelp: '登録時に各チームが自分の勝利確率を0〜100%で評価します。', chAsk: 'あなたたちの勝利確率は？', chShort: '自己評価の勝利確率', chOn: '勝利確率をオンにしました。', chOff: '勝利確率をオフにしました。', earlyHelp: 'ラウンドの全試合に台が割り当てられたら、勝者は次のラウンドへランダムに組み合わされます。それ以外はラウンド終了まで待ちます。',
   alertOff: '台が決まったら知らせる', alertOn: '通知オン', alertHelp: 'このページを開いたままにしてください。待っている間は画面がオンのままになり、台が決まると音と振動で知らせます。', alertReady: '準備完了！台が決まると音と通知でお知らせします。', alertTitle: '{n} 番台の準備ができました！', alertBody: '対戦相手：{opp}',
   navNote: 'これらのメニューはテスト期間中のみ表示されます',
   theme: 'テーマ（すべての画面に適用）', themeSaved: 'テーマを変更しました。', 'th.classic': 'クラシックレッド', 'th.neon': 'ネオンナイト', 'th.gold': 'ブラック＆ゴールド',
@@ -467,7 +468,6 @@ const ja = {
   's.open': '受付中', 's.closed': '受付終了', 's.running': 'トーナメント進行中 · {r}', 's.done': 'トーナメント終了',
   closeReg: '受付を締め切る', openReg: '受付を再開', start: 'トーナメント開始', nTables: 'テーブル数', name: '名前', saveName: '名前を保存',
   earlyLabel: '前のラウンドが終わる前に次のラウンドを始める',
-  earlyHelp: '2チームが勝ち上がった時点ですぐに次の試合を組みます。ただし、前のラウンドの全試合にテーブルが割り当てられるまで、次の試合にはテーブルが割り当てられません。オフの場合は、ラウンド全体が終わるまで待ちます。',
   earlyOn: '勝者が2チーム揃い次第、次のラウンドが始まります。', earlyOff: 'ラウンド全体が終わるまで次のラウンドは始まりません。',
   regLink: '登録リンク：', copyLink: 'リンクをコピー', copied: 'リンクをコピーしました。', copyFail: 'コピーできませんでした。リンクを選択して手動でコピーしてください。',
   matches: '試合', matchesHelp: '勝者は各チームが確認します。意見が分かれたときやチームが来ないときはボタンを使ってください。',
@@ -498,6 +498,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  chLabel: 'Fair dinkum chances', chAsk: 'Reckon you\'ll win? Be honest, ya galah', chOn: 'Chances are on. Big talk incoming.',
   alertOff: 'Give us a hoy when we get a table', alertOn: 'Hoy is switched on', alertReady: 'Too easy! You\'ll get a beep when a table frees up.', alertTitle: 'Table {n} is ready, legends!', alertBody: 'Up against {opp}. Get amongst it!',
   navNote: 'These menus are only here while we muck around testing',
   themeSaved: 'New look. Flash as a rat with a gold tooth.', 'th.neon': 'Neon arvo', 'th.gold': 'Black and gold, mate',

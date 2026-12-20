@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=41';
-import { tournamentId, recoveryHash } from './config.js?v=41';
-import * as E from './engine.js?v=41';
-import { t, lang, setLang, LANGS } from './i18n.js?v=41';
-import qrcode from './qrcode.mjs?v=41';
+import { openStore, INDEX_ID } from './store.js?v=42';
+import { tournamentId, recoveryHash } from './config.js?v=42';
+import * as E from './engine.js?v=42';
+import { t, lang, setLang, LANGS } from './i18n.js?v=42';
+import qrcode from './qrcode.mjs?v=42';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -267,6 +267,7 @@ function holdView() {
     top = `<div class="card"><p class="big" style="margin-top:0">${esc(t('regTitle'))}</p>
       <p>${esc(t('regTxt'))}</p>
       <form id="reg" class="row" style="align-items:end"><div class="grow"><label for="rName">${esc(t('teamName'))}</label><input id="rName" maxlength="40" autocomplete="off" required></div>
+      ${S.chances ? `<div style="flex:1 1 100%"><label for="rCh">${esc(t('chAsk'))} <b id="rChV">50 %</b></label><input id="rCh" type="range" min="0" max="100" step="1" value="50" style="padding:0;accent-color:var(--red)"></div>` : ''}
       <button class="pri">${esc(t('register'))}</button></form>${flashHTML()}${joinForm()}</div>`;
   } else {
     top = `<div class="card"><p class="big" style="margin-top:0">${esc(t('regClosed'))}</p><p>${esc(t('regClosedTxt'))}</p>${flashHTML()}${joinForm()}</div>`;
@@ -584,6 +585,7 @@ function adminView() {
       <form id="nameF" class="row grow" style="align-items:end"><div class="grow"><label for="aName">${esc(t('name'))}</label><input id="aName" value="${esc(S.name)}" maxlength="60"></div><button>${esc(t('saveName'))}</button></form>
     </div>
     <label class="check" style="margin-top:16px"><input type="checkbox" id="early" ${S.early ? 'checked' : ''}> <span>${esc(t('earlyLabel'))}<br><span class="mute" style="font-weight:400">${esc(t('earlyHelp'))}</span></span></label>
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="chances" ${S.chances ? 'checked' : ''}> <span>${esc(t('chLabel'))}<br><span class="mute" style="font-weight:400">${esc(t('chHelp'))}</span></span></label>
     <div class="row" style="margin-top:14px"><span class="grow">${esc(t('regLink'))} <b style="overflow-wrap:anywhere">${esc(link)}</b></span><button data-a="copy">${esc(t('copyLink'))}</button></div>
   </div></div></div>
   <section><div class="wrap"><details class="sec" data-k="events"${secOpen('events', false) ? ' open' : ''}><summary><h2>${esc(t('events'))}</h2></summary><p class="mute">${esc(t('eventsHelp'))}</p>
@@ -596,7 +598,7 @@ function adminView() {
     ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</details></div></section>` : ''}
   <section><div class="wrap"><details class="sec" data-k="teams"${secOpen('teams', S.status !== 'running') ? ' open' : ''}><summary><h2>${esc(t('teamsN', { n: S.teams.length }))}</h2></summary>
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
-    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span><span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></details></div></section>
+    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span>${typeof x.chance === 'number' ? `<span class="tag" title="${esc(t('chShort'))}">${x.chance} %</span>` : ''}<span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></details></div></section>
   ${S.matches.length ? `<section><div class="wrap"><details class="sec" data-k="plan"${secOpen('plan', false) ? ' open' : ''}><summary><h2>${esc(t('plan'))}</h2></summary>${champHTML()}${bracketHTML()}</details></div></section>` : ''}
   <section><div class="wrap"><details class="sec" data-k="pin"${secOpen('pin', false) ? ' open' : ''}><summary><h2>${esc(t('pinTitle'))}</h2></summary><p class="mute">${esc(t('pinHelp'))}</p>
     <form id="pinF" class="row" style="align-items:end">
@@ -637,7 +639,7 @@ $('skin').addEventListener('change', async (e) => { const v = e.target.value; aw
 let testOpen = false;
 const testVals = { n: 20, tb: null };
 app.addEventListener('toggle', (e) => { if (e.target.id === 'testDD') testOpen = e.target.open; }, true);
-app.addEventListener('input', (e) => { if (e.target.id === 'tTeams') testVals.n = e.target.value; if (e.target.id === 'tTables') testVals.tb = e.target.value; });
+app.addEventListener('input', (e) => { if (e.target.id === 'rCh' && $('rChV')) $('rChV').textContent = e.target.value + ' %'; if (e.target.id === 'tTeams') testVals.n = e.target.value; if (e.target.id === 'tTables') testVals.tb = e.target.value; });
 
 let unsubDoc = null;
 const loadErr = (e) => { app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`; };
@@ -681,6 +683,7 @@ function render() {
     if (document.documentElement.scrollHeight > innerHeight + 2 && fit < 12) { fit++; return render(); }
   }
   for (const [id, val] of Object.entries(keep)) { const e = $(id); if (e && e.type !== 'password') e.value = val; }
+  if ($('rCh') && $('rChV')) $('rChV').textContent = $('rCh').value + ' %';
   if (foc && $(foc) && app.contains($(foc))) $(foc).focus();
 }
 
@@ -693,7 +696,8 @@ app.addEventListener('submit', async (e) => {
   if (f === 'reg') {
     const name = $('rName').value;
     const id = uid(), code = makeCode(), codeHash = await hash(code);
-    const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }));
+    const chance = S.chances && $('rCh') ? Math.round(Number($('rCh').value)) : null;
+    const ok = await act((s) => { E.addTeam(s, { id, name, codeHash, code }); if (chance !== null) s.teams.find((x) => x.id === id).chance = chance; return s; });
     if (ok) { me = { id, code }; ls.set(meKey(), me); $('rName').value = ''; flash = { text: t('welcome', { code }) }; }
   } else if (f === 'join') {
     const id = $('jTeam').value, code = $('jCode').value.trim().toUpperCase();
@@ -751,7 +755,7 @@ app.addEventListener('submit', async (e) => {
       if (used.has(name)) name += ' ' + (i + 1);
       used.add(name);
       const code = makeCode();
-      teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i });
+      teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i, chance: Math.floor(Math.random() * 101) });
     }
     await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
     me = null; ls.del(meKey()); testOpen = false;
@@ -764,6 +768,7 @@ app.addEventListener('submit', async (e) => {
 });
 
 app.addEventListener('change', async (e) => {
+  if (e.target.id === 'chances') { const on = e.target.checked; await act((s) => { s.chances = on; return s; }, t(on ? 'chOn' : 'chOff')); render(); return; }
   if (e.target.id === 'early') { const on = e.target.checked; await act((s, r) => E.setEarly(s, on, r), t(on ? 'earlyOn' : 'earlyOff')); render(); }
 });
 
