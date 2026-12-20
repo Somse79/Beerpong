@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=59';
-import { tournamentId, recoveryHash } from './config.js?v=59';
-import * as E from './engine.js?v=59';
-import { t, lang, setLang, LANGS } from './i18n.js?v=59';
-import qrcode from './qrcode.mjs?v=59';
+import { openStore, INDEX_ID } from './store.js?v=60';
+import { tournamentId, recoveryHash } from './config.js?v=60';
+import * as E from './engine.js?v=60';
+import { t, lang, setLang, LANGS } from './i18n.js?v=60';
+import qrcode from './qrcode.mjs?v=60';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -213,7 +213,7 @@ function tablesHTML(screen, from = 1, to = Infinity, only = null) {
     const st = m.disputed ? `<span class="tag red">${esc(t('disputed'))}</span>`
       : Object.keys(m.conf).length ? `<span class="tag">${esc(t('awaitConfirm'))}</span>`
       : `<span class="tag live">${esc(t('inPlay', { n: mins(m.startedAt) }))}</span>`;
-    out += `<div class="tbl on${m.disputed ? ' disp' : ''}"><div class="no">${label} · ${esc(rn(m.round))}${tagGroup(m)}</div>
+    out += `<div class="tbl on${m.disputed ? ' disp' : ''}"><div class="no"><span class="tno">${label}</span><span class="trd">${esc(rn(m.round))}</span>${tagGroup(m)}</div>
       <div class="vs tiles">${teamTile(m.a, me && m.a === me.id ? 'mine' : '')}<span>${esc(t('vs'))}</span>${teamTile(m.b, me && m.b === me.id ? 'mine' : '')}</div><div>${st}${oddsTag(m)}</div></div>`;
   }
   return `<div class="tables${screen ? ' screen' : ''}">${out}</div>`;
