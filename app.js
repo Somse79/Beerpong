@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=58';
-import { tournamentId, recoveryHash } from './config.js?v=58';
-import * as E from './engine.js?v=58';
-import { t, lang, setLang, LANGS } from './i18n.js?v=58';
-import qrcode from './qrcode.mjs?v=58';
+import { openStore, INDEX_ID } from './store.js?v=59';
+import { tournamentId, recoveryHash } from './config.js?v=59';
+import * as E from './engine.js?v=59';
+import { t, lang, setLang, LANGS } from './i18n.js?v=59';
+import qrcode from './qrcode.mjs?v=59';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -546,17 +546,11 @@ function buildSlides() {
     if (!busy.length) out.push({ title: t('tables'), html: progressHTML() });
     for (let i = 0; i < busy.length; i += per) out.push({ title: t('tables'), html: progressHTML() + tablesHTML(true, 1, Infinity, busy.slice(i, i + per)), page: busy.length > per ? `${i / per + 1}/${Math.ceil(busy.length / per)}` : '' });
     const q = S.matches.filter((m) => m.status === 'waiting');
-    if (q.length) add(t('nextMatches'), (part) => `<ol class="slist">${part.map((m) => `<li><span>${B(tnp(m.a))} ${esc(t('vs'))} ${B(tnp(m.b))}${oddsTag(m)}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>`, pages(q, rows));
+    if (q.length) add(t('nextMatches'), (part) => `<ol class="slist">${part.map((m) => `<li><span>${B(tnp(m.a))} ${esc(t('vs'))} ${B(tnp(m.b))}${oddsTag(m)}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>`, [q.slice(0, rows)]); // højst én side
   }
   const res = S.matches.filter((m) => m.status === 'done' && !m.bye).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
   if (res.length) out.push({ title: t('latest'), html: `<ol class="slist">${res.slice(0, rows).map((m) => `<li><span>${t('beat', { w: B(tnp(m.winner)), l: tn(m.winner === m.a ? m.b : m.a) })}${m.walkover ? ` (${esc(t('walkover'))})` : ''}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>` });
-  for (let r = 1; r <= S.round; r++) {
-    const us = E.units(S, r).filter((u) => u.kind !== 'bye');
-    const byes = E.units(S, r).filter((u) => u.kind === 'bye');
-    if (!us.length) continue;
-    add(`${t('plan')} · ${rn(r)}`, (part) => `<ul class="sgrid">${part.map((u) => { const m = u.ref; const c = (id) => (m.status !== 'done' ? '' : m.winner === id ? 'w' : 'l');
-      return `<li class="m"><div><span class="${c(m.a)}">${tn(m.a)}</span>${m.status === 'playing' ? `<span class="tag live">${esc(t('table', { n: m.table }))}</span>` : m.status === 'waiting' ? `<span class="tag">${esc(t('queued'))}</span>` : ''}</div><div><span class="${c(m.b)}">${tn(m.b)}</span></div></li>`; }).join('')}${byes.length && part[part.length - 1] === us[us.length - 1] ? `<li class="m mute">${esc(t('byesN', { n: byes.length }))}: ${byes.map((u) => tn(u.teams[0])).join(', ')}</li>` : ''}</ul>`, pages(us, Math.max(1, Math.floor((H - 300) / zoom / 90) - fit) * Math.max(2, cols)));
-  }
+  // Turneringsplanen vises ikke på storskærmen (kun borde, seneste resultater og kommende kampe).
   return out;
 }
 
