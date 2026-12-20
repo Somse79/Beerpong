@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=55';
-import { tournamentId, recoveryHash } from './config.js?v=55';
-import * as E from './engine.js?v=55';
-import { t, lang, setLang, LANGS } from './i18n.js?v=55';
-import qrcode from './qrcode.mjs?v=55';
+import { openStore, INDEX_ID } from './store.js?v=56';
+import { tournamentId, recoveryHash } from './config.js?v=56';
+import * as E from './engine.js?v=56';
+import { t, lang, setLang, LANGS } from './i18n.js?v=56';
+import qrcode from './qrcode.mjs?v=56';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -928,11 +928,19 @@ app.addEventListener('submit', async (e) => {
     const used = new Set(), teams = [];
     for (let i = 0; i < n; i++) {
       let name = `${adj[i % adj.length]} ${noun[Math.floor(i / adj.length) % noun.length]}`;
+      // Varierende længde: nogle navne får et ekstra ord (højst E.MAX_NAME tegn).
+      if (Math.random() < 0.35) { const extra = `${name} ${adj[Math.floor(Math.random() * adj.length)]}`; if (extra.length <= E.MAX_NAME) name = extra; }
       if (used.has(name)) name += ' ' + (i + 1);
       used.add(name);
       const code = makeCode();
       teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i, chance: Math.floor(Math.random() * 101) });
     }
+    // Mindst ét hold med 1 tegn og ét med det maksimale antal tegn, på tilfældige pladser.
+    const ix = teams.map((_, i) => i).sort(() => Math.random() - 0.5);
+    teams[ix[0]].name = 'X';
+    let long = ''; for (let k = 0; long.length < E.MAX_NAME; k++) long += (k ? ' ' : '') + (k % 2 ? noun : adj)[Math.floor(Math.random() * (k % 2 ? noun : adj).length)];
+    long = long.slice(0, E.MAX_NAME); if (long.endsWith(' ')) long = long.slice(0, -1) + 'X';
+    if (n > 1) teams[ix[1]].name = long;
     await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.chances = !!s.chances; x.theme = s.theme || "classic"; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
     me = null; ls.del(meKey()); testOpen = false;
   } else if (f === 'addF') {
