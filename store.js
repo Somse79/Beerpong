@@ -1,8 +1,8 @@
 // Lager: Firebase Firestore når config.js er udfyldt, ellers demo-tilstand i denne browser.
 // Hvert arrangement er ét dokument i turneringer/{id}. Listen over arrangementer og hvilket der er aktivt
 // ligger i turneringer/_index.
-import { firebaseConfig } from './config.js?v=49';
-import { newState } from './engine.js?v=49';
+import { firebaseConfig } from './config.js?v=50';
+import { newState } from './engine.js?v=50';
 
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 export const INDEX_ID = '_index';
@@ -35,6 +35,10 @@ async function firebaseStore() {
       });
     },
     async remove(id) { await fs.deleteDoc(ref(id)); },
+    // Holdbilleder ligger i hver deres dokument (turneringer/pic_<arrangement>_<hold>), så turneringsdokumentet forbliver lille.
+    async getPic(key) { const snap = await fs.getDoc(ref('pic_' + key)); return snap.exists() ? snap.data().img : null; },
+    async setPic(key, img) { await fs.setDoc(ref('pic_' + key), { img, updatedAt: Date.now() }); },
+    async delPic(key) { await fs.deleteDoc(ref('pic_' + key)); },
   };
 }
 
@@ -56,5 +60,8 @@ function localStore() {
       return out;
     },
     async remove(id) { try { localStorage.removeItem(KEY(id)); } catch {} emit(id); },
+    async getPic(key) { try { return localStorage.getItem('beerpong-pic-' + key); } catch { return null; } },
+    async setPic(key, img) { localStorage.setItem('beerpong-pic-' + key, img); },
+    async delPic(key) { try { localStorage.removeItem('beerpong-pic-' + key); } catch {} },
   };
 }

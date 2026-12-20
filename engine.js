@@ -23,6 +23,7 @@ export function newState(name = 'Beerpong') {
 }
 
 const err = (code, extra) => { const e = new Error(code); e.user = true; e.code = code; e.extra = extra; throw e; };
+export const MAX_NAME = 20; // højeste antal tegn i et holdnavn
 const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
 const fix = (s) => { s.groups ??= []; s.early ??= false; return s; };
 
@@ -46,7 +47,7 @@ export function addTeam(s, { id, name, codeHash, code = null, now = Date.now() }
   name = norm(name);
   if (s.status !== 'open' && !(force && s.status === 'closed')) err('closed');
   if (!name) err('noName');
-  if (name.length > 40) err('longName');
+  if (name.length > MAX_NAME) err('longName');
   if (s.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) err('nameTaken');
   s.teams.push({ id, name, codeHash, code, createdAt: now });
   return s;
@@ -56,6 +57,7 @@ export function renameTeam(s, id, name) {
   name = norm(name);
   const t = s.teams.find((x) => x.id === id) || err('noTeam');
   if (!name) err('noName');
+  if (name.length > MAX_NAME && name !== t.name) err('longName');
   if (s.teams.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) err('nameTaken');
   t.name = name;
   return s;

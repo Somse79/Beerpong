@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=49';
-import { tournamentId, recoveryHash } from './config.js?v=49';
-import * as E from './engine.js?v=49';
-import { t, lang, setLang, LANGS } from './i18n.js?v=49';
-import qrcode from './qrcode.mjs?v=49';
+import { openStore, INDEX_ID } from './store.js?v=50';
+import { tournamentId, recoveryHash } from './config.js?v=50';
+import * as E from './engine.js?v=50';
+import { t, lang, setLang, LANGS } from './i18n.js?v=50';
+import qrcode from './qrcode.mjs?v=50';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -41,6 +41,52 @@ const myTeam = () => (me && S?.teams.find((t) => t.id === me.id)) || null;
 const mins = (t) => (t ? Math.max(0, Math.floor((Date.now() - t) / 60000)) : 0);
 const tn = (id) => esc(E.teamName(S, id));
 const B = (x) => `<b>${x}</b>`;
+
+/* ---------- Holdbilleder ---------- */
+// team.pic er et versionsnummer; selve billedet (lille JPEG) hentes én gang pr. version og huskes som blob-URL.
+const pics = new Map(); // holdId -> { v, url }
+const picLoading = new Set();
+const picKey = (id) => TID + '_' + id;
+let picRenderT = 0;
+function picOf(id) {
+  const tm = S?.teams.find((x) => x.id === id);
+  if (!tm?.pic) return null;
+  const c = pics.get(id);
+  if (c?.v === tm.pic) return c.url;
+  const lk = id + ':' + tm.pic;
+  if (!picLoading.has(lk) && store?.getPic) {
+    picLoading.add(lk);
+    store.getPic(picKey(id)).then(async (img) => {
+      if (!img) return;
+      const old = pics.get(id); const url = URL.createObjectURL(await (await fetch(img)).blob());
+      pics.set(id, { v: tm.pic, url }); if (old?.url) setTimeout(() => URL.revokeObjectURL(old.url), 5000);
+      clearTimeout(picRenderT); picRenderT = setTimeout(render, 150);
+    }).catch(() => {});
+  }
+  return c?.url ?? null;
+}
+// Farve og forbogstaver til hold uden billede.
+function initials(name) { const w = String(name || '?').trim().split(/\s+/); return ((w[0]?.[0] || '?') + (w[1]?.[0] || '')).toUpperCase(); }
+function hue(str) { let h = 0; for (const c of String(str)) h = (h * 31 + c.codePointAt(0)) % 360; return h; }
+// Rundt holdbillede. size: s (følger tekststørrelsen), m, l, xl.
+function av(id, size = 's') {
+  if (!id) return '';
+  const name = E.teamName(S, id), url = picOf(id);
+  return url ? `<span class="av av-${size}"><img src="${url}" alt=""></span>`
+    : `<span class="av av-${size}" style="--h:${hue(name)}" aria-hidden="true"><i>${esc(initials(name))}</i></span>`;
+}
+const tnp = (id, size = 's') => `${av(id, size)}${tn(id)}`;
+// Gør et valgt foto til et kvadratisk JPEG på 320 × 320 (ca. 20-40 kB).
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const n = Math.min(img.naturalWidth, img.naturalHeight), cv = document.createElement('canvas'); cv.width = cv.height = 320;
+    cv.getContext('2d').drawImage(img, (img.naturalWidth - n) / 2, (img.naturalHeight - n) / 2, n, n, 0, 0, 320, 320);
+    return cv.toDataURL('image/jpeg', 0.78);
+  } finally { URL.revokeObjectURL(url); }
+}
+let pendingPic = null; // billede valgt i tilmeldingsformularen, før holdet er oprettet
 const rn = (r) => { const k = E.roundKey(S, r); return k === 'round' ? t('rn.round', { n: r }) : t('rn.' + k); };
 
 // Fast tilfældighed pr. handling, så den viste og den gemte lodtrækning bliver ens.
@@ -76,6 +122,7 @@ function ask(title, body, yes = 'OK', value = null, label = t('teamName')) {
   $('dlgL').textContent = label;
   const d = $('dlg');
   $('dlgIn').hidden = value === null;
+  $('dlgV').maxLength = label === t('teamName') ? E.MAX_NAME : 60;
   $('dlgV').value = value ?? '';
   $('dlgT').textContent = title;
   $('dlgB').textContent = body;
@@ -109,7 +156,7 @@ function tablesHTML(screen, from = 1, to = Infinity, only = null) {
       : Object.keys(m.conf).length ? `<span class="tag">${esc(t('awaitConfirm'))}</span>`
       : `<span class="tag live">${esc(t('inPlay', { n: mins(m.startedAt) }))}</span>`;
     out += `<div class="tbl on${m.disputed ? ' disp' : ''}"><div class="no">${label} · ${esc(rn(m.round))}${tagGroup(m)}</div>
-      <div class="vs"><b${cls(m.a)}>${tn(m.a)}</b><span>${esc(t('vs'))}</span><b${cls(m.b)}>${tn(m.b)}</b></div><div>${st}${oddsTag(m)}</div></div>`;
+      <div class="vs"><b${cls(m.a)}>${tnp(m.a, 'm')}</b><span>${esc(t('vs'))}</span><b${cls(m.b)}>${tnp(m.b, 'm')}</b></div><div>${st}${oddsTag(m)}</div></div>`;
   }
   return `<div class="tables${screen ? ' screen' : ''}">${out}</div>`;
 }
@@ -128,7 +175,7 @@ const myOdds = (m, id) => { const o = oddsOf(m); return o ? `<p class="mute" sty
 function queueHTML(limit = 99) {
   const w = S.matches.filter((m) => m.status === 'waiting');
   if (!w.length) return `<p class="mute">${esc(t('noQueue'))}</p>`;
-  const items = w.slice(0, limit).map((m) => `<li>${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))} <span class="tag">${esc(rn(m.round))}</span>${tagGroup(m)}${oddsTag(m)}</li>`).join('');
+  const items = w.slice(0, limit).map((m) => `<li>${B(tnp(m.a))} ${esc(t('vs'))} ${B(tnp(m.b))} <span class="tag">${esc(rn(m.round))}</span>${tagGroup(m)}${oddsTag(m)}</li>`).join('');
   return `<ol class="queue">${items}</ol>${w.length > limit ? `<p class="mute">${esc(t('moreQueue', { n: w.length - limit }))}</p>` : ''}`;
 }
 
@@ -138,7 +185,7 @@ function bracketHTML() {
   for (let r = 1; r <= S.round; r++) {
     const us = E.units(S, r);
     cols += `<div class="rnd"><h3>${esc(rn(r))}</h3>${us.map((u) => {
-      if (u.kind === 'bye') return `<div class="m"><div><span class="w">${tn(u.teams[0])}</span><span class="tag">${esc(t('bye'))}</span></div></div>`;
+      if (u.kind === 'bye') return `<div class="m"><div><span class="w">${tnp(u.teams[0])}</span><span class="tag">${esc(t('bye'))}</span></div></div>`;
       if (u.kind === 'group') {
         const st = E.standings(S, u.ref);
         const c = (id) => (!u.winner ? '' : u.winner === id ? 'w' : 'l');
@@ -147,14 +194,14 @@ function bracketHTML() {
       const m = u.ref;
       const c = (id) => (m.status !== 'done' ? '' : m.winner === id ? 'w' : 'l');
       const tag = m.status === 'playing' ? `<span class="tag live">${esc(t('table', { n: m.table }))}</span>` : m.status === 'waiting' ? `<span class="tag">${esc(t('queued'))}</span>` : '';
-      return `<div class="m"><div><span class="${c(m.a)}">${tn(m.a)}</span>${tag}</div><div><span class="${c(m.b)}">${tn(m.b)}</span></div></div>`;
+      return `<div class="m"><div><span class="${c(m.a)}">${tnp(m.a)}</span>${tag}</div><div><span class="${c(m.b)}">${tnp(m.b)}</span></div></div>`;
     }).join('')}</div>`;
   }
   return `<div class="bracket">${cols}</div>`;
 }
 
 function champHTML() {
-  return S.status === 'done' ? `<div class="champ"><div style="color:#fff">${esc(t('winnerOf', { name: S.name }))}</div><div class="big">${tn(S.champion)}</div></div>` : '';
+  return S.status === 'done' ? `<div class="champ"><div style="color:#fff">${esc(t('winnerOf', { name: S.name }))}</div>${av(S.champion, 'xl')}<div class="big">${tn(S.champion)}</div></div>` : '';
 }
 
 // Sektion der kan foldes sammen. Hvad der er foldet ud, huskes på enheden.
@@ -318,14 +365,14 @@ setInterval(() => {
 // To knapper side om side med holdnavnene; vinderchancen (holdt op mod modstanderen) står over hver knap.
 function winPick(m, me, opp) {
   const o = oddsOf(m), p = (id) => (o ? (m.a === id ? o[0] : o[1]) : null);
-  const col = (id, cls) => `<div class="wcol">${o ? `<div class="wodds" title="${esc(t('oddsTitle'))}">${p(id)} %</div>` : ''}<button class="${cls}" data-a="win" data-w="${esc(id)}">${tn(id)}</button></div>`;
+  const col = (id, cls) => `<div class="wcol">${o ? `<div class="wodds" title="${esc(t('oddsTitle'))}">${p(id)} %</div>` : ''}<button class="${cls}" data-a="win" data-w="${esc(id)}">${av(id, 'm')}<span>${tn(id)}</span></button></div>`;
   return `<div class="wpick">${col(me, 'ok')}${col(opp, 'pri2')}</div>`;
 }
 // Kamp-præsentation: de to holdnavne over for hinanden, med vinderchancen (holdt op mod modstanderen) og en bjælke.
 function vsPanel(m, me, opp, sub = '') {
   const o = oddsOf(m), p = (id) => (o ? (m.a === id ? o[0] : o[1]) : null);
-  const side = (id, cls) => `<div class="vst ${cls}"><b>${tn(id)}</b>${o ? `<span class="pct">${p(id)} %</span>` : ''}</div>`;
-  return `<div class="vs"${o ? ` title="${esc(t('oddsTitle'))}"` : ''}><div class="vsrow">${side(me, 'mine')}<div class="vsx">VS</div>${side(opp, 'opp')}</div>
+  const side = (id, cls) => `<div class="vst ${cls}">${av(id, 'l')}<b>${tn(id)}</b>${o ? `<span class="pct">${p(id)} %</span>` : ''}</div>`;
+  return `<div class="vsp"${o ? ` title="${esc(t('oddsTitle'))}"` : ''}><div class="vsrow">${side(me, 'mine')}<div class="vsx">VS</div>${side(opp, 'opp')}</div>
     ${o ? `<div class="vsbar"><i style="width:${p(me)}%"></i></div>` : ''}${sub ? `<div class="vssub">${sub}</div>` : ''}</div>`;
 }
 function teamCard(tm) {
@@ -357,7 +404,7 @@ function teamCard(tm) {
     case 'out': body = `<p class="big">${esc(t('st.out'))}</p><p>${opp && !st.group ? t('st.lostTo', { opp: B(tn(opp)) }) + ' ' : ''}${esc(t('st.thanks'))}</p>`; break;
     case 'champion': body = `<p class="big">${esc(t('st.champion'))}</p>`; break;
   }
-  return `<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div><button data-a="logout" class="bell">${esc(t('logout'))}</button></div>
+  return `<div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap"><label class="picbtn" title="${esc(t(tm.pic ? 'picChange' : 'picAdd'))}">${av(tm.id, 'l')}<span class="cam">📷</span><input type="file" accept="image/*" class="picin" data-for="team"></label><div class="grow" style="min-width:0"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div><button data-a="logout" class="bell">${esc(t('logout'))}</button></div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
     ${S.status !== 'done' && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:10px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}</div>`;
 }
@@ -378,7 +425,7 @@ function holdView() {
   else if (S.status === 'open') {
     top = `<div class="card"><p class="big" style="margin-top:0">${esc(t('regTitle'))}</p>
       <p>${esc(t('regTxt'))}</p>
-      <form id="reg" class="row" style="align-items:end"><div class="grow"><label for="rName">${esc(t('teamName'))}</label><input id="rName" maxlength="40" autocomplete="off" required></div>
+      <form id="reg" class="row" style="align-items:end"><label class="picbtn reg" title="${esc(t('picAdd'))}">${pendingPic ? `<span class="av av-l"><img src="${pendingPic}" alt=""></span>` : `<span class="av av-l av-empty">📷</span>`}<small>${esc(t(pendingPic ? 'picChange' : 'picOpt'))}</small><input type="file" accept="image/*" class="picin" data-for="reg"></label><div class="grow"><label for="rName">${esc(t('teamName'))}</label><input id="rName" maxlength="${E.MAX_NAME}" placeholder="${esc(t('maxChars', { n: E.MAX_NAME }))}" autocomplete="off" required></div>
       ${S.chances ? `<div style="flex:1 1 100%"><label for="rCh">${esc(t('chAsk'))} <b id="rChV">50 %</b></label><input id="rCh" type="range" min="0" max="100" step="1" value="50" style="padding:0;accent-color:var(--red)"></div>` : ''}
       <button class="pri">${esc(t('register'))}</button></form>${flashHTML()}${joinForm()}</div>`;
   } else {
@@ -422,7 +469,7 @@ function buildSlides() {
   const link = location.href.split('#')[0] + '#hold';
   const add = (title, html, list) => list.forEach((part, i) => out.push({ title, html: html(part), page: list.length > 1 ? `${i + 1}/${list.length}` : '' }));
   if (S.status === 'open' || S.status === 'closed') {
-    if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid">${part.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>`, pages(S.teams, rows * Math.max(2, cols)));
+    if (S.teams.length) add(t('registered', { n: S.teams.length }), (part) => `<ul class="sgrid">${part.map((x) => `<li>${av(x.id, 'm')}${esc(x.name)}</li>`).join('')}</ul>`, pages(S.teams, rows * Math.max(2, cols)));
     else out.push({ title: t('registered', { n: 0 }), html: `<p class="big">${esc(t(S.status === 'open' ? 'noTeams' : 'startsSoon'))}</p>` });
     return out;
   }
@@ -434,10 +481,10 @@ function buildSlides() {
     if (!busy.length) out.push({ title: t('tables'), html: progressHTML() });
     for (let i = 0; i < busy.length; i += per) out.push({ title: t('tables'), html: progressHTML() + tablesHTML(true, 1, Infinity, busy.slice(i, i + per)), page: busy.length > per ? `${i / per + 1}/${Math.ceil(busy.length / per)}` : '' });
     const q = S.matches.filter((m) => m.status === 'waiting');
-    if (q.length) add(t('nextMatches'), (part) => `<ol class="slist">${part.map((m) => `<li><span>${B(tn(m.a))} ${esc(t('vs'))} ${B(tn(m.b))}${oddsTag(m)}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>`, pages(q, rows));
+    if (q.length) add(t('nextMatches'), (part) => `<ol class="slist">${part.map((m) => `<li><span>${B(tnp(m.a))} ${esc(t('vs'))} ${B(tnp(m.b))}${oddsTag(m)}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>`, pages(q, rows));
   }
   const res = S.matches.filter((m) => m.status === 'done' && !m.bye).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
-  if (res.length) out.push({ title: t('latest'), html: `<ol class="slist">${res.slice(0, rows).map((m) => `<li><span>${t('beat', { w: B(tn(m.winner)), l: tn(m.winner === m.a ? m.b : m.a) })}${m.walkover ? ` (${esc(t('walkover'))})` : ''}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>` });
+  if (res.length) out.push({ title: t('latest'), html: `<ol class="slist">${res.slice(0, rows).map((m) => `<li><span>${t('beat', { w: B(tnp(m.winner)), l: tn(m.winner === m.a ? m.b : m.a) })}${m.walkover ? ` (${esc(t('walkover'))})` : ''}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>` });
   for (let r = 1; r <= S.round; r++) {
     const us = E.units(S, r).filter((u) => u.kind !== 'bye');
     const byes = E.units(S, r).filter((u) => u.kind === 'bye');
@@ -459,7 +506,7 @@ function screenView() {
     <div class="sbar wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><span class="zoomc"><button data-a="zOut" aria-label="${esc(t('smaller'))}" title="${esc(t('smaller'))}" ${zoom <= 0.5 ? 'disabled' : ''}>A−</button><span class="mute">${Math.round(zoom * 100)}%</span><button data-a="zIn" aria-label="${esc(t('bigger'))}" title="${esc(t('bigger'))}" ${zoom >= 1.5 ? 'disabled' : ''}>A+</button></span><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
     ${S.status === 'open' ? `<div class="qr">${qrSVG(location.href.split('#')[0] + '#hold')}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
-    ${ann && Date.now() - annStart < annIntro ? introHTML() : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div><div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
+    ${ann && Date.now() - annStart < annIntro ? introHTML() : ann ? `<div class="ann" role="status"><div style="animation-delay:-${Math.max(0, Date.now() - annStart - annIntro)}ms"><div class="mute">${esc(t('result'))} · ${esc(ann.round)}${ann.table ? ' · ' + esc(t('table', { n: ann.table })) : ''}</div>${av(ann.wid, 'xl')}<div class="big">${esc(ann.w)}</div><div>${ann.champ ? esc(t('winnerOf', { name: S.name })) : esc(t('beatShort', { l: ann.l }))}</div></div></div>` : ''}
   </div>`;
 }
 
@@ -604,8 +651,8 @@ function checkResults() {
   if (!S) return;
   const done = S.matches.filter((m) => m.status === 'done' && !m.bye);
   if (seenDone && view() === 'skaerm') {
-    for (const m of done) if (!seenDone.has(m.id) && !m.walkover) announce.push({ w: E.teamName(S, m.winner), l: E.teamName(S, m.winner === m.a ? m.b : m.a), round: rn(m.round), table: m.table });
-    if (S.status === 'done' && seenDone.size && !seenDone.has('champ')) announce.push({ w: E.teamName(S, S.champion), l: '', round: t('st.champion'), champ: true });
+    for (const m of done) if (!seenDone.has(m.id) && !m.walkover) announce.push({ wid: m.winner, w: E.teamName(S, m.winner), l: E.teamName(S, m.winner === m.a ? m.b : m.a), round: rn(m.round), table: m.table });
+    if (S.status === 'done' && seenDone.size && !seenDone.has('champ')) announce.push({ wid: S.champion, w: E.teamName(S, S.champion), l: '', round: t('st.champion'), champ: true });
   }
   seenDone = new Set(done.map((m) => m.id));
   if (S.status === 'done') seenDone.add('champ');
@@ -709,8 +756,8 @@ function adminView() {
   ${doneAll.length ? `<section><div class="wrap"><details class="sec" data-k="decided"${secOpen('decided', false) ? ' open' : ''}><summary><h2>${esc(t('decided'))}</h2></summary><p class="mute">${esc(t('decidedHelp'))}</p>
     ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</details></div></section>` : ''}
   <section><div class="wrap"><details class="sec" data-k="teams"${secOpen('teams', S.status !== 'running') ? ' open' : ''}><summary><h2>${esc(t('teamsN', { n: S.teams.length }))}</h2></summary>
-    ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="40" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
-    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span>${typeof x.chance === 'number' ? `<span class="tag" title="${esc(t('chShort'))}">${x.chance} %</span>` : ''}<span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></details></div></section>
+    ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="${E.MAX_NAME}" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
+    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${av(x.id, 'm')}${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span>${typeof x.chance === 'number' ? `<span class="tag" title="${esc(t('chShort'))}">${x.chance} %</span>` : ''}<span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><label class="btnlike" title="${esc(t(x.pic ? 'picChange' : 'picAdd'))}">📷<input type="file" accept="image/*" class="picin" data-for="admin" data-t="${esc(x.id)}"></label>${x.pic ? `<button data-a="picDel" data-t="${esc(x.id)}" title="${esc(t('picDel'))}">🗑</button>` : ''}<button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></details></div></section>
   ${S.matches.length ? `<section><div class="wrap"><details class="sec" data-k="plan"${secOpen('plan', false) ? ' open' : ''}><summary><h2>${esc(t('plan'))}</h2></summary>${champHTML()}${bracketHTML()}</details></div></section>` : ''}
   <section><div class="wrap"><details class="sec" data-k="pin"${secOpen('pin', false) ? ' open' : ''}><summary><h2>${esc(t('pinTitle'))}</h2></summary><p class="mute">${esc(t('pinHelp'))}</p>
     <form id="pinF" class="row" style="align-items:end">
@@ -809,8 +856,10 @@ app.addEventListener('submit', async (e) => {
     const name = $('rName').value;
     const id = uid(), code = makeCode(), codeHash = await hash(code);
     const chance = S.chances && $('rCh') ? Math.round(Number($('rCh').value)) : null;
-    const ok = await act((s) => { E.addTeam(s, { id, name, codeHash, code }); if (chance !== null) s.teams.find((x) => x.id === id).chance = chance; return s; });
-    if (ok) { me = { id, code }; ls.set(meKey(), me); $('rName').value = ''; flash = { text: t('welcome', { code }) }; }
+    let pv = null;
+    if (pendingPic) { try { await store.setPic(picKey(id), pendingPic); pv = Date.now(); pics.set(id, { v: pv, url: URL.createObjectURL(await (await fetch(pendingPic)).blob()) }); } catch {} }
+    const ok = await act((s) => { E.addTeam(s, { id, name, codeHash, code }); const x = s.teams.find((y) => y.id === id); if (chance !== null) x.chance = chance; if (pv) x.pic = pv; return s; });
+    if (ok) { pendingPic = null; me = { id, code }; ls.set(meKey(), me); $('rName').value = ''; flash = { text: t('welcome', { code }) }; }
   } else if (f === 'join') {
     const id = $('jTeam').value, code = $('jCode').value.trim().toUpperCase();
     const tm = S.teams.find((x) => x.id === id);
@@ -880,6 +929,23 @@ app.addEventListener('submit', async (e) => {
 });
 
 app.addEventListener('change', async (e) => {
+  if (e.target.classList?.contains('picin')) {
+    const inp = e.target, file = inp.files?.[0], kind = inp.dataset.for; inp.value = '';
+    if (!file) return;
+    let img;
+    try { img = await shrinkPhoto(file); } catch { flash = { text: t('picErr'), err: true }; return render(); }
+    if (kind === 'reg') { pendingPic = img; return render(); }
+    const id = kind === 'team' ? myTeam()?.id : inp.dataset.t;
+    if (!id) return;
+    if (kind === 'team' && myTeam().codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }
+    flash = { text: t('saving') }; render();
+    try {
+      await store.setPic(picKey(id), img);
+      const v = Date.now(); pics.set(id, { v, url: URL.createObjectURL(await (await fetch(img)).blob()) });
+      await act((s) => { const x = s.teams.find((y) => y.id === id); if (x) x.pic = v; return s; }, t('picSaved'));
+    } catch (er) { flash = { text: t('err.generic', { msg: er.message || er }), err: true }; render(); }
+    return;
+  }
   if (e.target.id === 'chances') { const on = e.target.checked; await act((s) => { s.chances = on; return s; }, t(on ? 'chOn' : 'chOff')); render(); return; }
   if (e.target.id === 'early') { const on = e.target.checked; await act((s, r) => E.setEarly(s, on, r), t(on ? 'earlyOn' : 'earlyOff')); render(); }
 });
@@ -899,6 +965,12 @@ app.addEventListener('click', async (e) => {
     if (tm.codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }
     const m = E.teamStatus(S, tm.id).match;
     await act((s, r) => E.confirm(s, m.id, tm.id, b.dataset.w, r));
+  } else if (a === 'picDel') {
+    const id = b.dataset.t;
+    if (await ask(t('picDel'), t('picDelTxt', { name: E.teamName(S, id) }), t('picDel'))) {
+      try { await store.delPic(picKey(id)); } catch {}
+      pics.delete(id); await act((s) => { const x = s.teams.find((y) => y.id === id); if (x) delete x.pic; return s; });
+    }
   } else if (a === 'undo') {
     const tm = myTeam(); if (!tm) return;
     if (tm.codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }

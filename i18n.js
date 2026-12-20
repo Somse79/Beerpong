@@ -4,6 +4,8 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  maxChars: 'Maks. {n} tegn',
+  picAdd: 'Tilføj holdbillede', picChange: 'Skift holdbillede', picOpt: 'Holdbillede (frivilligt)', picErr: 'Billedet kunne ikke læses. Prøv et andet.', picSaved: 'Holdbilledet er gemt.', picDel: 'Fjern billede', picDelTxt: 'Fjern holdbilledet for {name}?',
   logout: 'Log ud',
   undoWin: 'Fortryd',
   alertShort: 'Besked',
@@ -82,7 +84,7 @@ const da = {
   restartQ: 'Start forfra?', restartTxt: 'Alle kampe slettes. Holdene bliver, og tilmeldingen lukkes.', restarted: 'Kampene er nulstillet.',
   wipeQ: 'Slet alt?', wipeTxt: 'Alle hold og kampe slettes, og tilmeldingen åbner igen. Det kan ikke fortrydes.', wiped: 'Alt er slettet.',
   'err.generic': 'Noget gik galt: {msg}', 'err.closed': 'Tilmeldingen er lukket.', 'err.noName': 'Skriv et holdnavn.',
-  'err.longName': 'Holdnavnet må højst være 40 tegn.', 'err.nameTaken': 'Det holdnavn er taget. Vælg et andet.', 'err.noTeam': 'Holdet findes ikke.',
+  'err.longName': 'Holdnavnet må højst være 20 tegn.', 'err.nameTaken': 'Det holdnavn er taget. Vælg et andet.', 'err.noTeam': 'Holdet findes ikke.',
   'err.started': 'Turneringen er allerede startet.', 'err.tables': 'Antal borde skal være mellem 1 og 50.', 'err.tooFew': 'Der skal mindst være 2 hold.',
   'err.noMatch': 'Kampen findes ikke.', 'err.decided': 'Kampen er allerede afgjort.', 'err.notStarted': 'Kampen er ikke startet endnu.',
   'err.notYours': 'Dit hold spiller ikke i denne kamp.', 'err.badWinner': 'Ugyldig vinder.', 'err.isBye': 'Et hold der går direkte videre, har ingen modstander.',
@@ -91,6 +93,8 @@ const da = {
 };
 
 const en = {
+  maxChars: 'Max {n} characters',
+  picAdd: 'Add team photo', picChange: 'Change team photo', picOpt: 'Team photo (optional)', picErr: 'The photo could not be read. Try another one.', picSaved: 'Team photo saved.', picDel: 'Remove photo', picDelTxt: 'Remove the team photo for {name}?',
   logout: 'Log out',
   undoWin: 'Undo',
   alertShort: 'Alert',
@@ -169,7 +173,7 @@ const en = {
   restartQ: 'Start over?', restartTxt: 'All games are deleted. The teams stay, and registration is closed.', restarted: 'The games have been reset.',
   wipeQ: 'Delete everything?', wipeTxt: 'All teams and games are deleted, and registration opens again. This cannot be undone.', wiped: 'Everything is deleted.',
   'err.generic': 'Something went wrong: {msg}', 'err.closed': 'Registration is closed.', 'err.noName': 'Enter a team name.',
-  'err.longName': 'The team name can be at most 40 characters.', 'err.nameTaken': 'That team name is taken. Choose another.', 'err.noTeam': 'The team does not exist.',
+  'err.longName': 'The team name can be at most 20 characters.', 'err.nameTaken': 'That team name is taken. Choose another.', 'err.noTeam': 'The team does not exist.',
   'err.started': 'The tournament has already started.', 'err.tables': 'The number of tables must be between 1 and 50.', 'err.tooFew': 'There must be at least 2 teams.',
   'err.noMatch': 'The game does not exist.', 'err.decided': 'The game is already decided.', 'err.notStarted': 'The game has not started yet.',
   'err.notYours': 'Your team is not playing in this game.', 'err.badWinner': 'Invalid winner.', 'err.isBye': 'A team that advances directly has no opponent.',
@@ -178,6 +182,8 @@ const en = {
 };
 
 const de = {
+  maxChars: 'Max. {n} Zeichen',
+  picAdd: 'Teamfoto hinzufügen', picChange: 'Teamfoto ändern', picOpt: 'Teamfoto (freiwillig)', picErr: 'Das Foto konnte nicht gelesen werden. Versucht ein anderes.', picSaved: 'Teamfoto gespeichert.', picDel: 'Foto entfernen', picDelTxt: 'Teamfoto von {name} entfernen?',
   logout: 'Abmelden',
   undoWin: 'Rückgängig',
   alertShort: 'Hinweis',
@@ -256,7 +262,7 @@ const de = {
   restartQ: 'Neu beginnen?', restartTxt: 'Alle Spiele werden gelöscht. Die Teams bleiben, und die Anmeldung wird geschlossen.', restarted: 'Die Spiele wurden zurückgesetzt.',
   wipeQ: 'Alles löschen?', wipeTxt: 'Alle Teams und Spiele werden gelöscht, und die Anmeldung öffnet wieder. Das kann nicht rückgängig gemacht werden.', wiped: 'Alles wurde gelöscht.',
   'err.generic': 'Etwas ist schiefgelaufen: {msg}', 'err.closed': 'Die Anmeldung ist geschlossen.', 'err.noName': 'Gib einen Teamnamen ein.',
-  'err.longName': 'Der Teamname darf höchstens 40 Zeichen haben.', 'err.nameTaken': 'Dieser Teamname ist vergeben. Wähle einen anderen.', 'err.noTeam': 'Das Team existiert nicht.',
+  'err.longName': 'Der Teamname darf höchstens 20 Zeichen haben.', 'err.nameTaken': 'Dieser Teamname ist vergeben. Wähle einen anderen.', 'err.noTeam': 'Das Team existiert nicht.',
   'err.started': 'Das Turnier hat bereits begonnen.', 'err.tables': 'Die Anzahl Tische muss zwischen 1 und 50 liegen.', 'err.tooFew': 'Es müssen mindestens 2 Teams sein.',
   'err.noMatch': 'Das Spiel existiert nicht.', 'err.decided': 'Das Spiel ist bereits entschieden.', 'err.notStarted': 'Das Spiel hat noch nicht begonnen.',
   'err.notYours': 'Euer Team spielt nicht in diesem Spiel.', 'err.badWinner': 'Ungültiger Sieger.', 'err.isBye': 'Ein Team, das direkt weiterkommt, hat keinen Gegner.',
@@ -265,6 +271,8 @@ const de = {
 };
 
 const fr = {
+  maxChars: '{n} caractères max.',
+  picAdd: 'Ajouter une photo d’équipe', picChange: 'Changer la photo d’équipe', picOpt: 'Photo d’équipe (facultatif)', picErr: 'Impossible de lire la photo. Essayez-en une autre.', picSaved: 'Photo d’équipe enregistrée.', picDel: 'Supprimer la photo', picDelTxt: 'Supprimer la photo de {name} ?',
   logout: 'Déconnexion',
   undoWin: 'Annuler',
   alertShort: 'Alerte',
@@ -343,7 +351,7 @@ const fr = {
   restartQ: 'Recommencer ?', restartTxt: 'Toutes les parties sont supprimées. Les équipes restent, et les inscriptions sont fermées.', restarted: 'Les parties ont été réinitialisées.',
   wipeQ: 'Tout supprimer ?', wipeTxt: 'Toutes les équipes et parties sont supprimées, et les inscriptions rouvrent. C’est irréversible.', wiped: 'Tout est supprimé.',
   'err.generic': 'Une erreur est survenue : {msg}', 'err.closed': 'Les inscriptions sont fermées.', 'err.noName': 'Saisissez un nom d’équipe.',
-  'err.longName': 'Le nom de l’équipe ne peut pas dépasser 40 caractères.', 'err.nameTaken': 'Ce nom d’équipe est déjà pris. Choisissez-en un autre.', 'err.noTeam': 'L’équipe n’existe pas.',
+  'err.longName': 'Le nom de l’équipe ne peut pas dépasser 20 caractères.', 'err.nameTaken': 'Ce nom d’équipe est déjà pris. Choisissez-en un autre.', 'err.noTeam': 'L’équipe n’existe pas.',
   'err.started': 'Le tournoi a déjà commencé.', 'err.tables': 'Le nombre de tables doit être entre 1 et 50.', 'err.tooFew': 'Il faut au moins 2 équipes.',
   'err.noMatch': 'La partie n’existe pas.', 'err.decided': 'La partie est déjà décidée.', 'err.notStarted': 'La partie n’a pas encore commencé.',
   'err.notYours': 'Votre équipe ne joue pas cette partie.', 'err.badWinner': 'Gagnant invalide.', 'err.isBye': 'Une équipe qualifiée d’office n’a pas d’adversaire.',
@@ -352,6 +360,8 @@ const fr = {
 };
 
 const es = {
+  maxChars: 'Máx. {n} caracteres',
+  picAdd: 'Añadir foto del equipo', picChange: 'Cambiar foto del equipo', picOpt: 'Foto del equipo (opcional)', picErr: 'No se pudo leer la foto. Probad otra.', picSaved: 'Foto del equipo guardada.', picDel: 'Quitar foto', picDelTxt: '¿Quitar la foto de {name}?',
   logout: 'Cerrar sesión',
   undoWin: 'Deshacer',
   alertShort: 'Aviso',
@@ -430,7 +440,7 @@ const es = {
   restartQ: '¿Empezar de nuevo?', restartTxt: 'Se borran todas las partidas. Los equipos se quedan y las inscripciones se cierran.', restarted: 'Las partidas se han reiniciado.',
   wipeQ: '¿Borrar todo?', wipeTxt: 'Se borran todos los equipos y partidas, y las inscripciones se abren de nuevo. No se puede deshacer.', wiped: 'Todo se ha borrado.',
   'err.generic': 'Algo salió mal: {msg}', 'err.closed': 'Las inscripciones están cerradas.', 'err.noName': 'Escribe un nombre de equipo.',
-  'err.longName': 'El nombre del equipo puede tener como máximo 40 caracteres.', 'err.nameTaken': 'Ese nombre ya está cogido. Elige otro.', 'err.noTeam': 'El equipo no existe.',
+  'err.longName': 'El nombre del equipo puede tener como máximo 20 caracteres.', 'err.nameTaken': 'Ese nombre ya está cogido. Elige otro.', 'err.noTeam': 'El equipo no existe.',
   'err.started': 'El torneo ya ha empezado.', 'err.tables': 'El número de mesas debe estar entre 1 y 50.', 'err.tooFew': 'Tiene que haber al menos 2 equipos.',
   'err.noMatch': 'La partida no existe.', 'err.decided': 'La partida ya está decidida.', 'err.notStarted': 'La partida aún no ha empezado.',
   'err.notYours': 'Tu equipo no juega esta partida.', 'err.badWinner': 'Ganador no válido.', 'err.isBye': 'Un equipo que pasa directamente no tiene rival.',
@@ -439,6 +449,8 @@ const es = {
 };
 
 const ja = {
+  maxChars: '最大{n}文字',
+  picAdd: 'チーム写真を追加', picChange: 'チーム写真を変更', picOpt: 'チーム写真（任意）', picErr: '写真を読み込めませんでした。別の写真をお試しください。', picSaved: 'チーム写真を保存しました。', picDel: '写真を削除', picDelTxt: '{name} のチーム写真を削除しますか？',
   logout: 'ログアウト',
   undoWin: '取り消す',
   alertShort: '通知',
@@ -517,7 +529,7 @@ const ja = {
   restartQ: 'やり直しますか？', restartTxt: 'すべての試合が削除されます。チームは残り、受付は締め切られます。', restarted: '試合をリセットしました。',
   wipeQ: 'すべて削除しますか？', wipeTxt: 'すべてのチームと試合が削除され、受付が再開されます。元に戻せません。', wiped: 'すべて削除しました。',
   'err.generic': 'エラーが発生しました：{msg}', 'err.closed': '受付は締め切られています。', 'err.noName': 'チーム名を入力してください。',
-  'err.longName': 'チーム名は40文字以内にしてください。', 'err.nameTaken': 'そのチーム名は使われています。別の名前にしてください。', 'err.noTeam': 'チームが見つかりません。',
+  'err.longName': 'チーム名は20文字以内にしてください。', 'err.nameTaken': 'そのチーム名は使われています。別の名前にしてください。', 'err.noTeam': 'チームが見つかりません。',
   'err.started': 'トーナメントはすでに始まっています。', 'err.tables': 'テーブル数は1〜50にしてください。', 'err.tooFew': '2チーム以上必要です。',
   'err.noMatch': '試合が見つかりません。', 'err.decided': 'この試合はすでに決着しています。', 'err.notStarted': 'この試合はまだ始まっていません。',
   'err.notYours': 'あなたのチームはこの試合に出ていません。', 'err.badWinner': '無効な勝者です。', 'err.isBye': '不戦勝のチームには対戦相手がいません。',
@@ -528,6 +540,8 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  maxChars: 'Max {n} letters, mate',
+  picAdd: 'Chuck in a team pic', picChange: 'Swap the team pic', picOpt: 'Team pic (optional, but go on)', picErr: "Couldn't read that pic, mate. Have another crack.", picSaved: 'Team pic saved. Looking sharp!', picDel: 'Bin the pic', picDelTxt: 'Bin the team pic for {name}?',
   logout: 'Rack off',
   undoWin: 'Whoops, undo that',
   alertShort: 'Hoy',
