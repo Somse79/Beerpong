@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=35';
-import { tournamentId, recoveryHash } from './config.js?v=35';
-import * as E from './engine.js?v=35';
-import { t, lang, setLang, LANGS } from './i18n.js?v=35';
-import qrcode from './qrcode.mjs?v=35';
+import { openStore, INDEX_ID } from './store.js?v=36';
+import { tournamentId, recoveryHash } from './config.js?v=36';
+import * as E from './engine.js?v=36';
+import { t, lang, setLang, LANGS } from './i18n.js?v=36';
+import qrcode from './qrcode.mjs?v=36';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -565,6 +565,8 @@ function chrome() {
   document.documentElement.lang = lang() === 'au' ? 'en-AU' : lang();
   for (const a of document.querySelectorAll('nav a')) a.textContent = t('nav.' + a.dataset.v);
   $('demo').textContent = t('demo');
+  $('navNote').textContent = t('navNote');
+  $('navNote').hidden = view() !== 'hold';
   $('langL').textContent = t('language');
   const sel = $('lang');
   if (!sel.options.length) sel.innerHTML = LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');

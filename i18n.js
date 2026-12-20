@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  navNote: 'Disse menuer er her kun i testfasen',
   theme: 'Tema (gælder alle skærme)', themeSaved: 'Temaet er skiftet.', 'th.classic': 'Klassisk rød', 'th.neon': 'Neon nat', 'th.gold': 'Sort og guld', 'th.unicorn': 'The Unicycling Unicorn 🦄',
   halfReported: '{x} melder: {w} vandt · venter på svar fra {y}',
   smaller: 'Mindre', bigger: 'Større',
@@ -84,6 +85,7 @@ const da = {
 };
 
 const en = {
+  navNote: 'These menus are only here during testing',
   theme: 'Theme (applies to all screens)', themeSaved: 'The theme was changed.', 'th.classic': 'Classic red', 'th.neon': 'Neon night', 'th.gold': 'Black and gold', 'th.unicorn': 'The Unicycling Unicorn 🦄',
   halfReported: '{x} reports: {w} won · waiting for {y} to answer',
   smaller: 'Smaller', bigger: 'Bigger',
@@ -164,6 +166,7 @@ const en = {
 };
 
 const de = {
+  navNote: 'Diese Menüs gibt es nur in der Testphase',
   theme: 'Design (gilt für alle Bildschirme)', themeSaved: 'Das Design wurde geändert.', 'th.classic': 'Klassisch rot', 'th.neon': 'Neon-Nacht', 'th.gold': 'Schwarz und Gold',
   halfReported: '{x} meldet: {w} hat gewonnen · wartet auf Antwort von {y}',
   smaller: 'Kleiner', bigger: 'Größer',
@@ -244,6 +247,7 @@ const de = {
 };
 
 const fr = {
+  navNote: 'Ces menus ne sont là que pendant la phase de test',
   theme: 'Thème (pour tous les écrans)', themeSaved: 'Le thème a été changé.', 'th.classic': 'Rouge classique', 'th.neon': 'Nuit néon', 'th.gold': 'Noir et or',
   halfReported: '{x} indique : {w} a gagné · en attente de {y}',
   smaller: 'Plus petit', bigger: 'Plus grand',
@@ -324,6 +328,7 @@ const fr = {
 };
 
 const es = {
+  navNote: 'Estos menús solo están durante la fase de prueba',
   theme: 'Tema (para todas las pantallas)', themeSaved: 'Se ha cambiado el tema.', 'th.classic': 'Rojo clásico', 'th.neon': 'Noche neón', 'th.gold': 'Negro y oro',
   halfReported: '{x} dice: ganó {w} · esperando respuesta de {y}',
   smaller: 'Más pequeño', bigger: 'Más grande',
@@ -404,6 +409,7 @@ const es = {
 };
 
 const ja = {
+  navNote: 'これらのメニューはテスト期間中のみ表示されます',
   theme: 'テーマ（すべての画面に適用）', themeSaved: 'テーマを変更しました。', 'th.classic': 'クラシックレッド', 'th.neon': 'ネオンナイト', 'th.gold': 'ブラック＆ゴールド',
   halfReported: '{x} の報告：{w} の勝ち · {y} の回答待ち',
   smaller: '小さく', bigger: '大きく',
@@ -486,6 +492,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  navNote: 'These menus are only here while we muck around testing',
   themeSaved: 'New look. Flash as a rat with a gold tooth.', 'th.neon': 'Neon arvo', 'th.gold': 'Black and gold, mate',
   halfReported: '{x} reckons {w} won · waiting on {y} to back it up',
   smaller: 'Shrink it', bigger: 'Make it bigger, mate',

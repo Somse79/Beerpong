@@ -81,7 +81,7 @@ ol.queue{margin:0;padding-left:1.6em;display:grid;gap:6px}
 .teams li .tag.warn{background:#ffd43b;border-color:#ffd43b;color:#151515;display:inline-block;margin-top:6px;white-space:normal}
 .langw{margin:0}.langw select{background:transparent;color:var(--onhdr);border-color:color-mix(in srgb,var(--onhdr) 60%,transparent);width:auto;min-height:40px}
 .langw option{color:#151515}
-.selw{display:grid;gap:6px}.selw select{width:100%}
+.selw{display:grid;gap:6px}.navw{display:grid;gap:2px;justify-items:center}.navnote{font-size:12px;font-weight:500;opacity:.85}.selw select{width:100%}
 html:fullscreen header nav,html:fullscreen header .langw{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .check{display:flex;gap:12px;align-items:flex-start;font-weight:500;cursor:pointer}
@@ -146,11 +146,11 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 <header>
   <div class="bar">
     <h1 id="title">Beerpong-turnering</h1>
-    <nav>
+    <div class="navw"><nav>
       <a href="#hold" data-v="hold">Mit hold</a>
       <a href="#skaerm" data-v="skaerm">Storskærm</a>
       <a href="#admin" data-v="admin">Arrangør</a>
-    </nav>
+    </nav><small id="navNote" class="navnote" hidden></small></div>
     <div class="selw"><label class="langw"><span id="langL" class="sr">Sprog</span><select id="lang"></select></label>
     <label class="langw" id="skinW" hidden><span id="skinL" class="sr">Tema</span><select id="skin"></select></label></div>
   </div>
@@ -168,6 +168,6 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=35"></script>
+<script type="module" src="app.js?v=36"></script>
 </body>
 </html>
