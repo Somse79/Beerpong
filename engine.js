@@ -23,7 +23,7 @@ export function newState(name = 'Beerpong') {
 }
 
 const err = (code, extra) => { const e = new Error(code); e.user = true; e.code = code; e.extra = extra; throw e; };
-export const MAX_NAME = 20; // højeste antal tegn i et holdnavn
+export const MAX_NAME = 25; // højeste antal tegn i et holdnavn
 const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ');
 const fix = (s) => { s.groups ??= []; s.early ??= false; return s; };
 
