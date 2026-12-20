@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=38';
-import { tournamentId, recoveryHash } from './config.js?v=38';
-import * as E from './engine.js?v=38';
-import { t, lang, setLang, LANGS } from './i18n.js?v=38';
-import qrcode from './qrcode.mjs?v=38';
+import { openStore, INDEX_ID } from './store.js?v=39';
+import { tournamentId, recoveryHash } from './config.js?v=39';
+import * as E from './engine.js?v=39';
+import { t, lang, setLang, LANGS } from './i18n.js?v=39';
+import qrcode from './qrcode.mjs?v=39';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -567,11 +567,9 @@ function chrome() {
   document.documentElement.lang = lang() === 'au' ? 'en-AU' : lang();
   for (const a of document.querySelectorAll('nav a')) a.textContent = t('nav.' + a.dataset.v);
   $('demo').textContent = t('demo');
-  $('navNote').textContent = t('navNote');
   // Menuerne øverst kan kun ses af en arrangør, der er logget ind.
   const adm = !!isAdmin();
   document.querySelector('header nav').hidden = !adm;
-  $('navNote').hidden = !adm || view() !== 'hold';
   $('langL').textContent = t('language');
   const sel = $('lang');
   if (!sel.options.length) sel.innerHTML = LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
