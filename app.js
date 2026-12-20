@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=52';
-import { tournamentId, recoveryHash } from './config.js?v=52';
-import * as E from './engine.js?v=52';
-import { t, lang, setLang, LANGS } from './i18n.js?v=52';
-import qrcode from './qrcode.mjs?v=52';
+import { openStore, INDEX_ID } from './store.js?v=53';
+import { tournamentId, recoveryHash } from './config.js?v=53';
+import * as E from './engine.js?v=53';
+import { t, lang, setLang, LANGS } from './i18n.js?v=53';
+import qrcode from './qrcode.mjs?v=53';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -927,7 +927,7 @@ app.addEventListener('submit', async (e) => {
       const code = makeCode();
       teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i, chance: Math.floor(Math.random() * 101) });
     }
-    await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.chances = !!s.chances; x.theme = s.theme; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
+    await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.chances = !!s.chances; x.theme = s.theme || "classic"; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
     me = null; ls.del(meKey()); testOpen = false;
   } else if (f === 'addF') {
     const name = $('addName').value, id = uid(), code = makeCode(), codeHash = await hash(code);
@@ -1019,14 +1019,14 @@ app.addEventListener('click', async (e) => {
   } else if (a === 'restart') {
     if (await ask(t('restartQ'), t('restartTxt'), t('restart'))) await act((s) => { s.matches = []; s.groups = []; s.round = 0; s.champion = null; s.status = 'closed'; return s; }, t('restarted'));
   } else if (a === 'wipe') {
-    if (await ask(t('wipeQ'), t('wipeTxt'), t('wipe'))) await act((s) => { const n = E.newState(s.name); n.pinHash = s.pinHash; n.tables = s.tables; n.early = !!s.early; n.chances = !!s.chances; n.theme = s.theme; return n; }, t('wiped'));
+    if (await ask(t('wipeQ'), t('wipeTxt'), t('wipe'))) await act((s) => { const n = E.newState(s.name); n.pinHash = s.pinHash; n.tables = s.tables; n.early = !!s.early; n.chances = !!s.chances; n.theme = s.theme || "classic"; return n; }, t('wiped'));
   } else if (a === 'lock') { ss.set(ADMIN_KEY, ''); }
   else if (a === 'evNew') {
     const v = await ask(t('evNewQ'), t('evNewTxt'), t('evCreate'), '', t('name')), name = typeof v === 'string' ? v.trim() : '';
     if (name) {
       const id = 'e' + Date.now().toString(36), base = S;
       try {
-        await store.update(id, () => { const n = E.newState(name.slice(0, 60)); n.pinHash = base.pinHash; n.tables = base.tables; n.early = !!base.early; return n; });
+        await store.update(id, () => { const n = E.newState(name.slice(0, 60)); n.pinHash = base.pinHash; n.tables = base.tables; n.early = !!base.early; n.theme = base.theme || "classic"; return n; });
         await idxUpdate((x) => { x.list.push({ id, name: name.slice(0, 60), createdAt: Date.now() }); x.active = id; });
         flash = { text: t('evCreated', { x: name }) };
       } catch (e) { flash = { text: errText(e), err: true }; }

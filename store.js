@@ -1,8 +1,8 @@
 // Lager: Firebase Firestore når config.js er udfyldt, ellers demo-tilstand i denne browser.
 // Hvert arrangement er ét dokument i turneringer/{id}. Listen over arrangementer og hvilket der er aktivt
 // ligger i turneringer/_index.
-import { firebaseConfig } from './config.js?v=52';
-import { newState } from './engine.js?v=52';
+import { firebaseConfig } from './config.js?v=53';
+import { newState } from './engine.js?v=53';
 
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 export const INDEX_ID = '_index';
@@ -29,7 +29,8 @@ async function firebaseStore() {
       return fs.runTransaction(db, async (tx) => {
         const snap = await tx.get(ref(id));
         const s = snap.exists() ? structuredClone(snap.data().state) : init();
-        const out = fn(s) ?? s;
+        // JSON-runden fjerner felter uden værdi (undefined), som Firestore ellers afviser.
+        const out = JSON.parse(JSON.stringify(fn(s) ?? s));
         tx.set(ref(id), { state: out, updatedAt: Date.now() });
         return out;
       });
