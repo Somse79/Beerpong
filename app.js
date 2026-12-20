@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=47';
-import { tournamentId, recoveryHash } from './config.js?v=47';
-import * as E from './engine.js?v=47';
-import { t, lang, setLang, LANGS } from './i18n.js?v=47';
-import qrcode from './qrcode.mjs?v=47';
+import { openStore, INDEX_ID } from './store.js?v=48';
+import { tournamentId, recoveryHash } from './config.js?v=48';
+import * as E from './engine.js?v=48';
+import { t, lang, setLang, LANGS } from './i18n.js?v=48';
+import qrcode from './qrcode.mjs?v=48';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -183,7 +183,8 @@ function groupNote(g, id) {
 // Alarmen styres af tilstanden, ikke af én enkelt opdatering: så længe holdet har fået et bord, som ingen
 // har trykket væk, vises den blinkende skærm og lyden spiller. Det virker også efter genindlæsning,
 // efter skift fra en anden app, og hvis en opdatering kom mens siden lå i baggrunden.
-let alertOn = !!ls.get('beerpong-besked'), wakeLock = null, audioCtx = null, audioReady = false;
+const alertOn = true; // alarmen er altid slået til
+let notifAsked = false, wakeLock = null, audioCtx = null, audioReady = false;
 const ACK = 'beerpong-bord-set';
 const swReg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
 // Alarmlyden laves som en WAV-fil i browseren. Et <audio>-element spiller også, når iPhone står på lydløs
@@ -216,7 +217,13 @@ function unlockAudio() {
     audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume();
   } catch {}
 }
+function askNotif() {
+  // Kræver et tryk. På iPhone findes notifikationer kun, når siden er lagt på hjemmeskærmen.
+  if (notifAsked || view() !== 'hold') return; notifAsked = true;
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch {}
+}
 ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { unlockAudio(); keepAwake(); }, { capture: true, passive: true }));
+document.addEventListener('click', askNotif, { capture: true });
 function beep(times = 1) {
   // Reserve, hvis <audio> ikke må spille: Web Audio-bip.
   try {
@@ -343,8 +350,7 @@ function teamCard(tm) {
     case 'out': body = `<p class="big">${esc(t('st.out'))}</p><p>${opp && !st.group ? t('st.lostTo', { opp: B(tn(opp)) }) + ' ' : ''}${esc(t('st.thanks'))}</p>`; break;
     case 'champion': body = `<p class="big">${esc(t('st.champion'))}</p>`; break;
   }
-  const bell = S.status !== 'done' ? `<button data-a="alert" class="bell${alertOn ? ' ok' : ''}" aria-pressed="${alertOn}" title="${esc(t(alertOn ? 'alertOn' : 'alertOff'))}">${alertOn ? '🔔' : '🔕'} ${esc(t('alertShort'))}${alertOn ? ' ✓' : ''}</button>` : '';
-  return `<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div>${bell}</div>
+  return `<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div></div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
     ${S.status !== 'done' ? `${alertOn && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:6px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}${alertOn ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'alertHelpIos' : 'alertHelp'))}</p>` : ''}` : ''}
     <p class="mute" style="font-size:14px;margin-bottom:0">${esc(t('codeHint'))} <button data-a="logout" style="min-height:36px;padding:0 10px;font-size:14px">${esc(t('switchTeam'))}</button></p></div>`;
@@ -928,18 +934,7 @@ app.addEventListener('click', async (e) => {
   } else if (a === 'wipe') {
     if (await ask(t('wipeQ'), t('wipeTxt'), t('wipe'))) await act((s) => { const n = E.newState(s.name); n.pinHash = s.pinHash; n.tables = s.tables; n.early = !!s.early; n.chances = !!s.chances; n.theme = s.theme; return n; }, t('wiped'));
   } else if (a === 'lock') { ss.set(ADMIN_KEY, ''); }
-  else if (a === 'alert') {
-    alertOn = !alertOn; ls.set('beerpong-besked', alertOn);
-    if (alertOn) {
-      // Lås lyden op mens brugeren trykker, og spil et kort prøvebip, så man kan høre at det virker
-      audioSession(); alarmEl.muted = false; alarmEl.currentTime = 0;
-      alarmEl.play().then(() => { audioReady = true; document.getElementById('audiolock')?.remove(); setTimeout(() => { if (!document.getElementById('bigalert')) { alarmEl.pause(); alarmEl.currentTime = 0; } }, 750); }).catch(() => { audioReady = false; beep(); });
-      const k = curTableKey(); if (k) ls.set(ACK, k); // et bord, man allerede har, skal ikke give alarm
-      try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch {}
-      flash = { text: t('alertReady') };
-    }
-    keepAwake();
-  } else if (a === 'evNew') {
+  else if (a === 'evNew') {
     const v = await ask(t('evNewQ'), t('evNewTxt'), t('evCreate'), '', t('name')), name = typeof v === 'string' ? v.trim() : '';
     if (name) {
       const id = 'e' + Date.now().toString(36), base = S;
