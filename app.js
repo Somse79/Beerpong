@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=48';
-import { tournamentId, recoveryHash } from './config.js?v=48';
-import * as E from './engine.js?v=48';
-import { t, lang, setLang, LANGS } from './i18n.js?v=48';
-import qrcode from './qrcode.mjs?v=48';
+import { openStore, INDEX_ID } from './store.js?v=49';
+import { tournamentId, recoveryHash } from './config.js?v=49';
+import * as E from './engine.js?v=49';
+import { t, lang, setLang, LANGS } from './i18n.js?v=49';
+import qrcode from './qrcode.mjs?v=49';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -321,6 +321,13 @@ function winPick(m, me, opp) {
   const col = (id, cls) => `<div class="wcol">${o ? `<div class="wodds" title="${esc(t('oddsTitle'))}">${p(id)} %</div>` : ''}<button class="${cls}" data-a="win" data-w="${esc(id)}">${tn(id)}</button></div>`;
   return `<div class="wpick">${col(me, 'ok')}${col(opp, 'pri2')}</div>`;
 }
+// Kamp-præsentation: de to holdnavne over for hinanden, med vinderchancen (holdt op mod modstanderen) og en bjælke.
+function vsPanel(m, me, opp, sub = '') {
+  const o = oddsOf(m), p = (id) => (o ? (m.a === id ? o[0] : o[1]) : null);
+  const side = (id, cls) => `<div class="vst ${cls}"><b>${tn(id)}</b>${o ? `<span class="pct">${p(id)} %</span>` : ''}</div>`;
+  return `<div class="vs"${o ? ` title="${esc(t('oddsTitle'))}"` : ''}><div class="vsrow">${side(me, 'mine')}<div class="vsx">VS</div>${side(opp, 'opp')}</div>
+    ${o ? `<div class="vsbar"><i style="width:${p(me)}%"></i></div>` : ''}${sub ? `<div class="vssub">${sub}</div>` : ''}</div>`;
+}
 function teamCard(tm) {
   const st = E.teamStatus(S, tm.id);
   const m = st.match;
@@ -329,7 +336,7 @@ function teamCard(tm) {
   switch (st.kind) {
     case 'registered': body = `<p class="big">${esc(t('st.registered'))}</p><p>${esc(t('st.registeredTxt'))}</p>`; break;
     case 'waiting':
-      body = `<p class="big">${esc(t('st.queue', { n: st.place }))}</p><p>${t('st.queueTxt', { opp: B(tn(opp)) })}</p>${myOdds(st.match, tm.id)}${groupNote(st.group, tm.id)}`; break;
+      body = `<p class="big">${esc(t('st.queue', { n: st.place }))}</p>${vsPanel(m, tm.id, opp, esc(rn(m.round)))}${groupNote(st.group, tm.id)}`; break;
     case 'playing': {
       const mine = m.conf[tm.id], theirs = m.conf[opp];
       let ctl;
@@ -340,7 +347,7 @@ function teamCard(tm) {
         ctl = `${m.disputed ? `<div class="msg err">${esc(t('st.disputed'))}</div>` : theirs ? `<p>${t('st.theyReported', { opp: B(tn(opp)), w: B(tn(theirs)) })}</p>` : `<p>${esc(t('st.howTo'))}</p>`}
           ${winPick(m, tm.id, opp)}`;
       }
-      body = `<p class="big">${esc(t('st.playNow', { n: m.table }))}</p><p>${t('st.against', { opp: B(tn(opp)) })} · ${esc(rn(m.round))}</p>${mine && !m.disputed ? myOdds(m, tm.id) : ''}${groupNote(st.group, tm.id)}${ctl}`; break;
+      body = `<p class="big">${esc(t('st.playNow', { n: m.table }))}</p>${mine && !m.disputed ? vsPanel(m, tm.id, opp, esc(rn(m.round))) : `<p class="mute" style="margin:0">${esc(rn(m.round))}</p>`}${groupNote(st.group, tm.id)}${ctl}`; break;
     }
     case 'bye': body = `<p class="big">${esc(t('st.bye'))}</p><p>${esc(t('st.byeTxt'))}</p>`; break;
     case 'won': body = `<p class="big">${esc(t('st.won'))}</p><p>${esc(t(S.early ? 'st.wonEarly' : 'st.wonTxt'))}</p>`; break;
@@ -350,10 +357,9 @@ function teamCard(tm) {
     case 'out': body = `<p class="big">${esc(t('st.out'))}</p><p>${opp && !st.group ? t('st.lostTo', { opp: B(tn(opp)) }) + ' ' : ''}${esc(t('st.thanks'))}</p>`; break;
     case 'champion': body = `<p class="big">${esc(t('st.champion'))}</p>`; break;
   }
-  return `<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div></div>
+  return `<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div><button data-a="logout" class="bell">${esc(t('logout'))}</button></div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
-    ${S.status !== 'done' ? `${alertOn && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:6px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}${alertOn ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'alertHelpIos' : 'alertHelp'))}</p>` : ''}` : ''}
-    <p class="mute" style="font-size:14px;margin-bottom:0">${esc(t('codeHint'))} <button data-a="logout" style="min-height:36px;padding:0 10px;font-size:14px">${esc(t('switchTeam'))}</button></p></div>`;
+    ${S.status !== 'done' && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:10px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}</div>`;
 }
 
 function joinForm() {
