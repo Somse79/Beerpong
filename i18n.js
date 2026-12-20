@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  testPics: 'Laver testbilleder …',
   chRank: 'Vinderchancer',
   maxChars: 'Maks. {n} tegn',
   picAdd: 'Tilføj holdbillede', picChange: 'Skift holdbillede', picOpt: 'Holdbillede (frivilligt)', picErr: 'Billedet kunne ikke læses. Prøv et andet.', picSaved: 'Holdbilledet er gemt.', picDel: 'Fjern billede', picDelTxt: 'Fjern holdbilledet for {name}?',
@@ -94,6 +95,7 @@ const da = {
 };
 
 const en = {
+  testPics: 'Making test photos …',
   chRank: 'Winning chances',
   maxChars: 'Max {n} characters',
   picAdd: 'Add team photo', picChange: 'Change team photo', picOpt: 'Team photo (optional)', picErr: 'The photo could not be read. Try another one.', picSaved: 'Team photo saved.', picDel: 'Remove photo', picDelTxt: 'Remove the team photo for {name}?',
@@ -184,6 +186,7 @@ const en = {
 };
 
 const de = {
+  testPics: 'Testfotos werden erstellt …',
   chRank: 'Siegchancen',
   maxChars: 'Max. {n} Zeichen',
   picAdd: 'Teamfoto hinzufügen', picChange: 'Teamfoto ändern', picOpt: 'Teamfoto (freiwillig)', picErr: 'Das Foto konnte nicht gelesen werden. Versucht ein anderes.', picSaved: 'Teamfoto gespeichert.', picDel: 'Foto entfernen', picDelTxt: 'Teamfoto von {name} entfernen?',
@@ -274,6 +277,7 @@ const de = {
 };
 
 const fr = {
+  testPics: 'Création des photos de test …',
   chRank: 'Chances de victoire',
   maxChars: '{n} caractères max.',
   picAdd: 'Ajouter une photo d’équipe', picChange: 'Changer la photo d’équipe', picOpt: 'Photo d’équipe (facultatif)', picErr: 'Impossible de lire la photo. Essayez-en une autre.', picSaved: 'Photo d’équipe enregistrée.', picDel: 'Supprimer la photo', picDelTxt: 'Supprimer la photo de {name} ?',
@@ -364,6 +368,7 @@ const fr = {
 };
 
 const es = {
+  testPics: 'Creando fotos de prueba …',
   chRank: 'Probabilidades de ganar',
   maxChars: 'Máx. {n} caracteres',
   picAdd: 'Añadir foto del equipo', picChange: 'Cambiar foto del equipo', picOpt: 'Foto del equipo (opcional)', picErr: 'No se pudo leer la foto. Probad otra.', picSaved: 'Foto del equipo guardada.', picDel: 'Quitar foto', picDelTxt: '¿Quitar la foto de {name}?',
@@ -454,6 +459,7 @@ const es = {
 };
 
 const ja = {
+  testPics: 'テスト写真を作成中…',
   chRank: '勝利の確率',
   maxChars: '最大{n}文字',
   picAdd: 'チーム写真を追加', picChange: 'チーム写真を変更', picOpt: 'チーム写真（任意）', picErr: '写真を読み込めませんでした。別の写真をお試しください。', picSaved: 'チーム写真を保存しました。', picDel: '写真を削除', picDelTxt: '{name} のチーム写真を削除しますか？',
@@ -546,6 +552,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  testPics: 'Whipping up some test pics …',
   chRank: 'Who reckons they’ll win',
   maxChars: 'Max {n} letters, mate',
   picAdd: 'Chuck in a team pic', picChange: 'Swap the team pic', picOpt: 'Team pic (optional, but go on)', picErr: "Couldn't read that pic, mate. Have another crack.", picSaved: 'Team pic saved. Looking sharp!', picDel: 'Bin the pic', picDelTxt: 'Bin the team pic for {name}?',

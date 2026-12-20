@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=56';
-import { tournamentId, recoveryHash } from './config.js?v=56';
-import * as E from './engine.js?v=56';
-import { t, lang, setLang, LANGS } from './i18n.js?v=56';
-import qrcode from './qrcode.mjs?v=56';
+import { openStore, INDEX_ID } from './store.js?v=57';
+import { tournamentId, recoveryHash } from './config.js?v=57';
+import * as E from './engine.js?v=57';
+import { t, lang, setLang, LANGS } from './i18n.js?v=57';
+import qrcode from './qrcode.mjs?v=57';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -93,6 +93,26 @@ async function shrinkPhoto(file) {
     cv.getContext('2d').drawImage(img, (img.naturalWidth - n) / 2, (img.naturalHeight - n) / 2, n, n, 0, 0, 320, 320);
     return cv.toDataURL('image/jpeg', 0.78);
   } finally { URL.revokeObjectURL(url); }
+}
+// Tilfældigt testbillede: farveforløb, mønster og en stor emoji (laves i browseren, ingen download).
+function testPhoto(seed) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 320; const g = cv.getContext('2d');
+  const h1 = Math.floor(Math.random() * 360), h2 = (h1 + 40 + Math.random() * 140) % 360;
+  const gr = g.createLinearGradient(0, 0, 320, 320); gr.addColorStop(0, `hsl(${h1} 70% 55%)`); gr.addColorStop(1, `hsl(${h2} 70% 40%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 320, 320);
+  g.globalAlpha = 0.18; g.fillStyle = '#fff';
+  const kind = Math.floor(Math.random() * 3);
+  for (let i = 0; i < 9; i++) {
+    if (kind === 0) { g.beginPath(); g.arc(Math.random() * 320, Math.random() * 320, 15 + Math.random() * 60, 0, 7); g.fill(); }
+    else if (kind === 1) { g.fillRect(i * 40 - 20, 0, 18, 320); }
+    else { g.save(); g.translate(160, 160); g.rotate(i * 0.7); g.fillRect(0, -6, 240, 12); g.restore(); }
+  }
+  g.globalAlpha = 1;
+  const em = ['🍺', '🏓', '🦊', '🐻', '🦄', '🐸', '🦁', '🐙', '🚀', '🔥', '🎉', '👑', '🏴‍☠️', '🦈', '🐯', '🍻', '😎', '🤠', '🐧', '🌵', '⚡', '🍕', '🎯', '🦖'];
+  g.font = '170px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 18; g.shadowOffsetY = 8;
+  g.fillText(em[Math.floor(Math.random() * em.length)], 160, 172);
+  return cv.toDataURL('image/jpeg', 0.75);
 }
 let pendingPic = null; // billede valgt i tilmeldingsformularen, før holdet er oprettet
 const rn = (r) => { const k = E.roundKey(S, r); return k === 'round' ? t('rn.round', { n: r }) : t('rn.' + k); };
@@ -941,6 +961,16 @@ app.addEventListener('submit', async (e) => {
     let long = ''; for (let k = 0; long.length < E.MAX_NAME; k++) long += (k ? ' ' : '') + (k % 2 ? noun : adj)[Math.floor(Math.random() * (k % 2 ? noun : adj).length)];
     long = long.slice(0, E.MAX_NAME); if (long.endsWith(' ')) long = long.slice(0, -1) + 'X';
     if (n > 1) teams[ix[1]].name = long;
+    // Tilfældigt testbillede til hvert hold. Gamle billeder fra hold, der erstattes, slettes.
+    flash = { text: t('testPics') }; render();
+    const oldPics = S.teams.filter((x) => x.pic).map((x) => x.id);
+    await Promise.all(oldPics.map((id) => store.delPic(picKey(id)).catch(() => {})));
+    for (let i = 0; i < teams.length; i += 8) {
+      await Promise.all(teams.slice(i, i + 8).map(async (tm) => {
+        const img = testPhoto(tm.name);
+        try { await store.setPic(picKey(tm.id), img); tm.pic = Date.now(); pics.set(tm.id, { v: tm.pic, url: URL.createObjectURL(await (await fetch(img)).blob()) }); } catch {}
+      }));
+    }
     await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.chances = !!s.chances; x.theme = s.theme || "classic"; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
     me = null; ls.del(meKey()); testOpen = false;
   } else if (f === 'addF') {
