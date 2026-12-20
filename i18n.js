@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  alertOff: 'Giv besked, når vi får et bord', alertOn: 'Besked er slået til', alertHelp: 'Lad siden stå åben. Skærmen holdes tændt, mens I venter, og telefonen bipper og vibrerer, når I får et bord.', alertReady: 'Klar! I får lyd og besked, når I får et bord.', alertTitle: 'Bord {n} er klar til jer!', alertBody: 'I skal spille mod {opp}.',
   navNote: 'Disse menuer er her kun i testfasen',
   theme: 'Tema (gælder alle skærme)', themeSaved: 'Temaet er skiftet.', 'th.classic': 'Klassisk rød', 'th.neon': 'Neon nat', 'th.gold': 'Sort og guld', 'th.unicorn': 'The Unicycling Unicorn 🦄',
   halfReported: '{x} melder: {w} vandt · venter på svar fra {y}',
@@ -85,6 +86,7 @@ const da = {
 };
 
 const en = {
+  alertOff: 'Notify us when we get a table', alertOn: 'Notifications are on', alertHelp: 'Keep this page open. The screen stays on while you wait, and the phone beeps and vibrates when you get a table.', alertReady: 'All set! You will get a sound and a message when you get a table.', alertTitle: 'Table {n} is ready for you!', alertBody: 'You play against {opp}.',
   navNote: 'These menus are only here during testing',
   theme: 'Theme (applies to all screens)', themeSaved: 'The theme was changed.', 'th.classic': 'Classic red', 'th.neon': 'Neon night', 'th.gold': 'Black and gold', 'th.unicorn': 'The Unicycling Unicorn 🦄',
   halfReported: '{x} reports: {w} won · waiting for {y} to answer',
@@ -166,6 +168,7 @@ const en = {
 };
 
 const de = {
+  alertOff: 'Benachrichtigen, wenn wir einen Tisch bekommen', alertOn: 'Benachrichtigung ist an', alertHelp: 'Lasst die Seite offen. Der Bildschirm bleibt an, während ihr wartet, und das Handy piept und vibriert, wenn ihr einen Tisch bekommt.', alertReady: 'Fertig! Ihr bekommt Ton und Nachricht, wenn ihr einen Tisch bekommt.', alertTitle: 'Tisch {n} ist bereit!', alertBody: 'Ihr spielt gegen {opp}.',
   navNote: 'Diese Menüs gibt es nur in der Testphase',
   theme: 'Design (gilt für alle Bildschirme)', themeSaved: 'Das Design wurde geändert.', 'th.classic': 'Klassisch rot', 'th.neon': 'Neon-Nacht', 'th.gold': 'Schwarz und Gold',
   halfReported: '{x} meldet: {w} hat gewonnen · wartet auf Antwort von {y}',
@@ -247,6 +250,7 @@ const de = {
 };
 
 const fr = {
+  alertOff: 'Prévenez-nous quand nous avons une table', alertOn: 'Alertes activées', alertHelp: 'Gardez la page ouverte. L’écran reste allumé pendant l’attente, et le téléphone sonne et vibre quand vous avez une table.', alertReady: 'C’est prêt ! Vous aurez un son et un message quand vous aurez une table.', alertTitle: 'La table {n} est prête !', alertBody: 'Vous jouez contre {opp}.',
   navNote: 'Ces menus ne sont là que pendant la phase de test',
   theme: 'Thème (pour tous les écrans)', themeSaved: 'Le thème a été changé.', 'th.classic': 'Rouge classique', 'th.neon': 'Nuit néon', 'th.gold': 'Noir et or',
   halfReported: '{x} indique : {w} a gagné · en attente de {y}',
@@ -328,6 +332,7 @@ const fr = {
 };
 
 const es = {
+  alertOff: 'Avisadnos cuando tengamos mesa', alertOn: 'Avisos activados', alertHelp: 'Dejad la página abierta. La pantalla se mantiene encendida mientras esperáis, y el móvil suena y vibra cuando tengáis mesa.', alertReady: '¡Listo! Tendréis sonido y aviso cuando tengáis mesa.', alertTitle: '¡La mesa {n} está lista!', alertBody: 'Jugáis contra {opp}.',
   navNote: 'Estos menús solo están durante la fase de prueba',
   theme: 'Tema (para todas las pantallas)', themeSaved: 'Se ha cambiado el tema.', 'th.classic': 'Rojo clásico', 'th.neon': 'Noche neón', 'th.gold': 'Negro y oro',
   halfReported: '{x} dice: ganó {w} · esperando respuesta de {y}',
@@ -409,6 +414,7 @@ const es = {
 };
 
 const ja = {
+  alertOff: '台が決まったら知らせる', alertOn: '通知オン', alertHelp: 'このページを開いたままにしてください。待っている間は画面がオンのままになり、台が決まると音と振動で知らせます。', alertReady: '準備完了！台が決まると音と通知でお知らせします。', alertTitle: '{n} 番台の準備ができました！', alertBody: '対戦相手：{opp}',
   navNote: 'これらのメニューはテスト期間中のみ表示されます',
   theme: 'テーマ（すべての画面に適用）', themeSaved: 'テーマを変更しました。', 'th.classic': 'クラシックレッド', 'th.neon': 'ネオンナイト', 'th.gold': 'ブラック＆ゴールド',
   halfReported: '{x} の報告：{w} の勝ち · {y} の回答待ち',
@@ -492,6 +498,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  alertOff: 'Give us a hoy when we get a table', alertOn: 'Hoy is switched on', alertReady: 'Too easy! You\'ll get a beep when a table frees up.', alertTitle: 'Table {n} is ready, legends!', alertBody: 'Up against {opp}. Get amongst it!',
   navNote: 'These menus are only here while we muck around testing',
   themeSaved: 'New look. Flash as a rat with a gold tooth.', 'th.neon': 'Neon arvo', 'th.gold': 'Black and gold, mate',
   halfReported: '{x} reckons {w} won · waiting on {y} to back it up',

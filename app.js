@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=39';
-import { tournamentId, recoveryHash } from './config.js?v=39';
-import * as E from './engine.js?v=39';
-import { t, lang, setLang, LANGS } from './i18n.js?v=39';
-import qrcode from './qrcode.mjs?v=39';
+import { openStore, INDEX_ID } from './store.js?v=40';
+import { tournamentId, recoveryHash } from './config.js?v=40';
+import * as E from './engine.js?v=40';
+import { t, lang, setLang, LANGS } from './i18n.js?v=40';
+import qrcode from './qrcode.mjs?v=40';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -168,6 +168,53 @@ function groupNote(g, id) {
   return `<p class="mute">${esc(t('groupNote', { n: w }))}</p>`;
 }
 
+/* ---------- Besked når holdet får et bord ---------- */
+let alertOn = !!ls.get('beerpong-besked'), lastTableKey = null, wakeLock = null, audioCtx = null;
+const swReg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
+function beep() {
+  try {
+    audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    [0, 0.25, 0.5].forEach((d, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t0 = audioCtx.currentTime + d;
+      o.frequency.value = [880, 1175, 1568][i]; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.25);
+    });
+  } catch {}
+}
+async function keepAwake() {
+  const st = myTeam() && E.teamStatus(S, myTeam().id).kind;
+  const want = alertOn && view() === 'hold' && ['registered', 'waiting', 'won', 'bye'].includes(st) && document.visibilityState === 'visible';
+  try {
+    if (want && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { wakeLock = null; }
+}
+document.addEventListener('visibilitychange', keepAwake);
+async function checkMyTable() {
+  const tm = myTeam();
+  if (!tm || !S) { lastTableKey = null; return; }
+  if (tm.id !== checkMyTable.id) { checkMyTable.id = tm.id; lastTableKey = null; }
+  const st = E.teamStatus(S, tm.id);
+  const key = st.kind === 'playing' ? st.match.id + ':' + st.match.table : null;
+  if (key && lastTableKey !== null && key !== lastTableKey && alertOn) {
+    const m = st.match, opp = E.teamName(S, m.a === tm.id ? m.b : m.a);
+    beep();
+    try { navigator.vibrate?.([400, 150, 400, 150, 400]); } catch {}
+    const title = t('alertTitle', { n: m.table }), body = t('alertBody', { opp });
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const reg = await swReg;
+        if (reg?.showNotification) await reg.showNotification(title, { body, tag: 'bord', renotify: true, requireInteraction: true, vibrate: [400, 150, 400] });
+        else new Notification(title, { body, tag: 'bord' });
+      }
+    } catch {}
+  }
+  lastTableKey = key ?? '';
+  keepAwake();
+}
+
 function teamCard(tm) {
   const st = E.teamStatus(S, tm.id);
   const m = st.match;
@@ -199,6 +246,7 @@ function teamCard(tm) {
   }
   return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
+    ${S.status !== 'done' ? `<div class="row" style="margin-top:12px"><button data-a="alert" class="${alertOn ? 'ok' : ''}" aria-pressed="${alertOn}">🔔 ${esc(t(alertOn ? 'alertOn' : 'alertOff'))}</button></div>${alertOn ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(t('alertHelp'))}</p>` : ''}` : ''}
     <p class="mute" style="font-size:14px;margin-bottom:0">${esc(t('codeHint'))} <button data-a="logout" style="min-height:36px;padding:0 10px;font-size:14px">${esc(t('switchTeam'))}</button></p></div>`;
 }
 
@@ -596,7 +644,7 @@ const loadErr = (e) => { app.innerHTML = `<p class="wrap msg err">${esc(t('loadF
 function openEvent(id) {
   unsubDoc?.();
   if (id !== TID) { TID = id; S = null; loaded = false; seenDone = null; announce.length = 0; backfilled = false; me = ls.get(meKey()); flash = null; render(); }
-  unsubDoc = store.subscribe(TID, (s) => { S = s; loaded = true; checkResults(); render(); backfillCode(); }, loadErr);
+  unsubDoc = store.subscribe(TID, (s) => { S = s; loaded = true; checkResults(); render(); backfillCode(); checkMyTable(); }, loadErr);
 }
 // Listen over arrangementer. Findes den ikke endnu, er det kun det oprindelige arrangement.
 const events = () => (IDX?.list?.length ? IDX.list : [{ id: BASE, name: S?.name || 'Beerpong', createdAt: 0 }]);
@@ -770,7 +818,15 @@ app.addEventListener('click', async (e) => {
   } else if (a === 'wipe') {
     if (await ask(t('wipeQ'), t('wipeTxt'), t('wipe'))) await act((s) => { const n = E.newState(s.name); n.pinHash = s.pinHash; n.tables = s.tables; n.early = !!s.early; return n; }, t('wiped'));
   } else if (a === 'lock') { ss.set(ADMIN_KEY, ''); }
-  else if (a === 'evNew') {
+  else if (a === 'alert') {
+    alertOn = !alertOn; ls.set('beerpong-besked', alertOn);
+    if (alertOn) {
+      beep(); // lås lyden op, mens brugeren trykker
+      try { if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission(); } catch {}
+      flash = { text: t('alertReady') };
+    }
+    keepAwake();
+  } else if (a === 'evNew') {
     const v = await ask(t('evNewQ'), t('evNewTxt'), t('evCreate'), '', t('name')), name = typeof v === 'string' ? v.trim() : '';
     if (name) {
       const id = 'e' + Date.now().toString(36), base = S;
