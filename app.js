@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=45';
-import { tournamentId, recoveryHash } from './config.js?v=45';
-import * as E from './engine.js?v=45';
-import { t, lang, setLang, LANGS } from './i18n.js?v=45';
-import qrcode from './qrcode.mjs?v=45';
+import { openStore, INDEX_ID } from './store.js?v=46';
+import { tournamentId, recoveryHash } from './config.js?v=46';
+import * as E from './engine.js?v=46';
+import { t, lang, setLang, LANGS } from './i18n.js?v=46';
+import qrcode from './qrcode.mjs?v=46';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -308,6 +308,12 @@ setInterval(() => {
   if (['waiting', 'won', 'bye', 'registered'].includes(st)) refreshNow();
 }, 20000);
 
+// To knapper side om side med holdnavnene; vinderchancen (holdt op mod modstanderen) står over hver knap.
+function winPick(m, me, opp) {
+  const o = oddsOf(m), p = (id) => (o ? (m.a === id ? o[0] : o[1]) : null);
+  const col = (id, cls) => `<div class="wcol">${o ? `<div class="wodds" title="${esc(t('oddsTitle'))}">${p(id)} %</div>` : ''}<button class="${cls}" data-a="win" data-w="${esc(id)}">${tn(id)}</button></div>`;
+  return `<div class="wpick">${col(me, 'ok')}${col(opp, 'pri2')}</div>`;
+}
 function teamCard(tm) {
   const st = E.teamStatus(S, tm.id);
   const m = st.match;
@@ -325,9 +331,9 @@ function teamCard(tm) {
           <div class="row"><button data-a="win" data-w="${esc(mine === tm.id ? opp : tm.id)}">${mine === tm.id ? t('fixTheyWon', { opp: tn(opp) }) : esc(t('fixWeWon'))}</button></div>`;
       } else {
         ctl = `${m.disputed ? `<div class="msg err">${esc(t('st.disputed'))}</div>` : theirs ? `<p>${t('st.theyReported', { opp: B(tn(opp)), w: B(tn(theirs)) })}</p>` : `<p>${esc(t('st.howTo'))}</p>`}
-          <div class="row"><button class="ok grow" data-a="win" data-w="${esc(tm.id)}">${esc(t('weWon'))}</button><button class="grow" data-a="win" data-w="${esc(opp)}">${t('theyWon', { opp: tn(opp) })}</button></div>`;
+          ${winPick(m, tm.id, opp)}`;
       }
-      body = `<p class="big">${esc(t('st.playNow', { n: m.table }))}</p><p>${t('st.against', { opp: B(tn(opp)) })} · ${esc(rn(m.round))}</p>${myOdds(m, tm.id)}${groupNote(st.group, tm.id)}${ctl}`; break;
+      body = `<p class="big">${esc(t('st.playNow', { n: m.table }))}</p><p>${t('st.against', { opp: B(tn(opp)) })} · ${esc(rn(m.round))}</p>${mine && !m.disputed ? myOdds(m, tm.id) : ''}${groupNote(st.group, tm.id)}${ctl}`; break;
     }
     case 'bye': body = `<p class="big">${esc(t('st.bye'))}</p><p>${esc(t('st.byeTxt'))}</p>`; break;
     case 'won': body = `<p class="big">${esc(t('st.won'))}</p><p>${esc(t(S.early ? 'st.wonEarly' : 'st.wonTxt'))}</p>`; break;
@@ -337,9 +343,10 @@ function teamCard(tm) {
     case 'out': body = `<p class="big">${esc(t('st.out'))}</p><p>${opp && !st.group ? t('st.lostTo', { opp: B(tn(opp)) }) + ' ' : ''}${esc(t('st.thanks'))}</p>`; break;
     case 'champion': body = `<p class="big">${esc(t('st.champion'))}</p>`; break;
   }
-  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div>
+  const bell = S.status !== 'done' ? `<button data-a="alert" class="bell${alertOn ? ' ok' : ''}" aria-pressed="${alertOn}" title="${esc(t(alertOn ? 'alertOn' : 'alertOff'))}">${alertOn ? '🔔' : '🔕'} ${esc(t('alertShort'))}${alertOn ? ' ✓' : ''}</button>` : '';
+  return `<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="grow"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div>${bell}</div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
-    ${S.status !== 'done' ? `<div class="row" style="margin-top:12px"><button data-a="alert" class="${alertOn ? 'ok' : ''}" aria-pressed="${alertOn}">🔔 ${esc(t(alertOn ? 'alertOn' : 'alertOff'))}</button></div>${alertOn && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:6px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}${alertOn ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'alertHelpIos' : 'alertHelp'))}</p>` : ''}` : ''}
+    ${S.status !== 'done' ? `${alertOn && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:6px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}${alertOn ? `<p class="mute" style="font-size:14px;margin:6px 0 0">${esc(t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'alertHelpIos' : 'alertHelp'))}</p>` : ''}` : ''}
     <p class="mute" style="font-size:14px;margin-bottom:0">${esc(t('codeHint'))} <button data-a="logout" style="min-height:36px;padding:0 10px;font-size:14px">${esc(t('switchTeam'))}</button></p></div>`;
 }
 
