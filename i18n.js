@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  treeChamp: 'Vinder',
   evMakeActive: 'Gør aktiv',
   testPics: 'Laver testbilleder …',
   chRank: 'Vinderchancer',
@@ -96,6 +97,7 @@ const da = {
 };
 
 const en = {
+  treeChamp: 'Champion',
   evMakeActive: 'Make active',
   testPics: 'Making test photos …',
   chRank: 'Winning chances',
@@ -188,6 +190,7 @@ const en = {
 };
 
 const de = {
+  treeChamp: 'Sieger',
   evMakeActive: 'Aktiv setzen',
   testPics: 'Testfotos werden erstellt …',
   chRank: 'Siegchancen',
@@ -280,6 +283,7 @@ const de = {
 };
 
 const fr = {
+  treeChamp: 'Vainqueur',
   evMakeActive: 'Rendre actif',
   testPics: 'Création des photos de test …',
   chRank: 'Chances de victoire',
@@ -372,6 +376,7 @@ const fr = {
 };
 
 const es = {
+  treeChamp: 'Campeón',
   evMakeActive: 'Activar',
   testPics: 'Creando fotos de prueba …',
   chRank: 'Probabilidades de ganar',
@@ -464,6 +469,7 @@ const es = {
 };
 
 const ja = {
+  treeChamp: '優勝',
   evMakeActive: 'アクティブにする',
   testPics: 'テスト写真を作成中…',
   chRank: '勝利の確率',
@@ -558,6 +564,7 @@ const ja = {
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
   ...en,
+  treeChamp: 'Top Dog',
   testPics: 'Whipping up some test pics …',
   chRank: 'Who reckons they’ll win',
   maxChars: 'Max {n} letters, mate',

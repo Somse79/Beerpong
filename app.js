@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=61';
-import { tournamentId, recoveryHash } from './config.js?v=61';
-import * as E from './engine.js?v=61';
-import { t, lang, setLang, LANGS } from './i18n.js?v=61';
-import qrcode from './qrcode.mjs?v=61';
+import { openStore, INDEX_ID } from './store.js?v=63';
+import { tournamentId, recoveryHash } from './config.js?v=63';
+import * as E from './engine.js?v=63';
+import { t, lang, setLang, LANGS } from './i18n.js?v=63';
+import qrcode from './qrcode.mjs?v=63';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -551,8 +551,79 @@ function buildSlides() {
   }
   const res = S.matches.filter((m) => m.status === 'done' && !m.bye).sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0));
   if (res.length) out.push({ title: t('latest'), html: `<ol class="slist">${res.slice(0, rows).map((m) => `<li><span>${t('beat', { w: B(tnp(m.winner)), l: tn(m.winner === m.a ? m.b : m.a) })}${m.walkover ? ` (${esc(t('walkover'))})` : ''}</span><span class="tag">${esc(rn(m.round))}</span></li>`).join('')}</ol>` });
-  // Turneringsplanen vises ikke på storskærmen (kun borde, seneste resultater og kommende kampe).
+  // Turneringstræ (valgt 30/12): kampene løber ind mod vinderen i midten fra begge sider.
+  if (S.matches.length) out.push({ title: t('plan'), html: treeHTML(H), tree: true });
   return out;
+}
+
+
+/* ---------- Turneringstræ til storskærmen ---------- */
+// Runderne trækkes tilfældigt, så træet bygges baglæns fra finalen: hver kamp placeres ud for den kamp,
+// dens vinder gik videre til. Runder, der ikke er trukket endnu, vises som tomme felter.
+function treeLayout() {
+  const plan = E.roundPlan(S), R = plan.length;
+  const cols = [];
+  for (let r = 1; r <= R; r++) {
+    const drawn = r <= S.round ? E.units(S, r).filter((u) => u.kind !== 'group') : [];
+    const total = Math.max(drawn.length, plan[r - 1].games + plan[r - 1].byes);
+    const us = drawn.map((u) => ({ id: u.id, kind: u.kind, teams: u.teams, winner: u.kind === 'bye' ? u.teams[0] : u.winner, live: u.ref?.status === 'playing', table: u.ref?.table }));
+    for (let i = us.length; i < total; i++) us.push({ id: `ph${r}_${i}`, kind: 'ph', teams: [] });
+    cols.push(us);
+  }
+  // Mål og side: finalen er i midten, semifinalerne venstre/højre, resten arver siden fra den kamp, vinderen gik til.
+  const side = new Map(), to = new Map();
+  if (R >= 2) cols[R - 2].forEach((u, i) => side.set(u.id, i < cols[R - 2].length / 2 ? 'L' : 'R'));
+  if (R >= 2) cols[R - 2].forEach((u) => to.set(u.id, cols[R - 1][0].id));
+  for (let r = R - 2; r >= 1; r--) {
+    const next = cols[r], cur = cols[r - 1], placed = new Set(), ord = { L: [], R: [] };
+    for (const nu of next) {
+      const src = cur.filter((u) => !placed.has(u.id) && u.winner && nu.teams.includes(u.winner));
+      src.forEach((u) => { placed.add(u.id); to.set(u.id, nu.id); const sd = side.get(nu.id) || 'L'; side.set(u.id, sd); ord[sd].push(u); });
+    }
+    for (const u of cur) if (!placed.has(u.id)) { const sd = ord.L.length <= ord.R.length ? 'L' : 'R'; side.set(u.id, sd); ord[sd].push(u); }
+    // Rækkefølgen følger målkampenes rækkefølge, så stregerne ikke krydser.
+    const pos = (u) => { const t2 = to.get(u.id); const i = next.findIndex((x) => x.id === t2); return i < 0 ? 1e9 : i; };
+    cols[r - 1] = [...ord.L.sort((a, b) => pos(a) - pos(b)), ...ord.R.sort((a, b) => pos(a) - pos(b))];
+  }
+  return { cols, side, to, R };
+}
+function treeBox(u, toId) {
+  const row = (id) => `<div class="tr${u.winner && u.kind !== 'bye' ? (u.winner === id ? ' w' : ' l') : ''}">${av(id)}<span>${tn(id)}</span></div>`;
+  const body = u.kind === 'ph' ? '<div class="tr ph">&nbsp;</div><div class="tr ph">&nbsp;</div>'
+    : u.kind === 'bye' ? `${row(u.teams[0])}<div class="tr by">${esc(t('bye'))}</div>`
+    : u.teams.map(row).join('');
+  return `<div class="tb${u.live ? ' live' : ''}" data-u="${esc(u.id)}"${toId ? ` data-to="${esc(toId)}"` : ''}>${u.live ? `<i class="tbn">${esc(t('table', { n: u.table }))}</i>` : ''}${body}</div>`;
+}
+function treeHTML(H) {
+  const { cols, side, to, R } = treeLayout();
+  if (R < 1) return '';
+  const maxN = Math.max(1, ...cols.slice(0, -1).map((c) => Math.max(c.filter((u) => side.get(u.id) === 'L').length, c.filter((u) => side.get(u.id) === 'R').length)));
+  const h = Math.max(320, Math.round((H - 250) / zoom));
+  const fs = Math.max(7, Math.min(18, Math.floor(h / maxN / 4.1)));
+  const col = (r, sd) => `<div class="tcol">${cols[r - 1].filter((u) => side.get(u.id) === sd).map((u) => treeBox(u, to.get(u.id))).join('')}</div>`;
+  const left = [], right = [];
+  for (let r = 1; r < R; r++) { left.push(col(r, 'L')); right.unshift(col(r, 'R')); }
+  const fin = cols[R - 1][0], champ = S.status === 'done' ? S.champion : null;
+  // Er der lodret plads nok, må lange navne fylde to linjer i stedet for at blive skåret af.
+  return `<div class="tree${h / maxN / fs > 6.5 ? ' two' : ''}" style="height:${h}px;font-size:${fs}px"><svg class="tlines" aria-hidden="true"></svg>${left.join('')}
+    <div class="tcol tmid"><div class="tchamp"><div class="tev" style="font-size:${Math.min(2, 10.5 / Math.max(4, Math.max(...String(S.name).split(/\s+/).map((w) => w.length)))).toFixed(2)}em">${esc(S.name)}</div><div class="tct">🏆 ${esc(t('treeChamp'))}</div>${champ ? `${tile(champ)}<b>${tn(champ)}</b>` : '<div class="tq">?</div>'}</div>${treeBox(fin, null)}</div>
+    ${right.join('')}</div>`;
+}
+// Stregerne tegnes, når felterne står på skærmen (koordinater omregnes, så zoom ikke forskubber dem).
+function drawTreeLines() {
+  const tree = app.querySelector('.tree'); if (!tree) return;
+  const svg = tree.querySelector('.tlines'), R0 = tree.getBoundingClientRect(), k = tree.offsetWidth / (R0.width || 1);
+  const box = (el) => { const r = el.getBoundingClientRect(); return { l: (r.left - R0.left) * k, r: (r.right - R0.left) * k, y: ((r.top + r.bottom) / 2 - R0.top) * k }; };
+  const mid = tree.querySelector('.tmid'), midX = mid ? box(mid) : null;
+  let d = '';
+  for (const el of tree.querySelectorAll('.tb[data-to]')) {
+    const tg = tree.querySelector(`.tb[data-u="${CSS.escape(el.dataset.to)}"]`); if (!tg) continue;
+    const a = box(el), b = box(tg), right = a.l > (midX ? (midX.l + midX.r) / 2 : b.l);
+    const x1 = right ? a.l : a.r, x2 = right ? b.r : b.l, xm = (x1 + x2) / 2;
+    d += `M${x1} ${a.y}H${xm}V${b.y}H${x2}`;
+  }
+  svg.setAttribute('width', tree.offsetWidth); svg.setAttribute('height', tree.offsetHeight);
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2"/>`;
 }
 
 function screenView() {
@@ -562,7 +633,7 @@ function screenView() {
   onChamp = !!sl?.champ;
   const ann = Date.now() < annUntil && announce[0];
   return `<div class="show${S.status === 'open' ? ' hasqr' : ''}">
-    <div class="sbody wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="zin" style="zoom:${zoom}"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div></div>
+    <div class="sbody wrap" style="max-width:${sl.tree ? 'none' : Math.round(1240 / Math.min(zoom, 1)) + 'px'}"><div class="zin" style="zoom:${zoom}"><div class="row"><h2 class="grow" style="margin:0">${esc(sl.title)}</h2>${sl.page ? `<span class="mute">${esc(sl.page)}</span>` : ''}</div><div class="scontent">${sl.html}</div></div></div>
     <div class="sbar wrap" style="max-width:${Math.round(1240 / Math.min(zoom, 1))}px"><div class="dots">${slides.map((_, i) => `<i${i === slide ? ' class="on"' : ''}></i>`).join('')}</div>
       <button data-a="sPrev" aria-label="${esc(t('prev'))}">‹</button><button data-a="sPause">${esc(paused ? t('play') : t('pause'))}</button><button data-a="sNext" aria-label="${esc(t('next'))}">›</button><span class="zoomc"><button data-a="zOut" aria-label="${esc(t('smaller'))}" title="${esc(t('smaller'))}" ${zoom <= 0.5 ? 'disabled' : ''}>A−</button><span class="mute">${Math.round(zoom * 100)}%</span><button data-a="zIn" aria-label="${esc(t('bigger'))}" title="${esc(t('bigger'))}" ${zoom >= 1.5 ? 'disabled' : ''}>A+</button></span><button data-a="sFull">${esc(t('fullscreen'))}</button></div>
     ${S.status === 'open' ? `<div class="qr">${qrSVG(regLink())}<span>${esc(t('scanQr'))}</span><small>${esc(t('qrOne'))}</small></div>` : ''}
@@ -907,6 +978,7 @@ function render() {
     if (g) { const n = getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length; if (n && n !== tblCols && !render.measuring) { tblCols = n; render.measuring = true; try { render(); } finally { render.measuring = false; } return; } }
   }
   for (const [id, val] of Object.entries(keep)) { const e = $(id); if (e && e.type !== 'password') e.value = val; }
+  drawTreeLines();
   if ($('rCh') && $('rChV')) $('rChV').textContent = $('rCh').value + ' %';
   if (foc && $(foc) && app.contains($(foc))) $(foc).focus();
 }
