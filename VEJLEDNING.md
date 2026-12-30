@@ -73,3 +73,4 @@ Vil du prøve siden før Firebase er sat op, kan du uploade `config.js` uændret
 - Et resultat kan rettes, så længe vinderen ikke er gået i gang med sin næste kamp.
 - Sikkerhed: arrangør-koden holder gæster væk fra arrangørsiden, men databasen er åben for alle med linket. Det passer til en fest, ikke til noget med penge eller præmier af værdi.
 - Vil du holde en ny turnering senere, kan du bruge **Slet alle hold og kampe**, eller ændre `tournamentId` i `config.js` for at starte på en frisk.
+- Storskærmen viser et turneringstræ ("Turneringsplan") med arrangementets navn i midten. Træet udfyldes, efterhånden som runderne trækkes.
