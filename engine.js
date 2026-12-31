@@ -13,11 +13,11 @@ export function newState(name = 'Beerpong') {
     early: false, // næste runde må starte før den forrige er færdig
     status: 'open', // open | closed | running | done
     round: 0,
-    teams: [],   // {id, name, codeHash, createdAt}
+    teams: [],   // {id, name, createdAt}. code sættes kun kortvarigt; store.js lægger den et sted, gæster ikke kan læse
     matches: [], // {id, round, a, b, bye, group, table, status, conf:{}, winner, disputed, startedAt, endedAt}
     groups: [],  // {id, round, teams:[3], winner, tie, endedAt}
     champion: null,
-    pinHash: null,
+    created: false, // sat, når arrangøren har oprettet turneringen
     seq: 0,
   };
 }
@@ -42,14 +42,14 @@ export function teamName(s, id) {
 
 /* ---------- Hold og indstillinger ---------- */
 
-export function addTeam(s, { id, name, codeHash, code = null, now = Date.now() }, force = false) {
+export function addTeam(s, { id, name, code, now = Date.now() }, force = false) {
   fix(s);
   name = norm(name);
   if (s.status !== 'open' && !(force && s.status === 'closed')) err('closed');
   if (!name) err('noName');
   if (name.length > MAX_NAME) err('longName');
   if (s.teams.some((t) => t.name.toLowerCase() === name.toLowerCase())) err('nameTaken');
-  s.teams.push({ id, name, codeHash, code, createdAt: now });
+  s.teams.push({ id, name, ...(code ? { code } : {}), createdAt: now });
   return s;
 }
 

@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID } from './store.js?v=63';
-import { tournamentId, recoveryHash } from './config.js?v=63';
-import * as E from './engine.js?v=63';
-import { t, lang, setLang, LANGS } from './i18n.js?v=63';
-import qrcode from './qrcode.mjs?v=63';
+import { openStore, INDEX_ID, MIN_PIN } from './store.js?v=64';
+import { tournamentId } from './config.js?v=64';
+import * as E from './engine.js?v=64';
+import { t, lang, setLang, LANGS } from './i18n.js?v=64';
+import qrcode from './qrcode.mjs?v=64';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -12,26 +12,17 @@ const ls = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
-const ss = {
-  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
-};
-const BASE = tournamentId || 'main'; // det første arrangement; arrangørkoden hashes altid med dette navn
+const BASE = tournamentId || 'main'; // det første arrangement
 let TID = BASE; // det viste (aktive) arrangement
 let IDX = null; // {list:[{id,name,createdAt}], active}
 const meKey = () => 'beerpong-mitholdt-' + TID;
-const ADMIN_KEY = 'beerpong-admin-' + BASE;
 
 let store, S = null, loaded = false, flash = null;
 let me = ls.get(meKey()); // {id, code}
 
-async function hash(text, salt = TID) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
 function makeCode() {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const r = crypto.getRandomValues(new Uint8Array(4));
+  const r = crypto.getRandomValues(new Uint8Array(6));
   return [...r].map((x) => abc[x % abc.length]).join('');
 }
 const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -66,7 +57,54 @@ const curSlug = () => { const e = events().find((x) => x.id === TID); return e ?
 const regLink = () => location.href.split('#')[0] + '#' + curSlug();
 // Skift til et andet arrangement i adressen, hvis adressen indeholder et navn.
 function goSlug(slug) { const r = route(); if (r.slug) location.hash = slug + (r.v === 'hold' ? '' : '/' + r.v); }
-const isAdmin = () => S?.pinHash && ss.get(ADMIN_KEY) === S.pinHash;
+const isAdmin = () => !!store?.isOrg();
+const created = () => !!(S && (S.created || S.pinHash)); // pinHash: turneringer fra før databasen blev sikret
+const codeOf = (tm) => codes.get(tm.id) ?? tm.code;
+
+/* ---------- Det, der venter på arrangørens enhed ---------- */
+// Tilmeldinger og holdets egen melding vises med det samme, også før de er ført ind i turneringen.
+let raw = null; // turneringen, som den er gemt
+let pending = [], codes = new Map(); // ventende tilmeldinger; holdkoder (kun arrangøren)
+let mine = null, mineAt = 0; // holdets egen melding, som ikke er ført ind endnu
+const LINGER = 2500; // så intet blinker, mens turneringen og ventelisten opdateres hver for sig
+function compose() {
+  if (!raw) { S = raw; return; }
+  S = structuredClone(raw);
+  if (S.status === 'open' || S.status === 'closed') for (const p of pending) if (!S.teams.some((x) => x.id === p.id)) S.teams.push({ id: p.id, name: p.name, ...(typeof p.chance === 'number' ? { chance: p.chance } : {}), ...(p.pic ? { pic: p.pic } : {}) });
+  if (!mine || !me) return;
+  const tm = S.teams.find((x) => x.id === me.id), m = S.matches.find((x) => x.id === mine.kamp && x.status === 'playing');
+  if (tm && mine.pic) tm.pic = mine.pic;
+  if (m) { if (mine.vinder) m.conf[me.id] = mine.vinder; else delete m.conf[me.id]; m.disputed = false; }
+}
+function setPending(list) {
+  const now = Date.now(), gone = pending.filter((p) => !list.some((x) => x.id === p.id)).map((p) => ({ ...p, until: p.until ?? now + LINGER })).filter((p) => p.until > now);
+  if (gone.length) setTimeout(() => { pending = pending.filter((p) => !p.until || p.until > Date.now()); compose(); render(); }, LINGER + 50);
+  pending = [...gone, ...list]; compose(); render();
+}
+let mineT = 0;
+function setMine(x) {
+  clearTimeout(mineT);
+  if (x?.afvist) { // tilmeldingen blev ikke godtaget, fx fordi to hold valgte samme navn samtidig
+    me = null; mine = null; ls.del(meKey()); pending = pending.filter((p) => p.id !== x.hold);
+    flash = { text: t('err.' + x.afvist), err: true }; compose(); return render();
+  }
+  if (x) { if (!mine || mine.kamp !== x.kamp || mine.vinder !== x.vinder) mineAt = Date.now(); mine = x; compose(); render(); mineT = setTimeout(render, SLOW_MS + 100); }
+  else if (mine) mineT = setTimeout(() => { mine = null; compose(); render(); }, LINGER);
+}
+const SLOW_MS = 8000;
+const sentSlow = () => !!mine?.kamp && !!mine.vinder && Date.now() - mineAt > SLOW_MS;
+// Telefonen melder sig som holdets med holdkoden. Sker af sig selv, også for telefoner fra før skiftet.
+let unfollow = null, followKey = '';
+async function followMine() {
+  const key = me ? TID + '/' + me.id + '/' + me.code : '';
+  if (key === followKey) return;
+  unfollow?.(); unfollow = null; mine = null; followKey = key;
+  if (!key) return;
+  try {
+    const stop = await store.follow(TID, me.id, me.code, (x) => { if (followKey === key) setMine(x); });
+    if (followKey !== key) stop?.(); else if (stop) unfollow = stop; else followKey = '';
+  } catch { if (followKey === key) followKey = ''; }
+}
 const myTeam = () => (me && S?.teams.find((t) => t.id === me.id)) || null;
 const mins = (t) => (t ? Math.max(0, Math.floor((Date.now() - t) / 60000)) : 0);
 const tn = (id) => esc(E.teamName(S, id));
@@ -152,7 +190,8 @@ function rngFrom(seed) {
   return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-const errText = (e) => (e.code ? t('err.' + e.code) : e.message);
+const PLAIN = ['wrongPin', 'rcWrong', 'pinShort', 'codeChanged', 'tooMany'];
+const errText = (e) => (e.user ? t((PLAIN.includes(e.code) ? '' : 'err.') + e.code) : t('err.generic', { msg: e.message || e }));
 
 async function act(fn, okMsg) {
   const seed = (Math.random() * 2 ** 32) >>> 0;
@@ -169,7 +208,7 @@ async function act(fn, okMsg) {
   } catch (e) {
     flash = { text: e.user ? errText(e) : t('err.generic', { msg: e.message || e }), err: true };
     if (!e.user) console.error(e);
-    render();
+    compose(); render();
     return null;
   }
 }
@@ -376,7 +415,9 @@ function hideBigAlert() {
 }
 async function keepAwake() {
   const st = myTeam() && E.teamStatus(S, myTeam().id).kind;
-  const want = alertOn && view() === 'hold' && ['registered', 'waiting', 'won', 'bye', 'playing'].includes(st) && document.visibilityState === 'visible';
+  // Arrangørens enhed fører meldinger ind og skal derfor også holdes vågen, mens der spilles.
+  const org = isAdmin() && S?.status === 'running' && view() !== 'hold';
+  const want = (org || (alertOn && view() === 'hold' && ['registered', 'waiting', 'won', 'bye', 'playing'].includes(st))) && document.visibilityState === 'visible';
   try {
     if (want && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
     else if (!want && wakeLock) { await wakeLock.release(); wakeLock = null; }
@@ -408,8 +449,8 @@ async function checkMyTable() {
 // Når man kommer tilbage fra en anden app: hent den nyeste tilstand fra serveren og tjek igen.
 async function refreshNow() {
   if (!store?.fetch || !TID) return checkMyTable();
-  try { const s = await store.fetch(TID); if (s) { S = s; render(); } } catch {}
-  checkMyTable();
+  try { const s = await store.fetch(TID); if (s) { raw = s; compose(); render(); } } catch {}
+  followMine(); checkMyTable();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshNow(); else stopAlarm(); keepAwake(); });
 addEventListener('pageshow', (e) => { if (e.persisted) refreshNow(); });
@@ -448,7 +489,7 @@ function teamCard(tm) {
       let ctl;
       if (mine && !m.disputed) {
         ctl = `<p>${t('st.youReported', { w: B(tn(mine)), opp: B(tn(opp)) })}</p>
-          <div class="row"><button data-a="undo">↩ ${esc(t('undoWin'))}</button></div>`;
+          <div class="row"><button data-a="undo">↩ ${esc(t('undoWin'))}</button></div>${sentSlow() ? `<p class="mute">${esc(t('sentWait'))}</p>` : ''}`;
       } else {
         ctl = `${m.disputed ? `<div class="msg err">${esc(t('st.disputed'))}</div>` : theirs ? `<p>${t('st.theyReported', { opp: B(tn(opp)), w: B(tn(theirs)) })}</p>` : `<p>${esc(t('st.howTo'))}</p>`}
           ${winPick(m, tm.id, opp)}`;
@@ -473,7 +514,7 @@ function joinForm() {
   return `<details style="margin-top:16px"><summary>${esc(t('joinSummary'))}</summary>
     <form id="join" class="row" style="margin-top:10px;align-items:end">
       <div class="grow"><label for="jTeam">${esc(t('team'))}</label><select id="jTeam">${S.teams.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>
-      <div style="flex:0 1 140px"><label for="jCode">${esc(t('teamCode'))}</label><input id="jCode" autocomplete="off" maxlength="4" style="text-transform:uppercase"></div>
+      <div style="flex:0 1 140px"><label for="jCode">${esc(t('teamCode'))}</label><input id="jCode" autocomplete="off" maxlength="6" style="text-transform:uppercase"></div>
       <button class="pri">${esc(t('follow'))}</button></form></details>`;
 }
 
@@ -641,17 +682,6 @@ function screenView() {
   </div>`;
 }
 
-// Hold tilmeldt før holdkoder blev gemt: telefonen, der kender koden, gemmer den, så arrangøren kan se den.
-let backfilled = false;
-async function backfillCode() {
-  const tm = myTeam();
-  if (backfilled || !tm || tm.code || !me?.code) return;
-  backfilled = true;
-  if (tm.codeHash !== await hash(me.code)) return;
-  const code = me.code, id = tm.id;
-  try { await store.update(TID, (s) => { const x = s.teams.find((y) => y.id === id); if (x && !x.code) x.code = code; return s; }); } catch {}
-}
-
 const ANN_MS = 10000;
 // Først en bold der rammer koppen, derefter vinderen og konfetti.
 const INTRO_MS = 1900;
@@ -791,7 +821,7 @@ function checkResults() {
 }
 
 setInterval(() => {
-  if (view() !== 'skaerm' || !loaded || !S?.pinHash) return;
+  if (view() !== 'skaerm' || !loaded || !created()) return;
   if (announce.length && Date.now() >= annUntil) { announce.shift(); if (announce.length) startAnn(); render(); lastTick = Date.now(); return; }
   if (Date.now() < annUntil) return;
   if (onChamp) confetti(1200);
@@ -830,20 +860,21 @@ function progressHTML() {
 
 
 function adminView() {
-  if (!S || !S.pinHash) {
+  if (!isAdmin()) {
+    const first = !store.hasOrg(), demo = store.mode === 'demo';
+    const recF = `<form id="recF" class="row" style="align-items:end">${first && demo ? '' : `<div class="grow"><label for="rcCode">${esc(t('rcCode'))}</label><input id="rcCode" autocomplete="off" autocapitalize="characters" required></div>`}
+        <div class="grow"><label for="rcNew">${esc(t('pinNew'))}</label><input id="rcNew" type="password" minlength="${MIN_PIN}" required autocomplete="new-password"></div>
+        <button${first ? ' class="pri"' : ''}>${esc(t(first ? 'save' : 'pinChange'))}</button></form>`;
+    if (first) return `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('orgFirst'))}</p>${demo ? '' : `<p>${esc(t('orgFirstTxt'))}</p>`}${recF}${flashHTML()}</div></div></div>`;
+    return `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('nav.admin'))}</p>
+      <form id="login" class="row" style="align-items:end"><div class="grow"><label for="lPin">${esc(t('pin'))}</label><input id="lPin" type="password" autocomplete="current-password" required></div><button class="pri">${esc(t('unlock'))}</button></form>${flashHTML()}
+      ${demo ? '' : `<details style="margin-top:16px"><summary>${esc(t('forgot'))}</summary><p class="mute">${esc(t('forgotHelp'))}</p>${recF}</details>`}</div></div></div>`;
+  }
+  if (!created()) {
     return `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('setupTitle'))}</p>
       <form id="setup" style="display:grid;gap:12px">
         <div><label for="sName">${esc(t('tName'))}</label><input id="sName" value="${esc(S?.name || 'Beerpong')}" maxlength="60" required></div>
-        <div><label for="sPin">${esc(t('pinLabel'))}</label><input id="sPin" type="password" minlength="4" required autocomplete="new-password"></div>
         <button class="pri">${esc(t('create'))}</button></form>${flashHTML()}</div></div></div>`;
-  }
-  if (!isAdmin()) {
-    return `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('nav.admin'))}</p>
-      <form id="login" class="row" style="align-items:end"><div class="grow"><label for="lPin">${esc(t('pin'))}</label><input id="lPin" type="password" autocomplete="current-password" required></div><button class="pri">${esc(t('unlock'))}</button></form>${flashHTML()}
-      ${recoveryHash ? `<details style="margin-top:16px"><summary>${esc(t('forgot'))}</summary><p class="mute">${esc(t('forgotHelp'))}</p>
-        <form id="recF" class="row" style="align-items:end"><div class="grow"><label for="rcCode">${esc(t('rcCode'))}</label><input id="rcCode" autocomplete="off" autocapitalize="characters" required></div>
-        <div class="grow"><label for="rcNew">${esc(t('pinNew'))}</label><input id="rcNew" type="password" minlength="4" required autocomplete="new-password"></div>
-        <button>${esc(t('pinChange'))}</button></form></details>` : ''}</div></div></div>`;
   }
   const link = regLink();
   const pre = S.status === 'open' || S.status === 'closed';
@@ -869,6 +900,7 @@ function adminView() {
       ${S.status === 'closed' ? `<button data-a="open">${esc(t('openReg'))}</button>` : ''}
       ${pre ? `<button class="pri" data-a="start" ${S.teams.length < 2 ? 'disabled' : ''}>${esc(t('start'))}</button>` : ''}</div>
     ${flashHTML()}
+    ${store.mode === 'live' && S.status !== 'done' ? `<p class="mute" style="margin:8px 0 0">📡 ${esc(t('keepOpen'))}</p>` : ''}
     ${progressHTML()}
     <div class="row" style="margin-top:18px;align-items:end">
       <div><label>${esc(t('nTables'))}</label><div class="stepper"><button data-a="tbl" data-d="-1" aria-label="−">−</button><output>${S.tables}</output><button data-a="tbl" data-d="1" aria-label="+">+</button></div></div>
@@ -889,12 +921,12 @@ function adminView() {
     ${[...new Set(doneAll.map((m) => m.round))].map((r) => `<h3 class="rh">${esc(rn(r))}</h3><ul class="teams">${doneAll.filter((m) => m.round === r).map((m) => mrow(m, true)).join('')}</ul>`).join('')}</details></div></section>` : ''}
   <section><div class="wrap"><details class="sec" data-k="teams"${secOpen('teams', S.status !== 'running') ? ' open' : ''}><summary><h2>${esc(t('teamsN', { n: S.teams.length }))}</h2></summary>
     ${pre ? `<form id="addF" class="row" style="align-items:end;margin-bottom:12px"><div class="grow"><label for="addName">${esc(t('addManual'))}</label><input id="addName" maxlength="${E.MAX_NAME}" autocomplete="off"></div><button>${esc(t('add'))}</button></form>` : ''}
-    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${av(x.id, 'm')}${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span>${typeof x.chance === 'number' ? `<span class="tag" title="${esc(t('chShort'))}">${x.chance} %</span>` : ''}<span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${x.code ? esc(x.code) : '–'}</b></span><label class="btnlike" title="${esc(t(x.pic ? 'picChange' : 'picAdd'))}">📷<input type="file" accept="image/*" class="picin" data-for="admin" data-t="${esc(x.id)}"></label>${x.pic ? `<button data-a="picDel" data-t="${esc(x.id)}" title="${esc(t('picDel'))}">🗑</button>` : ''}<button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></details></div></section>
+    <ul class="teams">${S.teams.map((x) => `<li><span class="grow">${av(x.id, 'm')}${x.withdrawn ? `<s>${esc(x.name)}</s> <span class="tag red">${esc(t('withdrawnTag'))}</span>` : esc(x.name)}</span>${typeof x.chance === 'number' ? `<span class="tag" title="${esc(t('chShort'))}">${x.chance} %</span>` : ''}<span class="mute">${esc(t('teamCode'))} <b class="code" style="font-size:18px;color:var(--ink)">${codeOf(x) ? esc(codeOf(x)) : '–'}</b></span><label class="btnlike" title="${esc(t(x.pic ? 'picChange' : 'picAdd'))}">📷<input type="file" accept="image/*" class="picin" data-for="admin" data-t="${esc(x.id)}"></label>${x.pic ? `<button data-a="picDel" data-t="${esc(x.id)}" title="${esc(t('picDel'))}">🗑</button>` : ''}<button data-a="ren" data-t="${esc(x.id)}">${esc(t('rename'))}</button><button data-a="newcode" data-t="${esc(x.id)}">${esc(t('newCode'))}</button>${S.status === 'running' && !['out', 'withdrawn', 'champion'].includes(E.teamStatus(S, x.id).kind) ? `<button data-a="wd" data-t="${esc(x.id)}">${esc(t('withdraw'))}</button>` : ''}${pre ? `<button data-a="rm" data-t="${esc(x.id)}">${esc(t('remove'))}</button>` : ''}</li>`).join('') || `<li class="mute">${esc(t('noTeams'))}</li>`}</ul></details></div></section>
   ${S.matches.length ? `<section><div class="wrap"><details class="sec" data-k="plan"${secOpen('plan', false) ? ' open' : ''}><summary><h2>${esc(t('plan'))}</h2></summary>${champHTML()}${bracketHTML()}</details></div></section>` : ''}
   <section><div class="wrap"><details class="sec" data-k="pin"${secOpen('pin', false) ? ' open' : ''}><summary><h2>${esc(t('pinTitle'))}</h2></summary><p class="mute">${esc(t('pinHelp'))}</p>
     <form id="pinF" class="row" style="align-items:end">
       <div class="grow"><label for="pOld">${esc(t('pinOld'))}</label><input id="pOld" type="password" required autocomplete="current-password"></div>
-      <div class="grow"><label for="pNew">${esc(t('pinNew'))}</label><input id="pNew" type="password" minlength="4" required autocomplete="new-password"></div>
+      <div class="grow"><label for="pNew">${esc(t('pinNew'))}</label><input id="pNew" type="password" minlength="${MIN_PIN}" required autocomplete="new-password"></div>
       <button>${esc(t('pinChange'))}</button></form></details></div></section>
   <section><div class="wrap"><details class="sec" data-k="reset"${secOpen('reset', false) ? ' open' : ''}><summary><h2>${esc(t('reset'))}</h2></summary><div class="row">
     <button data-a="restart" ${S.matches.length ? '' : 'disabled'}>${esc(t('restart'))}</button>
@@ -910,14 +942,14 @@ function chrome() {
   for (const a of document.querySelectorAll('nav a')) { a.textContent = t('nav.' + a.dataset.v); a.href = '#' + (sl ? sl + (a.dataset.v === 'hold' ? '' : '/' + a.dataset.v) : a.dataset.v); }
   $('demo').textContent = t('demo');
   // Menuerne øverst kan kun ses af en arrangør, der er logget ind.
-  const adm = !!isAdmin();
+  const adm = isAdmin();
   document.querySelector('header nav').hidden = !adm;
   $('langL').textContent = t('language');
   const sel = $('lang');
   if (!sel.options.length) sel.innerHTML = LANGS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
   sel.value = lang();
   // Temavalg vises under sproget, kun for en arrangør, der er logget ind.
-  const sk = $('skin'), on = view() === 'admin' && !!isAdmin();
+  const sk = $('skin'), on = view() === 'admin' && isAdmin() && created();
   $('skinW').hidden = !on;
   $('skinL').textContent = t('theme');
   if (on) {
@@ -933,12 +965,26 @@ const testVals = { n: 20, tb: null };
 app.addEventListener('toggle', (e) => { if (e.target.id === 'testDD') testOpen = e.target.open; }, true);
 app.addEventListener('input', (e) => { if (e.target.id === 'rCh' && $('rChV')) $('rChV').textContent = e.target.value + ' %'; if (e.target.id === 'tTeams') testVals.n = e.target.value; if (e.target.id === 'tTables') testVals.tb = e.target.value; });
 
-let unsubDoc = null;
+let unsubs = [];
+let codesFor = '', unsubCodes = null;
 const loadErr = (e) => { app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`; };
 function openEvent(id) {
-  unsubDoc?.();
-  if (id !== TID) { TID = id; S = null; loaded = false; seenDone = null; announce.length = 0; backfilled = false; me = ls.get(meKey()); flash = null; render(); }
-  unsubDoc = store.subscribe(TID, (s) => { S = s; loaded = true; checkResults(); render(); backfillCode(); checkMyTable(); }, loadErr);
+  unsubs.forEach((f) => f()); pending = [];
+  if (id !== TID) { TID = id; S = raw = null; loaded = false; seenDone = null; announce.length = 0; me = ls.get(meKey()); flash = null; render(); }
+  let stopQ = null; // ventelisten er kun relevant, indtil turneringen starter
+  unsubs = [store.subscribe(TID, (s) => {
+    raw = s; loaded = true; compose(); checkResults(); render(); followMine(); checkMyTable();
+    const pre = s?.status === 'open' || s?.status === 'closed';
+    if (pre && !stopQ) stopQ = store.subscribePending(TID, setPending); else if (!pre && stopQ) { stopQ(); stopQ = null; pending = []; }
+  }, loadErr), () => stopQ?.()];
+  watchCodes();
+}
+// Holdkoder hentes kun, når arrangøren er logget ind.
+function watchCodes() {
+  const want = isAdmin() ? TID : '';
+  if (want === codesFor) return;
+  unsubCodes?.(); unsubCodes = null; codes = new Map(); codesFor = want;
+  if (want) unsubCodes = store.subscribeCodes(want, (m) => { codes = m; render(); });
 }
 // Listen over arrangementer. Findes den ikke endnu, er det kun det oprindelige arrangement.
 const events = () => (IDX?.list?.length ? IDX.list : [{ id: BASE, name: S?.name || 'Beerpong', createdAt: 0 }]);
@@ -967,7 +1013,7 @@ function render() {
   const keep = {}; const foc = document.activeElement?.id;
   app.querySelectorAll('input,select').forEach((e) => { if (e.id && e.type !== 'checkbox') keep[e.id] = e.value; });
   if (v === 'admin') app.innerHTML = adminView();
-  else if (!S || !S.pinHash) app.innerHTML = `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('notCreated'))}</p><p>${t('notCreatedTxt')}</p></div></div></div>`;
+  else if (!created()) app.innerHTML = `<div class="hero"><div class="wrap"><div class="card"><p class="big" style="margin-top:0">${esc(t('notCreated'))}</p><p>${t('notCreatedTxt')}</p></div></div></div>`;
   else app.innerHTML = v === 'skaerm' ? screenView() : holdView();
   const show = app.querySelector('.show');
   if (show) {
@@ -985,60 +1031,47 @@ function render() {
 
 /* ---------- Handlinger ---------- */
 
+// Holdet melder vinderen af sin egen kamp (null = fortryd). Arrangørens enhed fører den ind i turneringen.
+async function reportMine(kamp, vinder) {
+  const was = mine;
+  clearTimeout(mineT); mine = { ...(mine ?? {}), kamp, vinder }; mineAt = Date.now(); compose(); render();
+  try { await store.reportWinner(TID, me.id, me.code, kamp, vinder); followMine(); }
+  catch (er) { mine = was; compose(); flash = { text: errText(er), err: true }; }
+}
+
 app.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target.id;
   flash = null;
   if (f === 'reg') {
     const name = $('rName').value;
-    const id = uid(), code = makeCode(), codeHash = await hash(code);
+    const id = uid(), code = makeCode();
     const chance = S.chances && $('rCh') ? Math.round(Number($('rCh').value)) : null;
-    let pv = null;
-    if (pendingPic) { try { await store.setPic(picKey(id), pendingPic); pv = Date.now(); pics.set(id, { v: pv, url: URL.createObjectURL(await (await fetch(pendingPic)).blob()) }); } catch {} }
-    const ok = await act((s) => { E.addTeam(s, { id, name, codeHash, code }); const x = s.teams.find((y) => y.id === id); if (chance !== null) x.chance = chance; if (pv) x.pic = pv; return s; });
-    if (ok) { pendingPic = null; me = { id, code }; ls.set(meKey(), me); $('rName').value = ''; flash = { text: t('welcome', { code }) }; }
+    try {
+      E.addTeam(structuredClone(S), { id, name }); // samme kontrol som i turneringen: navn, længde og om det er taget
+      const nm = name.trim().replace(/\s+/g, ' '), pic = pendingPic ? Date.now() : null;
+      if (pic) pics.set(id, { v: pic, url: URL.createObjectURL(await (await fetch(pendingPic)).blob()) });
+      flash = { text: t('saving') }; render();
+      await store.register(TID, { id, name: nm, chance, pic, img: pendingPic, code });
+      pendingPic = null; me = { id, code }; ls.set(meKey(), me); if ($('rName')) $('rName').value = ''; flash = { text: t('welcome', { code }) };
+      followMine();
+    } catch (er) { flash = { text: errText(er), err: true }; }
   } else if (f === 'join') {
     const id = $('jTeam').value, code = $('jCode').value.trim().toUpperCase();
-    const tm = S.teams.find((x) => x.id === id);
-    if (tm && tm.codeHash === await hash(code)) { me = { id, code }; ls.set(meKey(), me); flash = null; }
-    else flash = { text: t('wrongCode'), err: true };
+    try {
+      if (await store.claim(TID, id, code)) { me = { id, code }; ls.set(meKey(), me); followMine(); }
+      else flash = { text: t('wrongCode'), err: true };
+    } catch (er) { flash = { text: errText(er), err: true }; }
   } else if (f === 'setup') {
-    const pin = $('sPin').value, name = $('sName').value.trim() || 'Beerpong';
-    if (pin.length < 4) { flash = { text: t('pinShort'), err: true }; return render(); }
-    const ph = await hash('admin:' + pin, BASE);
-    const ok = await act((s) => { if (s.pinHash) { const er = new Error('exists'); er.user = true; er.code = 'exists'; throw er; } s.name = name; s.pinHash = ph; return s; });
-    if (ok) ss.set(ADMIN_KEY, ph);
+    const name = $('sName').value.trim() || 'Beerpong';
+    await act((s) => { if (s.created) { const er = new Error('exists'); er.user = true; er.code = 'exists'; throw er; } s.name = name; s.created = true; return s; });
   } else if (f === 'login') {
-    const ph = await hash('admin:' + $('lPin').value, BASE);
-    if (ph === S.pinHash) ss.set(ADMIN_KEY, ph); else flash = { text: t('wrongPin'), err: true };
+    try { await store.login($('lPin').value); } catch (er) { flash = { text: errText(er), err: true }; }
   } else if (f === 'recF') {
-    const rc = $('rcCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), pin = $('rcNew').value;
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('recovery:' + rc));
-    const rh = [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
-    if (!recoveryHash || rh !== recoveryHash) flash = { text: t('rcWrong'), err: true };
-    else if (pin.length < 4) flash = { text: t('pinShort'), err: true };
-    else {
-      const ph = await hash('admin:' + pin, BASE);
-      try {
-        for (const e of events()) if (e.id !== TID) await store.update(e.id, (x) => { x.pinHash = ph; return x; });
-        ss.set(ADMIN_KEY, ph);
-        if (await act((x) => { x.pinHash = ph; return x; })) flash = { text: t('pinChanged') };
-      } catch (er) { flash = { text: errText(er), err: true }; }
-    }
+    try { await store.recover($('rcCode')?.value ?? '', $('rcNew').value); flash = { text: t('pinChanged') }; } catch (er) { flash = { text: errText(er), err: true }; }
   } else if (f === 'pinF') {
-    const oldH = await hash('admin:' + $('pOld').value, BASE), pin = $('pNew').value;
-    if (oldH !== S.pinHash) flash = { text: t('wrongPin'), err: true };
-    else if (pin.length < 4) flash = { text: t('pinShort'), err: true };
-    else {
-      const ph = await hash('admin:' + pin, BASE);
-      try {
-        // Koden gælder for alle arrangementer.
-        for (const e of events()) if (e.id !== TID) await store.update(e.id, (x) => { if (x.pinHash === oldH) x.pinHash = ph; return x; });
-        ss.set(ADMIN_KEY, ph);
-        if (await act((x) => { x.pinHash = ph; return x; })) { flash = { text: t('pinChanged') }; if ($('pOld')) $('pOld').value = $('pNew').value = ''; }
-        else ss.set(ADMIN_KEY, oldH);
-      } catch (er) { flash = { text: errText(er), err: true }; }
-    }
+    try { await store.changePin($('pOld').value, $('pNew').value); flash = { text: t('pinChanged') }; if ($('pOld')) $('pOld').value = $('pNew').value = ''; }
+    catch (er) { flash = { text: errText(er), err: true }; }
   } else if (f === 'nameF') {
     const name = $('aName').value.trim();
     if (name && await act((s) => { s.name = name; return s; }, t('nameSaved'))) {
@@ -1059,7 +1092,7 @@ app.addEventListener('submit', async (e) => {
       if (used.has(name)) name += ' ' + (i + 1);
       used.add(name);
       const code = makeCode();
-      teams.push({ id: uid() + i, name, code, codeHash: await hash(code), createdAt: Date.now() + i, chance: Math.floor(Math.random() * 101) });
+      teams.push({ id: uid() + i, name, code, createdAt: Date.now() + i, chance: Math.floor(Math.random() * 101) });
     }
     // Mindst ét hold med 1 tegn og ét med det maksimale antal tegn, på tilfældige pladser.
     const ix = teams.map((_, i) => i).sort(() => Math.random() - 0.5);
@@ -1077,11 +1110,11 @@ app.addEventListener('submit', async (e) => {
         try { await store.setPic(picKey(tm.id), img); tm.pic = Date.now(); pics.set(tm.id, { v: tm.pic, url: URL.createObjectURL(await (await fetch(img)).blob()) }); } catch {}
       }));
     }
-    await act((s) => { const x = E.newState(s.name); x.pinHash = s.pinHash; x.early = !!s.early; x.chances = !!s.chances; x.theme = s.theme || "classic"; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
+    await act((s) => { const x = E.newState(s.name); x.created = true; x.early = !!s.early; x.chances = !!s.chances; x.theme = s.theme || "classic"; x.tables = tb; x.teams = teams; x.status = 'closed'; return x; }, t('testDone', { n, tables: tb }));
     me = null; ls.del(meKey()); testOpen = false;
   } else if (f === 'addF') {
-    const name = $('addName').value, id = uid(), code = makeCode(), codeHash = await hash(code);
-    const ok = await act((s) => E.addTeam(s, { id, name, codeHash, code }, true));
+    const name = $('addName').value, id = uid(), code = makeCode();
+    const ok = await act((s) => E.addTeam(s, { id, name, code }, true));
     if (ok) { $('addName').value = ''; flash = { text: t('added', { name: name.trim(), code }) }; }
   }
   render();
@@ -1096,13 +1129,13 @@ app.addEventListener('change', async (e) => {
     if (kind === 'reg') { pendingPic = img; return render(); }
     const id = kind === 'team' ? myTeam()?.id : inp.dataset.t;
     if (!id) return;
-    if (kind === 'team' && myTeam().codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }
     flash = { text: t('saving') }; render();
     try {
-      await store.setPic(picKey(id), img);
-      const v = Date.now(); pics.set(id, { v, url: URL.createObjectURL(await (await fetch(img)).blob()) });
+      const v = Date.now(), url = URL.createObjectURL(await (await fetch(img)).blob());
+      if (kind === 'team') { await store.setMyPic(TID, id, me.code, img, v); pics.set(id, { v, url }); flash = { text: t('picSaved') }; return render(); }
+      await store.setPic(picKey(id), img); pics.set(id, { v, url });
       await act((s) => { const x = s.teams.find((y) => y.id === id); if (x) x.pic = v; return s; }, t('picSaved'));
-    } catch (er) { flash = { text: t('err.generic', { msg: er.message || er }), err: true }; render(); }
+    } catch (er) { flash = { text: errText(er), err: true }; render(); }
     return;
   }
   if (e.target.id === 'chances') { const on = e.target.checked; await act((s) => { s.chances = on; return s; }, t(on ? 'chOn' : 'chOff')); render(); return; }
@@ -1121,9 +1154,8 @@ app.addEventListener('click', async (e) => {
   b.classList.add('busy');
   if (a === 'win') {
     const tm = myTeam(); if (!tm) return;
-    if (tm.codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }
     const m = E.teamStatus(S, tm.id).match;
-    await act((s, r) => E.confirm(s, m.id, tm.id, b.dataset.w, r));
+    await reportMine(m.id, b.dataset.w);
   } else if (a === 'picDel') {
     const id = b.dataset.t;
     if (await ask(t('picDel'), t('picDelTxt', { name: E.teamName(S, id) }), t('picDel'))) {
@@ -1132,11 +1164,10 @@ app.addEventListener('click', async (e) => {
     }
   } else if (a === 'undo') {
     const tm = myTeam(); if (!tm) return;
-    if (tm.codeHash !== await hash(me.code)) { flash = { text: t('codeChanged'), err: true }; return render(); }
     const m = E.teamStatus(S, tm.id).match;
-    await act((s) => E.unconfirm(s, m.id, tm.id));
+    await reportMine(m.id, null);
   } else if (a === 'logout') {
-    if (await ask(t('switchQ'), t('switchTxt', { code: me.code }), t('switchTeam'))) { me = null; ls.del(meKey()); }
+    if (await ask(t('switchQ'), t('switchTxt', { code: me.code }), t('switchTeam'))) { me = null; ls.del(meKey()); followMine(); compose(); }
   } else if (a === 'close') await act((s) => E.setOpen(s, false), t('regClosedMsg'));
   else if (a === 'open') await act((s) => E.setOpen(s, true), t('regOpenMsg'));
   else if (a === 'start') {
@@ -1161,22 +1192,22 @@ app.addEventListener('click', async (e) => {
     const id = b.dataset.t, v = await ask(t('renameTitle'), '', t('save'), E.teamName(S, id));
     if (v) await act((s) => E.renameTeam(s, id, v), t('renamed'));
   } else if (a === 'newcode') {
-    const code = makeCode(), h = await hash(code), id = b.dataset.t;
-    if (await act((s) => { const x = s.teams.find((y) => y.id === id); if (x) { x.codeHash = h; x.code = code; } return s; })) flash = { text: t('newCodeMsg', { x: E.teamName(S, id), code }) };
+    const code = makeCode(), id = b.dataset.t;
+    if (await act((s) => { const x = s.teams.find((y) => y.id === id); if (x) x.code = code; return s; })) flash = { text: t('newCodeMsg', { x: E.teamName(S, id), code }) };
   } else if (a === 'wd') {
     const id = b.dataset.t, nm = E.teamName(S, id);
     if (await ask(t('withdrawQ', { x: nm }), t('withdrawTxt', { x: nm }), t('withdraw'))) await act((s, r) => E.withdraw(s, id, r), t('withdrawnMsg', { x: nm }));
   } else if (a === 'restart') {
     if (await ask(t('restartQ'), t('restartTxt'), t('restart'))) await act((s) => { s.matches = []; s.groups = []; s.round = 0; s.champion = null; s.status = 'closed'; return s; }, t('restarted'));
   } else if (a === 'wipe') {
-    if (await ask(t('wipeQ'), t('wipeTxt'), t('wipe'))) await act((s) => { const n = E.newState(s.name); n.pinHash = s.pinHash; n.tables = s.tables; n.early = !!s.early; n.chances = !!s.chances; n.theme = s.theme || "classic"; return n; }, t('wiped'));
-  } else if (a === 'lock') { ss.set(ADMIN_KEY, ''); }
+    if (await ask(t('wipeQ'), t('wipeTxt'), t('wipe'))) await act((s) => { const n = E.newState(s.name); n.created = true; n.tables = s.tables; n.early = !!s.early; n.chances = !!s.chances; n.theme = s.theme || "classic"; return n; }, t('wiped'));
+  } else if (a === 'lock') { await store.logout(); }
   else if (a === 'evNew') {
     const v = await ask(t('evNewQ'), t('evNewTxt'), t('evCreate'), '', t('name')), name = typeof v === 'string' ? v.trim() : '';
     if (name) {
       const id = 'e' + Date.now().toString(36), base = S;
       try {
-        await store.update(id, () => { const n = E.newState(name.slice(0, 60)); n.pinHash = base.pinHash; n.tables = base.tables; n.early = !!base.early; n.theme = base.theme || "classic"; return n; });
+        await store.update(id, () => { const n = E.newState(name.slice(0, 60)); n.created = true; n.tables = base.tables; n.early = !!base.early; n.theme = base.theme || "classic"; return n; });
         const slug = uniqueSlug(name.slice(0, 60), id);
         await idxUpdate((x) => { x.list.push({ id, name: name.slice(0, 60), slug, createdAt: Date.now() }); x.active = id; });
         goSlug(slug);
@@ -1206,7 +1237,9 @@ setInterval(() => { if (view() !== 'admin' && !document.activeElement?.matches('
   try {
     store = await openStore();
     $('demo').hidden = store.mode !== 'demo';
-    store.subscribe(INDEX_ID, (x) => { IDX = x; const a = wantedEvent(); if (a !== TID || !unsubDoc) openEvent(a); else render(); }, loadErr);
+    store.onChange(() => { watchCodes(); render(); keepAwake(); });
+    if (view() === 'admin') await store.ready;
+    store.subscribe(INDEX_ID, (x) => { IDX = x; const a = wantedEvent(); if (a !== TID || !unsubs.length) openEvent(a); else render(); }, loadErr);
   } catch (e) {
     app.innerHTML = `<p class="wrap msg err">${esc(t('loadFail', { msg: e.message }))}</p>`;
   }

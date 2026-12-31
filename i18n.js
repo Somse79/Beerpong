@@ -4,6 +4,7 @@
 export const LANGS = [['da', '🇩🇰 Dansk'], ['en', '🇬🇧 English'], ['au', '🇦🇺 Strayan'], ['de', '🇩🇪 Deutsch'], ['fr', '🇫🇷 Français'], ['es', '🇪🇸 Español'], ['ja', '🇯🇵 日本語']];
 
 const da = {
+  orgFirst: "Vælg arrangørkode", orgFirstTxt: "Skriv gendannelseskoden, og vælg den kode, du vil bruge som arrangør.", keepOpen: "Lad denne side eller storskærmen stå åben på en enhed, hvor du er logget ind, mens der spilles. Den fører holdenes meldinger ind.", sentWait: "Meldingen er sendt. Den bliver ført ind, så snart arrangørens skærm er åben.", tooMany: "For mange forsøg. Vent lidt, og prøv igen.",
   treeChamp: 'Vinder',
   evMakeActive: 'Gør aktiv',
   testPics: 'Laver testbilleder …',
@@ -26,7 +27,7 @@ const da = {
   testTitle: 'Test', testHelp: 'Lav en testturnering med automatiske holdnavne. Alle nuværende hold og kampe erstattes.', testTeams: 'Antal hold', testBtn: 'Test', testBad: 'Vælg 2–200 hold og 1–50 borde.', testQ: 'Lav testturnering?', testTxt: 'Alle nuværende hold og kampe slettes og erstattes af {n} testhold på {tables} borde.', testDone: '{n} testhold er oprettet på {tables} borde. Klik Start turneringen.', testAdj: 'Røde,Hurtige,Vilde,Glade,Seje,Flyvende,Gyldne,Lune,Sure,Skøre', testNoun: 'Kopper,Bolde,Ørne,Pirater,Vikinger,Hajer,Ulve,Drager,Tigre,Raketter',
   scanQr: 'Scan og tilmeld jer',
   forgot: 'Glemt koden?', forgotHelp: 'Med gendannelseskoden kan du vælge en ny arrangørkode til alle arrangementer.', rcCode: 'Gendannelseskode', rcWrong: 'Forkert gendannelseskode.',
-  pinTitle: 'Arrangørkode', pinHelp: 'Koden gælder for alle arrangementer. Andre, der er logget ind som arrangør, skal bruge den nye kode næste gang.', pinOld: 'Nuværende kode', pinNew: 'Ny kode (mindst 4 tegn)', pinChange: 'Skift kode', pinChanged: 'Arrangørkoden er skiftet.',
+  pinTitle: 'Arrangørkode', pinHelp: 'Koden gælder for alle arrangementer. Andre, der er logget ind som arrangør, skal bruge den nye kode næste gang.', pinOld: 'Nuværende kode', pinNew: 'Ny kode (mindst 6 tegn)', pinChange: 'Skift kode', pinChanged: 'Arrangørkoden er skiftet.',
   events: 'Arrangementer', eventsHelp: 'Hvert arrangement har sit eget link med navnet, fx …#unicon22 (holdside), …#unicon22/skaerm og …#unicon22/admin. Det viser altid netop det arrangement, også efter omdøbning. Links uden navn (#hold, #skaerm) viser det aktive arrangement.', evActive: 'Aktiv', evSwitch: 'Skift til', evNew: '+ Nyt arrangement', evNewQ: 'Nyt arrangement', evNewTxt: 'Det nye arrangement starter med åben tilmelding og bliver aktivt med det samme. Det nuværende gemmes, så du kan skifte tilbage.', evCreate: 'Opret', evCreated: '{x} er oprettet og er nu aktivt.', evSwitchQ: 'Skift til {x}?', evSwitchTxt: 'Tilmeldingslinket, holdsiden og storskærmen skifter med det samme for alle.', evSwitched: 'Skiftet til {x}.', evDelQ: 'Slet {x}?', evDelTxt: 'Arrangementet med alle hold og kampe slettes. Det kan ikke fortrydes.', evDeleted: '{x} er slettet.',
   qrOne: 'Kun én tilmelding pr. hold',
   latest: 'Seneste resultater', beat: '{w} slog {l}', beatShort: 'slog {l}', result: 'Resultat', pause: 'Pause', play: 'Afspil', prev: 'Forrige', next: 'Næste', fullscreen: 'Fuld skærm',
@@ -64,7 +65,7 @@ const da = {
   regTitle: 'Tilmeld jeres hold', regTxt: 'To spillere pr. hold. I skal kun bruge et holdnavn.', teamName: 'Holdnavn', register: 'Tilmeld',
   regClosed: 'Tilmeldingen er lukket', regClosedTxt: 'Er I tilmeldt, kan I følge jeres hold med holdkoden.',
   nRegistered: '{n} hold tilmeldt', signUpAt: 'Tilmeld jer på', startsSoon: 'Tilmeldingen er lukket. Turneringen starter snart.',
-  setupTitle: 'Opret turneringen', tName: 'Turneringens navn', pinLabel: 'Arrangør-kode (mindst 4 tegn, bruges til at åbne denne side)', create: 'Opret',
+  setupTitle: 'Opret turneringen', tName: 'Turneringens navn', pinLabel: 'Arrangør-kode (mindst 6 tegn, bruges til at åbne denne side)', create: 'Opret',
   pin: 'Arrangør-kode', unlock: 'Lås op',
   's.open': 'Tilmeldingen er åben', 's.closed': 'Tilmeldingen er lukket', 's.running': 'Turneringen kører · {r}', 's.done': 'Turneringen er slut',
   closeReg: 'Luk tilmelding', openReg: 'Åbn tilmelding igen', start: 'Start turneringen', nTables: 'Antal borde', name: 'Navn', saveName: 'Gem navn',
@@ -77,7 +78,7 @@ const da = {
   teamsN: 'Hold ({n})', addManual: 'Tilføj hold manuelt', add: 'Tilføj', rename: 'Omdøb', newCode: 'Ny kode', remove: 'Fjern',
   reset: 'Nulstil', restart: 'Start forfra med samme hold', wipe: 'Slet alle hold og kampe', lock: 'Lås arrangørsiden',
   welcome: 'Velkommen! Jeres holdkode er {code}.', wrongCode: 'Forkert holdkode. Arrangøren kan lave en ny.',
-  pinShort: 'Koden skal være mindst 4 tegn.', wrongPin: 'Forkert kode.', nameSaved: 'Navnet er gemt.', added: '{name} er tilføjet. Holdkode: {code}',
+  pinShort: 'Koden skal være mindst 6 tegn.', wrongPin: 'Forkert kode.', nameSaved: 'Navnet er gemt.', added: '{name} er tilføjet. Holdkode: {code}',
   codeChanged: 'Holdkoden passer ikke længere. Bed arrangøren om en ny.',
   switchQ: 'Log ud?', switchTxt: 'Husk holdkoden {code}, hvis I vil tilbage til holdet.',
   regClosedMsg: 'Tilmeldingen er lukket.', regOpenMsg: 'Tilmeldingen er åben igen.',
@@ -97,6 +98,7 @@ const da = {
 };
 
 const en = {
+  orgFirst: "Choose an organizer code", orgFirstTxt: "Enter the recovery code and choose the code you want to use as organizer.", keepOpen: "Keep this page or the big screen open on a device where you are logged in while matches are played. It records the teams' reports.", sentWait: "Your report is sent. It will be recorded as soon as the organizer's screen is open.", tooMany: "Too many attempts. Wait a little and try again.",
   treeChamp: 'Champion',
   evMakeActive: 'Make active',
   testPics: 'Making test photos …',
@@ -119,7 +121,7 @@ const en = {
   testTitle: 'Test', testHelp: 'Create a test tournament with automatic team names. All current teams and games are replaced.', testTeams: 'Number of teams', testBtn: 'Test', testBad: 'Choose 2–200 teams and 1–50 tables.', testQ: 'Create a test tournament?', testTxt: 'All current teams and games are deleted and replaced by {n} test teams on {tables} tables.', testDone: '{n} test teams were created on {tables} tables. Click Start the tournament.', testAdj: 'Red,Fast,Wild,Happy,Cool,Flying,Golden,Lucky,Grumpy,Crazy', testNoun: 'Cups,Balls,Eagles,Pirates,Vikings,Sharks,Wolves,Dragons,Tigers,Rockets',
   scanQr: 'Scan to register',
   forgot: 'Forgot the code?', forgotHelp: 'With the recovery code you can choose a new organizer code for all events.', rcCode: 'Recovery code', rcWrong: 'Wrong recovery code.',
-  pinTitle: 'Organizer code', pinHelp: 'The code applies to all events. Others logged in as organizer will need the new code next time.', pinOld: 'Current code', pinNew: 'New code (at least 4 characters)', pinChange: 'Change code', pinChanged: 'The organizer code was changed.',
+  pinTitle: 'Organizer code', pinHelp: 'The code applies to all events. Others logged in as organizer will need the new code next time.', pinOld: 'Current code', pinNew: 'New code (at least 6 characters)', pinChange: 'Change code', pinChanged: 'The organizer code was changed.',
   events: 'Events', eventsHelp: 'Each event has its own link with its name, e.g. …#unicon22 (team page), …#unicon22/skaerm and …#unicon22/admin. It always shows that event, even after a rename. Links without a name (#hold, #skaerm) show the active event.', evActive: 'Active', evSwitch: 'Switch to', evNew: '+ New event', evNewQ: 'New event', evNewTxt: 'The new event starts with registration open and becomes active right away. The current one is kept, so you can switch back.', evCreate: 'Create', evCreated: '{x} was created and is now active.', evSwitchQ: 'Switch to {x}?', evSwitchTxt: 'The registration link, team page and big screen switch right away for everyone.', evSwitched: 'Switched to {x}.', evDelQ: 'Delete {x}?', evDelTxt: 'The event and all its teams and games are deleted. This cannot be undone.', evDeleted: '{x} was deleted.',
   qrOne: 'Only one registration per team',
   latest: 'Latest results', beat: '{w} beat {l}', beatShort: 'beat {l}', result: 'Result', pause: 'Pause', play: 'Play', prev: 'Previous', next: 'Next', fullscreen: 'Full screen',
@@ -157,7 +159,7 @@ const en = {
   regTitle: 'Register your team', regTxt: 'Two players per team. You only need a team name.', teamName: 'Team name', register: 'Register',
   regClosed: 'Registration is closed', regClosedTxt: 'If you are registered, you can follow your team with the team code.',
   nRegistered: '{n} teams registered', signUpAt: 'Register at', startsSoon: 'Registration is closed. The tournament starts soon.',
-  setupTitle: 'Create the tournament', tName: 'Tournament name', pinLabel: 'Organizer code (at least 4 characters, used to open this page)', create: 'Create',
+  setupTitle: 'Create the tournament', tName: 'Tournament name', pinLabel: 'Organizer code (at least 6 characters, used to open this page)', create: 'Create',
   pin: 'Organizer code', unlock: 'Unlock',
   's.open': 'Registration is open', 's.closed': 'Registration is closed', 's.running': 'Tournament running · {r}', 's.done': 'The tournament is over',
   closeReg: 'Close registration', openReg: 'Reopen registration', start: 'Start the tournament', nTables: 'Number of tables', name: 'Name', saveName: 'Save name',
@@ -170,7 +172,7 @@ const en = {
   teamsN: 'Teams ({n})', addManual: 'Add a team manually', add: 'Add', rename: 'Rename', newCode: 'New code', remove: 'Remove',
   reset: 'Reset', restart: 'Start over with the same teams', wipe: 'Delete all teams and games', lock: 'Lock the organizer page',
   welcome: 'Welcome! Your team code is {code}.', wrongCode: 'Wrong team code. The organizer can make a new one.',
-  pinShort: 'The code must be at least 4 characters.', wrongPin: 'Wrong code.', nameSaved: 'The name is saved.', added: '{name} was added. Team code: {code}',
+  pinShort: 'The code must be at least 6 characters.', wrongPin: 'Wrong code.', nameSaved: 'The name is saved.', added: '{name} was added. Team code: {code}',
   codeChanged: 'The team code no longer matches. Ask the organizer for a new one.',
   switchQ: 'Log out?', switchTxt: 'Remember the team code {code} if you want to return to the team.',
   regClosedMsg: 'Registration is closed.', regOpenMsg: 'Registration is open again.',
@@ -190,6 +192,7 @@ const en = {
 };
 
 const de = {
+  orgFirst: "Veranstalter-Code wählen", orgFirstTxt: "Gib den Wiederherstellungscode ein und wähle den Code, den du als Veranstalter nutzen willst.", keepOpen: "Lass diese Seite oder die Leinwand auf einem Gerät offen, auf dem du angemeldet bist, solange gespielt wird. Es trägt die Meldungen der Teams ein.", sentWait: "Die Meldung ist gesendet. Sie wird eingetragen, sobald der Bildschirm des Veranstalters offen ist.", tooMany: "Zu viele Versuche. Warte kurz und versuche es erneut.",
   treeChamp: 'Sieger',
   evMakeActive: 'Aktiv setzen',
   testPics: 'Testfotos werden erstellt …',
@@ -212,7 +215,7 @@ const de = {
   testTitle: 'Test', testHelp: 'Erstelle ein Testturnier mit automatischen Teamnamen. Alle aktuellen Teams und Spiele werden ersetzt.', testTeams: 'Anzahl Teams', testBtn: 'Test', testBad: 'Wähle 2–200 Teams und 1–50 Tische.', testQ: 'Testturnier erstellen?', testTxt: 'Alle aktuellen Teams und Spiele werden gelöscht und durch {n} Testteams auf {tables} Tischen ersetzt.', testDone: '{n} Testteams auf {tables} Tischen erstellt. Klicke auf Turnier starten.', testAdj: 'Rote,Schnelle,Wilde,Fröhliche,Coole,Fliegende,Goldene,Glückliche,Mürrische,Verrückte', testNoun: 'Becher,Bälle,Adler,Piraten,Wikinger,Haie,Wölfe,Drachen,Tiger,Raketen',
   scanQr: 'Scannen und anmelden',
   forgot: 'Code vergessen?', forgotHelp: 'Mit dem Wiederherstellungscode kannst du einen neuen Veranstalter-Code für alle Veranstaltungen wählen.', rcCode: 'Wiederherstellungscode', rcWrong: 'Falscher Wiederherstellungscode.',
-  pinTitle: 'Veranstalter-Code', pinHelp: 'Der Code gilt für alle Veranstaltungen. Andere Veranstalter brauchen beim nächsten Mal den neuen Code.', pinOld: 'Aktueller Code', pinNew: 'Neuer Code (mindestens 4 Zeichen)', pinChange: 'Code ändern', pinChanged: 'Der Veranstalter-Code wurde geändert.',
+  pinTitle: 'Veranstalter-Code', pinHelp: 'Der Code gilt für alle Veranstaltungen. Andere Veranstalter brauchen beim nächsten Mal den neuen Code.', pinOld: 'Aktueller Code', pinNew: 'Neuer Code (mindestens 6 Zeichen)', pinChange: 'Code ändern', pinChanged: 'Der Veranstalter-Code wurde geändert.',
   events: 'Veranstaltungen', eventsHelp: 'Jede Veranstaltung hat einen eigenen Link mit ihrem Namen, z. B. …#unicon22 (Teamseite), …#unicon22/skaerm und …#unicon22/admin. Er zeigt immer genau diese Veranstaltung, auch nach Umbenennung. Links ohne Namen (#hold, #skaerm) zeigen die aktive Veranstaltung.', evActive: 'Aktiv', evSwitch: 'Wechseln', evNew: '+ Neue Veranstaltung', evNewQ: 'Neue Veranstaltung', evNewTxt: 'Die neue Veranstaltung beginnt mit offener Anmeldung und ist sofort aktiv. Die aktuelle bleibt gespeichert, du kannst zurückwechseln.', evCreate: 'Erstellen', evCreated: '{x} wurde erstellt und ist jetzt aktiv.', evSwitchQ: 'Zu {x} wechseln?', evSwitchTxt: 'Anmeldelink, Teamseite und Großbildschirm wechseln sofort für alle.', evSwitched: 'Zu {x} gewechselt.', evDelQ: '{x} löschen?', evDelTxt: 'Die Veranstaltung mit allen Teams und Spielen wird gelöscht. Das kann nicht rückgängig gemacht werden.', evDeleted: '{x} wurde gelöscht.',
   qrOne: 'Nur eine Anmeldung pro Team',
   latest: 'Neueste Ergebnisse', beat: '{w} schlägt {l}', beatShort: 'schlägt {l}', result: 'Ergebnis', pause: 'Pause', play: 'Abspielen', prev: 'Zurück', next: 'Weiter', fullscreen: 'Vollbild',
@@ -250,7 +253,7 @@ const de = {
   regTitle: 'Meldet euer Team an', regTxt: 'Zwei Spieler pro Team. Ihr braucht nur einen Teamnamen.', teamName: 'Teamname', register: 'Anmelden',
   regClosed: 'Die Anmeldung ist geschlossen', regClosedTxt: 'Wenn ihr angemeldet seid, könnt ihr euer Team mit dem Team-Code verfolgen.',
   nRegistered: '{n} Teams angemeldet', signUpAt: 'Anmeldung unter', startsSoon: 'Die Anmeldung ist geschlossen. Das Turnier beginnt bald.',
-  setupTitle: 'Turnier erstellen', tName: 'Name des Turniers', pinLabel: 'Veranstalter-Code (mindestens 4 Zeichen, öffnet diese Seite)', create: 'Erstellen',
+  setupTitle: 'Turnier erstellen', tName: 'Name des Turniers', pinLabel: 'Veranstalter-Code (mindestens 6 Zeichen, öffnet diese Seite)', create: 'Erstellen',
   pin: 'Veranstalter-Code', unlock: 'Entsperren',
   's.open': 'Die Anmeldung ist offen', 's.closed': 'Die Anmeldung ist geschlossen', 's.running': 'Turnier läuft · {r}', 's.done': 'Das Turnier ist vorbei',
   closeReg: 'Anmeldung schließen', openReg: 'Anmeldung wieder öffnen', start: 'Turnier starten', nTables: 'Anzahl Tische', name: 'Name', saveName: 'Name speichern',
@@ -263,7 +266,7 @@ const de = {
   teamsN: 'Teams ({n})', addManual: 'Team manuell hinzufügen', add: 'Hinzufügen', rename: 'Umbenennen', newCode: 'Neuer Code', remove: 'Entfernen',
   reset: 'Zurücksetzen', restart: 'Mit denselben Teams neu beginnen', wipe: 'Alle Teams und Spiele löschen', lock: 'Veranstalterseite sperren',
   welcome: 'Willkommen! Euer Team-Code ist {code}.', wrongCode: 'Falscher Team-Code. Der Veranstalter kann einen neuen erstellen.',
-  pinShort: 'Der Code muss mindestens 4 Zeichen haben.', wrongPin: 'Falscher Code.', nameSaved: 'Der Name ist gespeichert.', added: '{name} wurde hinzugefügt. Team-Code: {code}',
+  pinShort: 'Der Code muss mindestens 6 Zeichen haben.', wrongPin: 'Falscher Code.', nameSaved: 'Der Name ist gespeichert.', added: '{name} wurde hinzugefügt. Team-Code: {code}',
   codeChanged: 'Der Team-Code passt nicht mehr. Bittet den Veranstalter um einen neuen.',
   switchQ: 'Team wechseln?', switchTxt: 'Merkt euch den Team-Code {code}, wenn ihr zum Team zurückwollt.',
   regClosedMsg: 'Die Anmeldung ist geschlossen.', regOpenMsg: 'Die Anmeldung ist wieder offen.',
@@ -283,6 +286,7 @@ const de = {
 };
 
 const fr = {
+  orgFirst: "Choisir un code organisateur", orgFirstTxt: "Saisissez le code de récupération et choisissez le code que vous utiliserez comme organisateur.", keepOpen: "Laissez cette page ou le grand écran ouvert sur un appareil où vous êtes connecté pendant les matchs. Il enregistre les résultats envoyés par les équipes.", sentWait: "Le résultat est envoyé. Il sera enregistré dès que l’écran de l’organisateur sera ouvert.", tooMany: "Trop de tentatives. Patientez un peu et réessayez.",
   treeChamp: 'Vainqueur',
   evMakeActive: 'Rendre actif',
   testPics: 'Création des photos de test …',
@@ -305,7 +309,7 @@ const fr = {
   testTitle: 'Test', testHelp: 'Créez un tournoi de test avec des noms d’équipe automatiques. Toutes les équipes et parties actuelles sont remplacées.', testTeams: 'Nombre d’équipes', testBtn: 'Test', testBad: 'Choisissez 2 à 200 équipes et 1 à 50 tables.', testQ: 'Créer un tournoi de test ?', testTxt: 'Toutes les équipes et parties actuelles sont supprimées et remplacées par {n} équipes de test sur {tables} tables.', testDone: '{n} équipes de test créées sur {tables} tables. Cliquez sur Lancer le tournoi.', testAdj: 'Rouges,Rapides,Sauvages,Joyeux,Cool,Volants,Dorés,Chanceux,Grincheux,Fous', testNoun: 'Gobelets,Balles,Aigles,Pirates,Vikings,Requins,Loups,Dragons,Tigres,Fusées',
   scanQr: 'Scannez pour vous inscrire',
   forgot: 'Code oublié ?', forgotHelp: 'Avec le code de récupération, vous pouvez choisir un nouveau code organisateur pour tous les événements.', rcCode: 'Code de récupération', rcWrong: 'Code de récupération incorrect.',
-  pinTitle: 'Code organisateur', pinHelp: 'Le code vaut pour tous les événements. Les autres organisateurs connectés devront utiliser le nouveau code la prochaine fois.', pinOld: 'Code actuel', pinNew: 'Nouveau code (au moins 4 caractères)', pinChange: 'Changer le code', pinChanged: 'Le code organisateur a été changé.',
+  pinTitle: 'Code organisateur', pinHelp: 'Le code vaut pour tous les événements. Les autres organisateurs connectés devront utiliser le nouveau code la prochaine fois.', pinOld: 'Code actuel', pinNew: 'Nouveau code (au moins 6 caractères)', pinChange: 'Changer le code', pinChanged: 'Le code organisateur a été changé.',
   events: 'Événements', eventsHelp: 'Chaque événement a son propre lien avec son nom, p. ex. …#unicon22 (page équipe), …#unicon22/skaerm et …#unicon22/admin. Il affiche toujours cet événement, même après un changement de nom. Les liens sans nom (#hold, #skaerm) affichent l’événement actif.', evActive: 'Actif', evSwitch: 'Basculer', evNew: '+ Nouvel événement', evNewQ: 'Nouvel événement', evNewTxt: 'Le nouvel événement démarre avec les inscriptions ouvertes et devient actif tout de suite. L’actuel est conservé, vous pouvez y revenir.', evCreate: 'Créer', evCreated: '{x} est créé et maintenant actif.', evSwitchQ: 'Basculer vers {x} ?', evSwitchTxt: 'Le lien d’inscription, la page équipe et le grand écran changent tout de suite pour tout le monde.', evSwitched: 'Basculé vers {x}.', evDelQ: 'Supprimer {x} ?', evDelTxt: 'L’événement avec toutes ses équipes et matchs est supprimé. Action irréversible.', evDeleted: '{x} est supprimé.',
   qrOne: 'Une seule inscription par équipe',
   latest: 'Derniers résultats', beat: '{w} bat {l}', beatShort: 'bat {l}', result: 'Résultat', pause: 'Pause', play: 'Lecture', prev: 'Précédent', next: 'Suivant', fullscreen: 'Plein écran',
@@ -343,7 +347,7 @@ const fr = {
   regTitle: 'Inscrivez votre équipe', regTxt: 'Deux joueurs par équipe. Il vous faut seulement un nom d’équipe.', teamName: 'Nom de l’équipe', register: 'S’inscrire',
   regClosed: 'Les inscriptions sont fermées', regClosedTxt: 'Si vous êtes inscrits, vous pouvez suivre votre équipe avec le code d’équipe.',
   nRegistered: '{n} équipes inscrites', signUpAt: 'Inscrivez-vous sur', startsSoon: 'Les inscriptions sont fermées. Le tournoi commence bientôt.',
-  setupTitle: 'Créer le tournoi', tName: 'Nom du tournoi', pinLabel: 'Code organisateur (au moins 4 caractères, pour ouvrir cette page)', create: 'Créer',
+  setupTitle: 'Créer le tournoi', tName: 'Nom du tournoi', pinLabel: 'Code organisateur (au moins 6 caractères, pour ouvrir cette page)', create: 'Créer',
   pin: 'Code organisateur', unlock: 'Déverrouiller',
   's.open': 'Les inscriptions sont ouvertes', 's.closed': 'Les inscriptions sont fermées', 's.running': 'Tournoi en cours · {r}', 's.done': 'Le tournoi est terminé',
   closeReg: 'Fermer les inscriptions', openReg: 'Rouvrir les inscriptions', start: 'Lancer le tournoi', nTables: 'Nombre de tables', name: 'Nom', saveName: 'Enregistrer le nom',
@@ -356,7 +360,7 @@ const fr = {
   teamsN: 'Équipes ({n})', addManual: 'Ajouter une équipe manuellement', add: 'Ajouter', rename: 'Renommer', newCode: 'Nouveau code', remove: 'Retirer',
   reset: 'Réinitialiser', restart: 'Recommencer avec les mêmes équipes', wipe: 'Supprimer toutes les équipes et parties', lock: 'Verrouiller la page organisateur',
   welcome: 'Bienvenue ! Votre code d’équipe est {code}.', wrongCode: 'Code d’équipe incorrect. L’organisateur peut en créer un nouveau.',
-  pinShort: 'Le code doit comporter au moins 4 caractères.', wrongPin: 'Code incorrect.', nameSaved: 'Le nom est enregistré.', added: '{name} a été ajoutée. Code d’équipe : {code}',
+  pinShort: 'Le code doit comporter au moins 6 caractères.', wrongPin: 'Code incorrect.', nameSaved: 'Le nom est enregistré.', added: '{name} a été ajoutée. Code d’équipe : {code}',
   codeChanged: 'Le code d’équipe ne correspond plus. Demandez-en un nouveau à l’organisateur.',
   switchQ: 'Changer d’équipe ?', switchTxt: 'Retenez le code d’équipe {code} si vous voulez revenir à l’équipe.',
   regClosedMsg: 'Les inscriptions sont fermées.', regOpenMsg: 'Les inscriptions sont rouvertes.',
@@ -376,6 +380,7 @@ const fr = {
 };
 
 const es = {
+  orgFirst: "Elige un código de organizador", orgFirstTxt: "Escribe el código de recuperación y elige el código que usarás como organizador.", keepOpen: "Deja esta página o la pantalla grande abierta en un dispositivo con tu sesión iniciada mientras se juega. Registra los avisos de los equipos.", sentWait: "El aviso está enviado. Se registrará en cuanto la pantalla del organizador esté abierta.", tooMany: "Demasiados intentos. Espera un poco e inténtalo de nuevo.",
   treeChamp: 'Campeón',
   evMakeActive: 'Activar',
   testPics: 'Creando fotos de prueba …',
@@ -398,7 +403,7 @@ const es = {
   testTitle: 'Prueba', testHelp: 'Crea un torneo de prueba con nombres de equipo automáticos. Se sustituyen todos los equipos y partidas actuales.', testTeams: 'Número de equipos', testBtn: 'Prueba', testBad: 'Elige 2–200 equipos y 1–50 mesas.', testQ: '¿Crear torneo de prueba?', testTxt: 'Se borran todos los equipos y partidas actuales y se sustituyen por {n} equipos de prueba en {tables} mesas.', testDone: 'Se crearon {n} equipos de prueba en {tables} mesas. Pulsa Empezar el torneo.', testAdj: 'Rojos,Rápidos,Salvajes,Felices,Guays,Voladores,Dorados,Afortunados,Gruñones,Locos', testNoun: 'Vasos,Bolas,Águilas,Piratas,Vikingos,Tiburones,Lobos,Dragones,Tigres,Cohetes',
   scanQr: 'Escanea para inscribirte',
   forgot: '¿Olvidaste el código?', forgotHelp: 'Con el código de recuperación puedes elegir un nuevo código de organizador para todos los eventos.', rcCode: 'Código de recuperación', rcWrong: 'Código de recuperación incorrecto.',
-  pinTitle: 'Código de organizador', pinHelp: 'El código vale para todos los eventos. Otros organizadores conectados necesitarán el nuevo código la próxima vez.', pinOld: 'Código actual', pinNew: 'Código nuevo (mínimo 4 caracteres)', pinChange: 'Cambiar código', pinChanged: 'Se ha cambiado el código de organizador.',
+  pinTitle: 'Código de organizador', pinHelp: 'El código vale para todos los eventos. Otros organizadores conectados necesitarán el nuevo código la próxima vez.', pinOld: 'Código actual', pinNew: 'Código nuevo (mínimo 6 caracteres)', pinChange: 'Cambiar código', pinChanged: 'Se ha cambiado el código de organizador.',
   events: 'Eventos', eventsHelp: 'Cada evento tiene su propio enlace con su nombre, p. ej. …#unicon22 (página del equipo), …#unicon22/skaerm y …#unicon22/admin. Siempre muestra ese evento, incluso tras cambiarle el nombre. Los enlaces sin nombre (#hold, #skaerm) muestran el evento activo.', evActive: 'Activo', evSwitch: 'Cambiar a', evNew: '+ Nuevo evento', evNewQ: 'Nuevo evento', evNewTxt: 'El nuevo evento empieza con la inscripción abierta y se activa enseguida. El actual se guarda y puedes volver a él.', evCreate: 'Crear', evCreated: '{x} se ha creado y ahora está activo.', evSwitchQ: '¿Cambiar a {x}?', evSwitchTxt: 'El enlace de inscripción, la página del equipo y la pantalla grande cambian enseguida para todos.', evSwitched: 'Cambiado a {x}.', evDelQ: '¿Borrar {x}?', evDelTxt: 'Se borra el evento con todos sus equipos y partidos. No se puede deshacer.', evDeleted: '{x} se ha borrado.',
   qrOne: 'Solo una inscripción por equipo',
   latest: 'Últimos resultados', beat: '{w} venció a {l}', beatShort: 'venció a {l}', result: 'Resultado', pause: 'Pausa', play: 'Reproducir', prev: 'Anterior', next: 'Siguiente', fullscreen: 'Pantalla completa',
@@ -436,7 +441,7 @@ const es = {
   regTitle: 'Inscribid a vuestro equipo', regTxt: 'Dos jugadores por equipo. Solo necesitáis un nombre de equipo.', teamName: 'Nombre del equipo', register: 'Inscribirse',
   regClosed: 'Las inscripciones están cerradas', regClosedTxt: 'Si estáis inscritos, podéis seguir a vuestro equipo con el código de equipo.',
   nRegistered: '{n} equipos inscritos', signUpAt: 'Inscribíos en', startsSoon: 'Las inscripciones están cerradas. El torneo empieza pronto.',
-  setupTitle: 'Crear el torneo', tName: 'Nombre del torneo', pinLabel: 'Código de organizador (mínimo 4 caracteres, abre esta página)', create: 'Crear',
+  setupTitle: 'Crear el torneo', tName: 'Nombre del torneo', pinLabel: 'Código de organizador (mínimo 6 caracteres, abre esta página)', create: 'Crear',
   pin: 'Código de organizador', unlock: 'Desbloquear',
   's.open': 'Las inscripciones están abiertas', 's.closed': 'Las inscripciones están cerradas', 's.running': 'Torneo en curso · {r}', 's.done': 'El torneo ha terminado',
   closeReg: 'Cerrar inscripciones', openReg: 'Reabrir inscripciones', start: 'Empezar el torneo', nTables: 'Número de mesas', name: 'Nombre', saveName: 'Guardar nombre',
@@ -449,7 +454,7 @@ const es = {
   teamsN: 'Equipos ({n})', addManual: 'Añadir equipo manualmente', add: 'Añadir', rename: 'Renombrar', newCode: 'Nuevo código', remove: 'Quitar',
   reset: 'Reiniciar', restart: 'Empezar de nuevo con los mismos equipos', wipe: 'Borrar todos los equipos y partidas', lock: 'Bloquear la página del organizador',
   welcome: '¡Bienvenidos! Vuestro código de equipo es {code}.', wrongCode: 'Código de equipo incorrecto. El organizador puede crear uno nuevo.',
-  pinShort: 'El código debe tener al menos 4 caracteres.', wrongPin: 'Código incorrecto.', nameSaved: 'Nombre guardado.', added: 'Se añadió {name}. Código de equipo: {code}',
+  pinShort: 'El código debe tener al menos 6 caracteres.', wrongPin: 'Código incorrecto.', nameSaved: 'Nombre guardado.', added: 'Se añadió {name}. Código de equipo: {code}',
   codeChanged: 'El código de equipo ya no coincide. Pedid uno nuevo al organizador.',
   switchQ: '¿Cambiar de equipo?', switchTxt: 'Recordad el código {code} si queréis volver al equipo.',
   regClosedMsg: 'Las inscripciones están cerradas.', regOpenMsg: 'Las inscripciones vuelven a estar abiertas.',
@@ -469,6 +474,7 @@ const es = {
 };
 
 const ja = {
+  orgFirst: "主催者コードを設定", orgFirstTxt: "復元コードを入力し、主催者として使うコードを決めてください。", keepOpen: "試合中は、ログイン済みの端末でこのページか大画面を開いたままにしてください。チームの報告を反映します。", sentWait: "報告を送信しました。主催者の画面が開かれると反映されます。", tooMany: "試行回数が多すぎます。少し待ってからもう一度お試しください。",
   treeChamp: '優勝',
   evMakeActive: 'アクティブにする',
   testPics: 'テスト写真を作成中…',
@@ -491,7 +497,7 @@ const ja = {
   testTitle: 'テスト', testHelp: 'チーム名を自動で作ってテスト用トーナメントを作成します。現在のチームと試合はすべて置き換えられます。', testTeams: 'チーム数', testBtn: 'テスト', testBad: 'チームは2〜200、テーブルは1〜50で選んでください。', testQ: 'テスト用トーナメントを作成しますか？', testTxt: '現在のチームと試合はすべて削除され、{tables}台のテーブルで{n}チームのテスト用トーナメントに置き換えられます。', testDone: '{tables}台のテーブルで{n}チームを作成しました。「トーナメント開始」を押してください。', testAdj: '赤い,速い,ワイルド,陽気な,クール,空飛ぶ,金色の,ラッキー,不機嫌な,クレイジー', testNoun: 'カップ,ボール,イーグルス,パイレーツ,バイキングス,シャークス,ウルブズ,ドラゴンズ,タイガース,ロケッツ',
   scanQr: 'スキャンして登録',
   forgot: 'コードを忘れた場合', forgotHelp: '復元コードを使うと、すべてのイベントの新しい主催者コードを設定できます。', rcCode: '復元コード', rcWrong: '復元コードが違います。',
-  pinTitle: '主催者コード', pinHelp: 'このコードはすべてのイベントに共通です。主催者としてログイン中の他の人は、次回から新しいコードが必要です。', pinOld: '現在のコード', pinNew: '新しいコード（4文字以上）', pinChange: 'コードを変更', pinChanged: '主催者コードを変更しました。',
+  pinTitle: '主催者コード', pinHelp: 'このコードはすべてのイベントに共通です。主催者としてログイン中の他の人は、次回から新しいコードが必要です。', pinOld: '現在のコード', pinNew: '新しいコード（6文字以上）', pinChange: 'コードを変更', pinChanged: '主催者コードを変更しました。',
   events: 'イベント', eventsHelp: '各イベントには名前入りの専用リンクがあります（例：…#unicon22（チームページ）、…#unicon22/skaerm、…#unicon22/admin）。名前を変えても常にそのイベントを表示します。名前のないリンク（#hold、#skaerm）はアクティブなイベントを表示します。', evActive: 'アクティブ', evSwitch: '切り替え', evNew: '+ 新しいイベント', evNewQ: '新しいイベント', evNewTxt: '新しいイベントは登録受付中の状態で始まり、すぐにアクティブになります。現在のイベントは保存され、後で戻せます。', evCreate: '作成', evCreated: '{x} を作成し、アクティブにしました。', evSwitchQ: '{x} に切り替えますか？', evSwitchTxt: '登録リンク、チームページ、大画面が全員に対してすぐに切り替わります。', evSwitched: '{x} に切り替えました。', evDelQ: '{x} を削除しますか？', evDelTxt: 'イベントとすべてのチーム・試合が削除されます。元に戻せません。', evDeleted: '{x} を削除しました。',
   qrOne: '登録は1チームにつき1回のみ',
   latest: '最新の結果', beat: '{w} が {l} に勝利', beatShort: '{l} に勝利', result: '結果', pause: '一時停止', play: '再生', prev: '前へ', next: '次へ', fullscreen: '全画面',
@@ -529,7 +535,7 @@ const ja = {
   regTitle: 'チームを登録', regTxt: '1チーム2人です。必要なのはチーム名だけです。', teamName: 'チーム名', register: '登録',
   regClosed: '受付は締め切りました', regClosedTxt: '登録済みのチームはチームコードでチームを表示できます。',
   nRegistered: '{n} チーム登録済み', signUpAt: '登録はこちら：', startsSoon: '受付は締め切りました。まもなくトーナメントが始まります。',
-  setupTitle: 'トーナメントを作成', tName: 'トーナメント名', pinLabel: '主催者コード（4文字以上。このページを開くのに使います）', create: '作成',
+  setupTitle: 'トーナメントを作成', tName: 'トーナメント名', pinLabel: '主催者コード（6文字以上。このページを開くのに使います）', create: '作成',
   pin: '主催者コード', unlock: 'ロック解除',
   's.open': '受付中', 's.closed': '受付終了', 's.running': 'トーナメント進行中 · {r}', 's.done': 'トーナメント終了',
   closeReg: '受付を締め切る', openReg: '受付を再開', start: 'トーナメント開始', nTables: 'テーブル数', name: '名前', saveName: '名前を保存',
@@ -542,7 +548,7 @@ const ja = {
   teamsN: 'チーム（{n}）', addManual: 'チームを手動で追加', add: '追加', rename: '名前を変更', newCode: '新しいコード', remove: '削除',
   reset: 'リセット', restart: '同じチームで最初からやり直す', wipe: 'すべてのチームと試合を削除', lock: '主催者ページをロック',
   welcome: 'ようこそ！チームコードは {code} です。', wrongCode: 'チームコードが違います。主催者が新しいコードを発行できます。',
-  pinShort: 'コードは4文字以上にしてください。', wrongPin: 'コードが違います。', nameSaved: '名前を保存しました。', added: '{name} を追加しました。チームコード：{code}',
+  pinShort: 'コードは6文字以上にしてください。', wrongPin: 'コードが違います。', nameSaved: '名前を保存しました。', added: '{name} を追加しました。チームコード：{code}',
   codeChanged: 'チームコードが一致しません。主催者に新しいコードをもらってください。',
   switchQ: 'チームを変更しますか？', switchTxt: 'チームに戻るにはチームコード {code} が必要です。',
   regClosedMsg: '受付を締め切りました。', regOpenMsg: '受付を再開しました。',
@@ -563,6 +569,7 @@ const ja = {
 
 // Australsk for sjov: engelsk med masser af slang. Alt, der mangler her, hentes fra den engelske ordbog.
 const au = {
+  orgFirst: "Pick an organizer code", orgFirstTxt: "Chuck in the recovery code and pick the code you want as organizer.", keepOpen: "Leave this page or the big screen open on a device you're logged in on while the games are on, mate. It records what the teams report.", sentWait: "Sent it, legend. It'll be recorded once the organizer's screen is open.", tooMany: "Too many goes, mate. Have a breather and try again.",
   ...en,
   treeChamp: 'Top Dog',
   testPics: 'Whipping up some test pics …',
@@ -586,7 +593,7 @@ const au = {
   testAdj: 'Fair Dinkum,Flamin,Ripper,Stoked,Cranky,Bonza,Dodgy,Chockers,Crook,Sunburnt', testNoun: 'Galahs,Drop Bears,Wombats,Roos,Bogans,Stubbies,Snags,Thongs,Utes,Dingoes',
   scanQr: 'Scan it and get amongst it', qrOne: 'One rego per team, ya cheeky bugger',
   forgot: 'Lost the code, ya galah?', forgotHelp: 'Got the recovery code? Ripper. Pick a new organizer code for every event.', rcCode: 'Recovery code', rcWrong: 'Nah yeah nah, wrong recovery code.',
-  pinTitle: 'Organizer code', pinHelp: 'One code for every event. Any other organizer drongos will need the new one next arvo.', pinOld: 'Current code', pinNew: 'New code (4 characters minimum, no dramas)', pinChange: 'Swap the code', pinChanged: 'Code swapped. Too easy.',
+  pinTitle: 'Organizer code', pinHelp: 'One code for every event. Any other organizer drongos will need the new one next arvo.', pinOld: 'Current code', pinNew: 'New code (6 characters minimum, no dramas)', pinChange: 'Swap the code', pinChanged: 'Code swapped. Too easy.',
   events: 'Events', eventsHelp: 'The rego link, team page and big screen always show whatever event is running. Easy as.', evActive: 'Pumping', evSwitch: 'Switch to it', evNew: '+ New shindig', evNewQ: 'New shindig', evNewTxt: 'Rego opens straight away and this one goes live. The old one stays in the esky, so you can switch back.', evCreate: 'Crack it open', evCreated: '{x} is up and running. Beauty!', evSwitchQ: 'Switch to {x}?', evSwitchTxt: 'Rego link, team page and big screen switch for everyone, quick as a startled roo.', evSwitched: 'Switched to {x}. She\'ll be right.', evDelQ: 'Bin {x}?', evDelTxt: 'The event and every team and game in it get chucked in the bin. No take-backsies.', evDeleted: '{x} has carked it.',
   latest: 'Latest yarns', beat: '{w} flogged {l}', beatShort: 'flogged {l}', result: 'Get a load of this', pause: 'Smoko', play: 'Back to it', prev: 'Back', next: 'Next', fullscreen: 'Go the full screen',
   'rn.playoff': 'Arvo playoff', inPlayAt: 'Going hard · table {n}',
