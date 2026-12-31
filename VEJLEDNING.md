@@ -21,12 +21,12 @@ Uden opsætning kører siden i **demo-tilstand**, hvor alt kun gemmes i den brow
 3. I menuen til venstre: **Databases & Storage → Firestore** (eller skriv `Firestore` i **Search for products** øverst). Klik **Create database**. Vælg standardudgaven (Standard edition), hvis du bliver spurgt, en placering i Europa (fx `eur3`) og **Start in production mode**.
 4. Slå login til: åbn **Authentication**, klik **Get started**, hvis den vises, og vælg fanen **Sign-in method**. Slå **Anonymous** til (gæsternes usynlige adgang) og **Email/Password** til (arrangøren). "Email link" skal ikke slås til.
    Gå til fanen **Users**, klik **Add user**, og opret gendannelseskontoen:
-   - Email: `gendannelse@beerpong-3d68b.firebaseapp.com` (adressen findes ikke i virkeligheden, og der sendes aldrig mail til den)
+   - Email: `gendannelse@beerpong-a8208.firebaseapp.com` (adressen findes ikke i virkeligheden, og der sendes aldrig mail til den)
    - Password: din gendannelseskode med store bogstaver og bindestreger, fx `ABCD-EFGH-JKLM`
 
-   Åbn derefter **Firestore** igen, fanen **Rules**, erstat alt med hele indholdet af filen `firestore.rules`, og klik **Publish**. Opret altid kontoen, før reglerne udgives. Til et andet Firebase-projekt skal `beerpong-3d68b` i `firestore.rules` rettes til dets navn.
+   Åbn derefter **Firestore** igen, fanen **Rules**, erstat alt med hele indholdet af filen `firestore.rules`, og klik **Publish**. Opret altid kontoen, før reglerne udgives. Til et andet Firebase-projekt skal `beerpong-a8208` i `firestore.rules` rettes til dets navn.
 5. Klik **Settings** i menuen til venstre (lige under Project Overview) og vælg **General** / **Project settings**. Rul ned til **Your apps**, klik på web-ikonet `</>`, giv appen et navn og klik **Register app** (Firebase Hosting skal ikke slås til).
-6. Du får vist en `firebaseConfig = { ... }`. **Din konfiguration (projekt `beerpong-3d68b`) er allerede sat ind i `config.js` i zip-filen**, så dette trin kan springes over. Til en anden turnering kopierer du blokken ind i `config.js`, så filen ser sådan ud:
+6. Du får vist en `firebaseConfig = { ... }`. **Din konfiguration (projekt `beerpong-a8208`) er allerede sat ind i `config.js` i zip-filen**, så dette trin kan springes over. Til en anden turnering kopierer du blokken ind i `config.js`, så filen ser sådan ud:
 
 ```js
 export const firebaseConfig = {

@@ -11,7 +11,7 @@ service cloud.firestore {
     }
     // Gendannelseskontoen oprettes i Firebase-konsollen og kan kun vælge, hvem der er arrangør.
     function recovery() {
-      return signedIn() && request.auth.token.email == 'gendannelse@beerpong-3d68b.firebaseapp.com'
+      return signedIn() && request.auth.token.email == 'gendannelse@beerpong-a8208.firebaseapp.com'
         && request.auth.token.firebase.sign_in_provider == 'password';
     }
     // Telefonen følger holdet, når den har afleveret holdets nuværende kode. En ny kode lukker alle gamle telefoner ude.
