@@ -1,8 +1,103 @@
 rules_version = '2';
+// Beerpong-turnering: gæster må kun tilmelde et hold, melde resultatet af egen kamp og skifte eget holdbillede.
+// Alt andet kan kun arrangøren skrive. Se VEJLEDNING.md.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    // Arrangøren er den ene konto, som system/konto peger på.
+    function organizer() {
+      return signedIn() && request.auth.uid == get(/databases/$(database)/documents/system/konto).data.uid;
+    }
+    // Gendannelseskontoen oprettes i Firebase-konsollen og kan kun vælge, hvem der er arrangør.
+    function recovery() {
+      return signedIn() && request.auth.token.email == 'endannelse@beerpong-a8208.firebaseapp.com'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    // Telefonen følger holdet, når den har afleveret holdets nuværende kode. En ny kode lukker alle gamle telefoner ude.
+    function follows(key) {
+      return signedIn()
+        && getAfter(/databases/$(database)/documents/adgang/$(key)/telefoner/$(request.auth.uid)).data.kode
+        == getAfter(/databases/$(database)/documents/koder/$(key)).data.kode;
+    }
+    function validPic(d) {
+      return d.keys().hasOnly(['img', 'updatedAt']) && d.img is string && d.img.size() < 200000
+        && d.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
+    }
+
+    match /system/konto {
+      allow get: if true;
+      allow create, update: if recovery()
+        && request.resource.data.keys().hasOnly(['uid', 'email'])
+        && request.resource.data.uid is string && request.resource.data.email is string;
+    }
+
+    // Selve turneringerne, listen over arrangementer (_index) og de gamle holdbilleder (pic_...).
     match /turneringer/{id} {
-      allow read, write: if true;
+      allow get: if true;
+      allow list, write: if organizer();
+    }
+
+    // Nye tilmeldinger, som venter på, at arrangørens enhed fører dem ind i turneringen.
+    match /tilmeldinger/{key} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ev', 'hold', 'name', 'chance', 'pic', 'at'])
+        && request.resource.data.ev is string && request.resource.data.hold is string
+        && request.resource.data.hold.matches('t[a-z0-9]{8,24}')
+        && key == request.resource.data.ev + '_' + request.resource.data.hold
+        && request.resource.data.name is string && request.resource.data.name.size() <= 25
+        && request.resource.data.name.matches('[^\\s](.*[^\\s])?')
+        && (request.resource.data.chance == null || (request.resource.data.chance is int
+          && request.resource.data.chance >= 0 && request.resource.data.chance <= 100))
+        && (request.resource.data.pic == null || request.resource.data.pic is int)
+        && request.resource.data.at == request.time
+        && get(/databases/$(database)/documents/turneringer/$(request.resource.data.ev)).data.state.status == 'open'
+        && !exists(/databases/$(database)/documents/koder/$(key))
+        && follows(key);
+      allow delete: if organizer();
+    }
+
+    // Holdkoder. Kan kun læses af arrangøren. En gæst kan kun oprette en sammen med sin egen nye tilmelding.
+    match /koder/{key} {
+      allow read, write: if organizer();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ev', 'hold', 'kode'])
+        && request.resource.data.kode is string && request.resource.data.kode.matches('[A-Z2-9]{6}')
+        && key == request.resource.data.ev + '_' + request.resource.data.hold
+        && !exists(/databases/$(database)/documents/tilmeldinger/$(key))
+        && existsAfter(/databases/$(database)/documents/tilmeldinger/$(key));
+    }
+
+    // Hvilke telefoner der følger et hold. Kan kun oprettes med holdets rigtige kode.
+    match /adgang/{key}/telefoner/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['kode'])
+        && request.resource.data.kode == getAfter(/databases/$(database)/documents/koder/$(key)).data.kode;
+      allow delete: if organizer() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // Holdets seneste melding: hvem der vandt, eller et nyt holdbillede.
+    match /meldinger/{key} {
+      allow get: if follows(key) || organizer();
+      allow list, delete: if organizer();
+      allow create, update: if follows(key)
+        && request.resource.data.keys().hasOnly(['ev', 'hold', 'kamp', 'vinder', 'pic', 'at'])
+        && request.resource.data.ev is string && request.resource.data.hold is string
+        && key == request.resource.data.ev + '_' + request.resource.data.hold
+        && request.resource.data.get('kamp', '') is string && request.resource.data.get('kamp', '').size() <= 20
+        && (request.resource.data.get('vinder', null) == null
+          || (request.resource.data.vinder is string && request.resource.data.vinder.size() <= 40))
+        && request.resource.data.get('pic', 0) is int
+        && request.resource.data.at == request.time;
+      allow create, update: if organizer();
+    }
+
+    match /billeder/{key} {
+      allow get: if true;
+      allow create, update: if validPic(request.resource.data) && (organizer() || follows(key));
+      allow delete: if organizer();
     }
   }
 }
