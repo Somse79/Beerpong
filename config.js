@@ -13,4 +13,6 @@ export const firebaseConfig = {
 export const tournamentId = 'main';
 
 // Arrangørkoden er adgangskoden til en Firebase-konto, og gendannelseskoden er adgangskoden til
-// gendannelse@<projekt>.firebaseapp.com. Ingen af dem står her (se VEJLEDNING.md).
+// kontoen recoveryEmail herunder. Ingen af dem står her (se VEJLEDNING.md).
+// Skal være den samme adresse som i firestore.rules. Den findes ikke i virkeligheden (det manglende g er med vilje).
+export const recoveryEmail = 'endannelse@beerpong-a8208.firebaseapp.com';

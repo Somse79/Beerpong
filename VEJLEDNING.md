@@ -21,7 +21,7 @@ Uden opsætning kører siden i **demo-tilstand**, hvor alt kun gemmes i den brow
 3. I menuen til venstre: **Databases & Storage → Firestore** (eller skriv `Firestore` i **Search for products** øverst). Klik **Create database**. Vælg standardudgaven (Standard edition), hvis du bliver spurgt, en placering i Europa (fx `eur3`) og **Start in production mode**.
 4. Slå login til: åbn **Authentication**, klik **Get started**, hvis den vises, og vælg fanen **Sign-in method**. Slå **Anonymous** til (gæsternes usynlige adgang) og **Email/Password** til (arrangøren). "Email link" skal ikke slås til.
    Gå til fanen **Users**, klik **Add user**, og opret gendannelseskontoen:
-   - Email: `gendannelse@beerpong-a8208.firebaseapp.com` (adressen findes ikke i virkeligheden, og der sendes aldrig mail til den)
+   - Email: `endannelse@beerpong-a8208.firebaseapp.com` (uden g forrest: sådan er kontoen oprettet) (adressen findes ikke i virkeligheden, og der sendes aldrig mail til den)
    - Password: din gendannelseskode med store bogstaver og bindestreger, fx `ABCD-EFGH-JKLM`
 
    Åbn derefter **Firestore** igen, fanen **Rules**, erstat alt med hele indholdet af filen `firestore.rules`, og klik **Publish**. Opret altid kontoen, før reglerne udgives. Til et andet Firebase-projekt skal `beerpong-a8208` i `firestore.rules` rettes til dets navn.

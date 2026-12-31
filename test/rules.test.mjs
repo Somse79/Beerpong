@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test, { before, beforeEach, after } from 'node:test';
 
 const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
-const REC = 'gendannelse@beerpong-a8208.firebaseapp.com';
+const REC = 'endannelse@beerpong-a8208.firebaseapp.com';
 const A = 'taaaaaaaaaa1', B = 'tbbbbbbbbbb1', N = 'tnnnnnnnnnn1', IMG = 'data:image/jpeg;base64,AAAA';
 let env, org, a, b, x, anon, rec;
 const anonUser = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();

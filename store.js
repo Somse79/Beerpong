@@ -10,7 +10,7 @@
 //   system/konto                hvilken Firebase-konto der er arrangør
 // Gæster logges usynligt ind (Anonymous Auth). En enhed, hvor arrangøren er logget ind, fører
 // tilmeldinger og meldinger ind i turneringen (se startWorker).
-import { firebaseConfig } from './config.js?v=64';
+import { firebaseConfig, recoveryEmail } from './config.js?v=64';
 import { newState, addTeam, confirm, unconfirm } from './engine.js?v=64';
 
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
@@ -227,8 +227,12 @@ async function firebaseStore() {
       const plain = rc.toUpperCase().replace(/[^A-Z0-9]/g, '');
       const sec = open('gendan' + Date.now(), au.inMemoryPersistence);
       try {
-        try { await au.signInWithEmailAndPassword(sec.auth, mail('gendannelse'), plain.match(/.{1,4}/g)?.join('-') ?? ''); }
-        catch (e) { throw authErr(e, 'rcWrong'); }
+        // Koden må skrives med eller uden bindestreger og store bogstaver.
+        const tries = [...new Set([plain.match(/.{1,4}/g)?.join('-') ?? '', plain, rc.trim()])].filter(Boolean);
+        for (const [i, pw] of tries.entries()) {
+          try { await au.signInWithEmailAndPassword(sec.auth, recoveryEmail, pw); break; }
+          catch (e) { const er = authErr(e, 'rcWrong'); if (er.code !== 'rcWrong' || i === tries.length - 1) throw er; }
+        }
         const email = mail('arrangor-' + crypto.randomUUID().slice(0, 13));
         let cred;
         try { cred = await au.createUserWithEmailAndPassword(auth, email, pin); } catch (e) { throw authErr(e, 'wrongPin'); }
