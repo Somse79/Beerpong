@@ -1,8 +1,8 @@
-import { openStore, INDEX_ID, MIN_PIN } from './store.js?v=64';
-import { tournamentId } from './config.js?v=64';
-import * as E from './engine.js?v=64';
-import { t, lang, setLang, LANGS } from './i18n.js?v=64';
-import qrcode from './qrcode.mjs?v=64';
+import { openStore, INDEX_ID, MIN_PIN } from './store.js?v=65';
+import { tournamentId } from './config.js?v=65';
+import * as E from './engine.js?v=65';
+import { t, lang, setLang, LANGS } from './i18n.js?v=65';
+import qrcode from './qrcode.mjs?v=65';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -328,6 +328,9 @@ function groupNote(g, id) {
 // har trykket væk, vises den blinkende skærm og lyden spiller. Det virker også efter genindlæsning,
 // efter skift fra en anden app, og hvis en opdatering kom mens siden lå i baggrunden.
 const alertOn = true; // alarmen er altid slået til
+// Lyd, vibration og notifikationer er KUN til telefoner. En computer eller tablet viser "Bord N" uden lyd.
+// En telefon, der beder om computerversionen af siden, kendes på berøringsskærmen og den lille skærm.
+const isPhone = /iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 500);
 let notifAsked = false, wakeLock = null, audioCtx = null, audioReady = false;
 const ACK = 'beerpong-bord-set';
 const swReg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
@@ -353,7 +356,7 @@ const alarmEl = new Audio(); alarmEl.src = alarmUrl; alarmEl.loop = true; alarmE
 function audioSession() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {} }
 function unlockAudio() {
   // Skal ske i et tryk: telefonen tillader først lyd efter en berøring på siden (også efter genindlæsning).
-  if (!alertOn || audioReady || document.getElementById('bigalert')) return;
+  if (!isPhone || !alertOn || audioReady || document.getElementById('bigalert')) return;
   audioSession();
   try {
     alarmEl.muted = true;
@@ -363,13 +366,14 @@ function unlockAudio() {
 }
 function askNotif() {
   // Kræver et tryk. På iPhone findes notifikationer kun, når siden er lagt på hjemmeskærmen.
-  if (notifAsked || view() !== 'hold') return; notifAsked = true;
+  if (!isPhone || notifAsked || view() !== 'hold') return; notifAsked = true;
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch {}
 }
 ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { unlockAudio(); keepAwake(); }, { capture: true, passive: true }));
 document.addEventListener('click', askNotif, { capture: true });
 function beep(times = 1) {
   // Reserve, hvis <audio> ikke må spille: Web Audio-bip.
+  if (!isPhone) return;
   try {
     audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); const c = audioCtx; c.resume();
     for (let k = 0; k < times; k++) [0, 0.2, 0.4, 0.6].forEach((d, i) => {
@@ -382,7 +386,7 @@ function beep(times = 1) {
 }
 let alarmStop = 0, alarmTimer = null;
 function soundAlarm() {
-  if (document.visibilityState !== 'visible') return;
+  if (!isPhone || document.visibilityState !== 'visible') return;
   audioSession();
   alarmStop = Date.now() + 60000; // lyden kører i op til et minut, eller til nogen trykker
   alarmEl.muted = false; alarmEl.loop = true;
@@ -435,7 +439,7 @@ async function checkMyTable() {
   const title = t('alertTitle', { n: m.table }), body = t('alertBody', { opp });
   const fresh = showBigAlert(key, title, body);
   if (fresh || !alarmTimer) soundAlarm();
-  if (fresh) {
+  if (fresh && isPhone) {
     try {
       if ('Notification' in window && Notification.permission === 'granted') {
         const reg = await swReg;
@@ -506,7 +510,7 @@ function teamCard(tm) {
   }
   return `<div class="card"><div class="row" style="align-items:center;flex-wrap:nowrap"><label class="picbtn" title="${esc(t(tm.pic ? 'picChange' : 'picAdd'))}">${tile(tm.id, 'head')}<span class="cam">📷</span><input type="file" accept="image/*" class="picin" data-for="team"></label><div class="grow" style="min-width:0"><h2 style="margin:0">${esc(tm.name)}</h2><span>${esc(t('teamCode'))} <span class="code">${esc(me.code)}</span></span></div><button data-a="logout" class="bell">${esc(t('logout'))}</button></div>
     <div style="margin-top:12px">${body}</div>${flashHTML()}
-    ${S.status !== 'done' && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:10px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}</div>`;
+    ${S.status !== 'done' && isPhone && !audioReady ? `<p id="audiolock" class="msg err" style="font-size:14px;margin:10px 0 0">🔇 ${esc(t('alertLocked'))}</p>` : ''}</div>`;
 }
 
 function joinForm() {
