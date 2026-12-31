@@ -10,8 +10,8 @@
 //   system/konto                hvilken Firebase-konto der er arrangør
 // Gæster logges usynligt ind (Anonymous Auth). En enhed, hvor arrangøren er logget ind, fører
 // tilmeldinger og meldinger ind i turneringen (se startWorker).
-import { firebaseConfig, recoveryEmail } from './config.js?v=64';
-import { newState, addTeam, confirm, unconfirm } from './engine.js?v=64';
+import { firebaseConfig, recoveryEmail } from './config.js?v=65';
+import { newState, addTeam, confirm, unconfirm } from './engine.js?v=65';
 
 const FB = 'https://www.gstatic.com/firebasejs/13.4.0/';
 export const INDEX_ID = '_index';
